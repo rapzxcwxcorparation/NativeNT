@@ -1,0 +1,4 @@
+LIBRARY pntcam.dll
+EXPORTS
+    DllCanUnloadNow = PntCanUnloadNow
+    DllGetClassObject = PntGetClassObject

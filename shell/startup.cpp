@@ -73,10 +73,29 @@ static void wake_network_list() {
     CoUninitialize();
 }
 
+// The phone's camera as a Windows camera. Its helper writes the class to the registry and keeps the session's
+// virtual camera alive, so it is started with the shell's own rights rather than with a program's limited token.
+void start_camera() {
+    wchar_t dir[MAX_PATH], path[MAX_PATH];
+    UINT n = GetSystemDirectoryW(dir, MAX_PATH);
+    if (!n || n >= MAX_PATH || n + 13 >= MAX_PATH) return;
+    wsprintfW(path, L"%s\\pntcam.exe", dir);
+    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) return;
+    wchar_t line[] = L"pntcam.exe";
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    if (CreateProcessW(path, line, nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_DEFAULT_ERROR_MODE, nullptr, nullptr, &si, &pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+}
+
 void start() {
     HANDLE t = CreateThread(nullptr, 0, [](void *) -> DWORD {
         Sleep(2000);  // the desktop first
         wake_network_list();
+        start_camera();
         run_list(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY, L"Run");
         run_list(HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY, L"Run32");
         run_list(HKEY_CURRENT_USER, 0, L"Run");

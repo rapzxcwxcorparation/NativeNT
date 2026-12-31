@@ -1,4 +1,4 @@
-// The camera device. A Windows camera library opens \Device\PntCamera and asks for frames; the
+// The camera device. The Windows virtual camera opens \Device\PntCamera and asks for frames; the
 // process with the phone's camera (driver/camera) writes them into a ring of slots in memory the
 // session shares, and the host starts that process when a reader asks for the stream.
 #include "camera.hpp"

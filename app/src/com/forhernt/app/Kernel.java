@@ -147,9 +147,12 @@ final class Kernel {
             {"pntsxs.dll", "System32/pntsxs.dll"}, {"pntsxs64.dll", "System32/pntsxs64.dll"},
             {"pntui.dll", "System32/pntui.dll"}, {"pntui64.dll", "System32/pntui64.dll"},
             {"pntgl.dll", "System32/pntgl.dll"}, {"pntgl64.dll", "System32/pntgl64.dll"},
+            // The phone's camera as a Windows camera: the source Windows' frame server loads and its registrar.
+            {"pntcam.dll", "System32/pntcam.dll"}, {"pntcam64.dll", "System32/pntcam64.dll"}, {"pntcam.exe", "System32/pntcam.exe"},
             // Where 32-bit programs look for the same names.
             {"pntshell.exe", "SysWOW64/pntshell.exe"}, {"pntd3d32.dll", "SysWOW64/pntd3d.dll"}, {"pntaudio32.dll", "SysWOW64/pntaudio.dll"},
             {"pntsxs32.dll", "SysWOW64/pntsxs.dll"}, {"pntui32.dll", "SysWOW64/pntui.dll"}, {"pntgl32.dll", "SysWOW64/pntgl.dll"},
+            {"pntcam32.dll", "SysWOW64/pntcam.dll"},
             // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
             {"forhernt-wallpaper.jpg", "Web/Wallpaper/Windows/img0.jpg"},
             // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.

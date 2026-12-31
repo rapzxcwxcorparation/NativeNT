@@ -1085,7 +1085,9 @@ static const std::map<std::u16string, std::u16string>& regrouped() {
         {u"SSDPSRV", u"LocalService"}, {u"NETPROFM", u"LocalService"}, {u"WINHTTPAUTOPROXYSVC", u"LocalService"},
         {u"CRYPTSVC", u"LocalService"}, {u"ZTHELPER", u"LocalService"}, {u"TIMEBROKERSVC", u"LocalService"},
         {u"PROFSVC", u"netsvcs"}, {u"CAMSVC", u"netsvcs"},
-        {u"STATEREPOSITORY", u"netsvcs"}, {u"APPXSVC", u"netsvcs"}, {u"CLIPSVC", u"netsvcs"}};
+        {u"STATEREPOSITORY", u"netsvcs"}, {u"APPXSVC", u"netsvcs"}, {u"CLIPSVC", u"netsvcs"},
+        // The camera frame server, which the virtual camera runs in.
+        {u"FRAMESERVER", u"LocalService"}, {u"FRAMESERVERMONITOR", u"LocalService"}};
     return groups;
 }
 

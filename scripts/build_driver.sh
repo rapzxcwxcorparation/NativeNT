@@ -44,6 +44,19 @@ zig c++ -target $cpu-windows-gnu -std=c++20 -O2 -s -fno-exceptions -fno-rtti -fm
     -o build/guest/pntui$to.dll driver/ui/tracker.cpp driver/ui/pntui.def
 rm -f build/guest/pntui$to.lib build/guest/pntui$to.pdb
 echo "[driver] build/guest/pntui$to.dll"
+# pntcam.dll, the virtual camera source Windows' frame server loads; pntcam.exe registers it and keeps it alive.
+zig c++ -target $cpu-windows-gnu -std=c++20 -O2 -s -fno-exceptions -fno-rtti -shared \
+    -Wall -Wno-unused-parameter -Wno-missing-field-initializers -Wno-cast-function-type \
+    -o build/guest/pntcam$to.dll driver/camera/guest/source.cpp driver/camera/guest/pntcam.def -lole32 -lmfplat -luuid
+rm -f build/guest/pntcam$to.lib build/guest/pntcam$to.pdb
+echo "[driver] build/guest/pntcam$to.dll"
+if [ -z "$to" ]; then
+    zig c++ -target $cpu-windows-gnu -std=c++20 -O2 -s -fno-exceptions -fno-rtti -municode -Wl,--subsystem,windows \
+        -Wall -Wno-unused-parameter -Wno-missing-field-initializers \
+        -o build/guest/pntcam.exe driver/camera/guest/main.cpp -lole32 -ladvapi32 -lmfplat -luser32 -luuid
+    rm -f build/guest/pntcam.pdb build/guest/pntcam.exe.lib
+    echo "[driver] build/guest/pntcam.exe"
+fi
 }
 build aarch64 "" & a=$!
 build x86_64 64 & b=$!

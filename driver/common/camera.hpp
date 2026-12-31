@@ -1,6 +1,6 @@
 // How the phone's camera gets to Windows programs. Three parts share this file: the kernel
 // device \Device\PntCamera, the process that has Android's camera (driver/camera), and the
-// Windows camera library that reads frames from the device (driver/cameralib).
+// Windows virtual camera that reads frames from the device (driver/camera/guest).
 //
 // The camera process writes NV12 frames into a ring of slots in memory the whole session
 // shares. A reader takes the newest complete slot, checked against the slot's sequence, so
