@@ -60,42 +60,25 @@ takes the version it knows. Nothing installed this way updates itself: install i
 
 ### Microsoft Office
 
-Windows' licence service does not run in PocketNT. So Office installs, but documents open only in Microsoft's
+Windows' licence service does not run in ForHerNT. So Office installs, but documents open only in Microsoft's
 [viewer mode](https://learn.microsoft.com/en-us/microsoft-365-apps/licensing-activation/overview-viewer-mode), to read and print. Only
-Microsoft 365 Apps for enterprise has that mode, not Office Home, Family or 2024; the file below installs it. It needs about 10 GB of free space.
+Microsoft 365 Apps for enterprise has that mode, not Office Home, Family or 2024. It needs about 10 GB of free space.
 
-1. Get Microsoft's [Office Deployment Tool](https://www.microsoft.com/en-us/download/details.aspx?id=49117) and unpack it into a folder, such as `C:\Office`.
-2. Save this there as `office.xml`:
+The Windows desktop has two batch files for it. `Install Office.bat` downloads Microsoft's
+[Office Deployment Tool](https://www.microsoft.com/en-us/download/details.aspx?id=49117) (verified by SHA-256), unpacks it, installs
+Microsoft 365 Apps for enterprise without a window, turns on viewer mode and puts the Word, Excel and PowerPoint shortcuts on the desktop and
+in Start. Leave ForHerNT on the screen while it runs: Android cuts the network of an app that is not there. It takes about 20 minutes.
+At the end Microsoft's setup usually reports the licence error **30015-11**; the installer sees that the programs are there, keeps the
+viewer-mode registry keys and reports success. Run it again later and it only repairs viewer mode and the shortcuts.
 
-   ```xml
-   <Configuration>
-     <Add OfficeClientEdition="64" Channel="Current">
-       <Product ID="O365ProPlusRetail">
-         <Language ID="en-us" />
-         <ExcludeApp ID="Access" />
-         <ExcludeApp ID="Groove" />
-         <ExcludeApp ID="Lync" />
-         <ExcludeApp ID="OneDrive" />
-         <ExcludeApp ID="OneNote" />
-         <ExcludeApp ID="Outlook" />
-         <ExcludeApp ID="OutlookForWindows" />
-         <ExcludeApp ID="Publisher" />
-         <ExcludeApp ID="Teams" />
-       </Product>
-     </Add>
-   </Configuration>
-   ```
+`Customize Office.bat` chooses the apps (Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher), the language and the update
+channel, writes `office.xml` and can start the installation right away. The settings, Microsoft's setup and the logs are in
+`C:\ProgramData\ForHerNT\Office`; the default settings are in `office-default.xml` beside it.
 
-3. In the Command Prompt, `cd C:\Office` and `setup.exe /configure office.xml`. Leave PocketNT on the screen: Android cuts the network of an app that is not.
-   After some 20 minutes it says that something went wrong, **error 30015-11**. That is the licence; the programs are there all the same. Close it.
-4. Allow the viewer mode. Both lines are needed: without them, Word closes with an error.
-
-   ```bat
-   reg add HKLM\SOFTWARE\Microsoft\Office\ClickToRun\Configuration /v SharedComputerLicensing /t REG_SZ /d 1 /f
-   reg add HKLM\SOFTWARE\Policies\Microsoft\Office\16.0\Common\Licensing /v ViewerMode /t REG_DWORD /d 1 /f
-   ```
-
-Who has an account leaves out the second line. Word then asks to sign in; what comes after that is **not tried**.
+Microsoft's Office Deployment Tool and setup are 32-bit (x86) programs. On the official Windows 11 image, add **32-bit programs** in
+the ForHerNT menu first (about 1.3 GB on the phone); Tiny11 does not include those files, and the installer says so when they are missing.
+The Office programs themselves are ARM64. Both registry keys for viewer mode are needed; the installer writes them. Without the second
+key Word closes with an error. Who has an account leaves the second key out and signs in; what comes after that is **not tried**.
 
 ## For the console
 

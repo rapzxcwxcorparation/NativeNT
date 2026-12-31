@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-ForHerNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download ForHerNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.2-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.3-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.2-111111?style=flat-square" alt="Version 0.5.2">
+    <img src="https://img.shields.io/badge/version-0.5.3-111111?style=flat-square" alt="Version 0.5.3">
   </p>
 </div>
 
@@ -68,9 +68,9 @@ affiliated with the upstream project.
 
 | Platform | Download and run | Needs |
 | --- | --- | --- |
-| **Linux ARM64** | `ForHerNT-0.5.2-linux-arm64.tar.gz` → unpack → `./forhernt-desktop` | ARM64 Linux, 4 KB memory pages, glibc 2.35+, X11 or Wayland |
-| **Linux x64** | `ForHerNT-0.5.2-linux-x64.tar.gz` → unpack → `./forhernt-desktop` | x64 Linux, 4 KB pages, glibc 2.35+, X11 or Wayland |
-| **macOS** | `ForHerNT-0.5.2-macos-arm64.zip` → unpack → move `ForHerNT.app` to Applications → open | Apple-silicon Mac, macOS 14 or newer |
+| **Linux ARM64** | `ForHerNT-0.5.3-linux-arm64.tar.gz` → unpack → `./forhernt-desktop` | ARM64 Linux, 4 KB memory pages, glibc 2.35+, X11 or Wayland |
+| **Linux x64** | `ForHerNT-0.5.3-linux-x64.tar.gz` → unpack → `./forhernt-desktop` | x64 Linux, 4 KB pages, glibc 2.35+, X11 or Wayland |
+| **macOS** | `ForHerNT-0.5.3-macos-arm64.zip` → unpack → move `ForHerNT.app` to Applications → open | Apple-silicon Mac, macOS 14 or newer |
 
 All three archives are on the [releases page](https://github.com/rapzxcwxcorparation/ForHerNT/releases). The first
 launch asks for the Windows language and Microsoft's terms, then downloads and installs Microsoft's official Windows 11
@@ -129,6 +129,8 @@ Direct3D layer needs, and on the processor otherwise.
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
 - Sound playback and recording through Android's audio system.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
+- **Office on the desktop:** `Install Office.bat` fetches Microsoft's Office Deployment Tool at runtime, installs Microsoft 365 Apps for
+  enterprise in viewer mode and adds the shortcuts; `Customize Office.bat` picks apps, language and update channel.
 
 **Setup and background**
 
@@ -198,7 +200,7 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.2` (versionCode `57`) |
+| **Version** | `0.5.3` (versionCode `58`) |
 | **Build** | Kernel, shell, drivers, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 6.9 MB. |
 | **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the ForHerNT names. Desktop binaries were not compiled or run in this Windows-only environment. |

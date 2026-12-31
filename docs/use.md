@@ -132,6 +132,10 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 Download programs with Edge, or on the phone, and open them as on a PC. Take the ARM64 version where there is one, else the one for x64.
 32-bit programs run too, since 0.2.5. [Programs that work](programs.md) says what to get.
 
+On the desktop, **Install Office.bat** installs Microsoft 365 Apps for enterprise in viewer mode, and **Customize Office.bat** chooses
+its apps, language and update channel. Both need the 32-bit add-on on the official Windows image; see
+[Microsoft Office](programs.md#microsoft-office).
+
 ## Start, without the desktop
 
 Hold ForHerNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,

@@ -59,8 +59,8 @@ cp "$ROOT/build/android/pntsetup" "$OUT/apk/lib/arm64-v8a/libpntsetup.so"
 for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"
 done
-# The monochrome desktop picture. Kernel.updatePrograms() copies it into the root as img0.jpg.
-[[ -f "$ROOT/app/assets/forhernt-wallpaper.jpg" ]] && cp "$ROOT/app/assets/forhernt-wallpaper.jpg" "$OUT/apk/assets/"
+# The monochrome desktop picture and the Office installer files. Kernel.updatePrograms() copies them into the root.
+cp "$ROOT"/app/assets/* "$OUT/apk/assets/"
 # Without what only a debugger needs; the files in build/android keep it.
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
 STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1 || true)"

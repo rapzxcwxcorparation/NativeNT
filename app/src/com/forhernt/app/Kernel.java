@@ -137,7 +137,7 @@ final class Kernel {
         return new File(root(), "Windows/System32/ntdll.dll").isFile();
     }
 
-    /** Puts the app's own Windows programs and wallpaper into the root, where they are missing or out of date. */
+    /** Puts the app's own Windows programs, wallpaper and Office installer into the root, where they are missing or out of date. */
     void updatePrograms() {
         String[][] ours = {
             {"pntshell.exe", "System32/pntshell.exe"}, {"pntd3d.dll", "System32/pntd3d.dll"}, {"pntaudio.dll", "System32/pntaudio.dll"},
@@ -150,6 +150,12 @@ final class Kernel {
             {"pntsxs32.dll", "SysWOW64/pntsxs.dll"}, {"pntui32.dll", "SysWOW64/pntui.dll"}, {"pntgl32.dll", "SysWOW64/pntgl.dll"},
             // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
             {"forhernt-wallpaper.jpg", "Web/Wallpaper/Windows/img0.jpg"},
+            // Microsoft Office installer and customizer on the desktop; their scripts live in ProgramData.
+            {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
+            {"office-customize.bat", "Users/user/Desktop/Customize Office.bat"},
+            {"office-install.ps1", "ProgramData/ForHerNT/Office/install.ps1"},
+            {"office-customize.ps1", "ProgramData/ForHerNT/Office/customize.ps1"},
+            {"office-default.xml", "ProgramData/ForHerNT/Office/office-default.xml"},
         };
         File stamp = new File(root(), ".forhernt-assets");
         String version = "";
@@ -175,8 +181,8 @@ final class Kernel {
             String name = one[0];
             File to = new File(root(), "Windows/" + one[1]), part = new File(to.getPath() + ".new");
             File dir = to.getParentFile();
-            // e.g. SysWOW64 in a Lite root stays absent; the wallpaper's folder is made if the image lacks it.
-            if (!dir.isDirectory() && !(name.equals("forhernt-wallpaper.jpg") && dir.mkdirs())) continue;
+            // e.g. SysWOW64 in a Lite root stays absent; the wallpaper's and Office files' folders are made if the image lacks them.
+            if (!dir.isDirectory() && !(creates(name) && dir.mkdirs())) continue;
             try (InputStream in = ctx.getAssets().open(name)) {
                 byte[] now = readAll(in);
                 if (to.isFile() && Arrays.equals(now, Files.readAllBytes(to.toPath()))) continue;
@@ -199,9 +205,14 @@ final class Kernel {
         }
     }
 
-    /** Whether this file belongs in the root: its folder exists, or it is the wallpaper and its folder can be made. */
+    /** Assets whose folder the app makes itself: the wallpaper, and the Office files. */
+    private static boolean creates(String name) {
+        return name.equals("forhernt-wallpaper.jpg") || name.startsWith("office-");
+    }
+
+    /** Whether this file belongs in the root: its folder exists, or it is one whose folder can be made. */
     private static boolean wanted(String name, File to) {
-        return to.getParentFile().isDirectory() || name.equals("forhernt-wallpaper.jpg");
+        return to.getParentFile().isDirectory() || creates(name);
     }
 
     private static String readText(File f) {

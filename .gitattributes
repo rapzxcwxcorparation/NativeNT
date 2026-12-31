@@ -1,2 +1,3 @@
 # cmd.exe looks for labels in lines that end as Windows has them.
-app/res/raw/get.cmd -text
+app/res/raw/get.cmd -text whitespace=cr-at-eol
+app/assets/office-*.bat -text whitespace=cr-at-eol
