@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-ForHerNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download ForHerNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.5-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.6-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.5-111111?style=flat-square" alt="Version 0.5.5">
+    <img src="https://img.shields.io/badge/version-0.5.6-111111?style=flat-square" alt="Version 0.5.6">
   </p>
 </div>
 
@@ -167,8 +167,9 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 
 **Phone experience**
 
-- **Built-in Windows keyboard:** 84-key 75% layout (function row, arrows, navigation cluster), draggable up or down,
-  Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key.
+- **Built-in Windows keyboard:** 84-key 75% layout (function row, arrows, navigation cluster), comes up when you tap a text field
+  instead of Android's keyboard, floats anywhere by dragging its header, adjustable from 50% to 100% of the screen width with a slider,
+  Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key. A menu switch puts Android's keyboard back.
 - Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
@@ -213,7 +214,7 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.5` (versionCode `59`) |
+| **Version** | `0.5.6` (versionCode `60`) |
 | **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.2 MB. |
 | **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the ForHerNT names. Desktop binaries were not compiled or run in this Windows-only environment. |

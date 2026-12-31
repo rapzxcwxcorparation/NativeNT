@@ -317,6 +317,8 @@
     <string name="soft_full">Penuh</string>
     <string name="soft_split">Terpisah</string>
     <string name="soft_ime">IME</string>
+    <string name="soft_size">Ukuran keyboard</string>
+    <string name="keyboard_builtin">Keyboard Windows bawaan untuk mengetik</string>
 
     <!-- Sebelum pemasangan: bisakah ponsel ini menjalankan Windows? -->
     <string name="req_title">Bisakah ponsel ini menjalankan Windows?</string>

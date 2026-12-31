@@ -855,7 +855,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     // ---- The button for the keyboard ----
 
     private android.widget.ImageView keyboardButton;
-    private TextView keyboardButtonSwitch, backSwitch;
+    private TextView keyboardButtonSwitch, backSwitch, builtinSwitch;
 
     private boolean wantsKeyboardButton() {
         return getSharedPreferences("app", MODE_PRIVATE).getBoolean("keyboard button", false);
@@ -983,14 +983,26 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (keyboardButtonSwitch == null) return;
         keyboardButtonSwitch.setText(wantsKeyboardButton() ? "\u2713 " + getString(R.string.keyboard_button) : getString(R.string.keyboard_button));
         backSwitch.setText(backOpensKeyboard() ? "\u2713 " + getString(R.string.keyboard_back) : getString(R.string.keyboard_back));
+        if (builtinSwitch != null) builtinSwitch.setText(prefersBuiltIn() ? "\u2713 " + getString(R.string.keyboard_builtin) : getString(R.string.keyboard_builtin));
+    }
+
+    private boolean prefersBuiltIn() {
+        return getSharedPreferences("app", MODE_PRIVATE).getBoolean(SoftKeys.PREFERRED, true);
     }
 
     /** What opens the keyboard, besides a tap where text goes. */
     protected void addKeyboardSwitches() {
         keyboardButtonSwitch = null;
         backSwitch = null;
+        builtinSwitch = null;
         if (keyboardControls()) {
             barTile(R.string.soft_title, R.drawable.ic_menu_keyboard, () -> soft.toggle());
+            builtinSwitch = barButton(R.string.keyboard_builtin, R.drawable.ic_menu_keyboard, () -> {
+                boolean on = !prefersBuiltIn();
+                getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean(SoftKeys.PREFERRED, on).apply();
+                if (on) panel.showKeyboard(false);
+                matchKeyboardButton();
+            });
             keyboardButtonSwitch = barButton(R.string.keyboard_button, R.drawable.ic_menu_keyboard, () -> {
                 getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("keyboard button", !wantsKeyboardButton()).apply();
                 matchKeyboardButton();

@@ -25,16 +25,19 @@ make a screenshot with three. Their settings can turn that off.
 A window that you drag by its title bar to the left or right edge of the screen gets that half of it, unless the screen is upright, and at the
 top all of it. Dragged away, it has its size back.
 
-The **keyboard** appears when you tap where text goes, in Edge too, with a row for Esc, Tab, Ctrl, Alt and other keys above it.
-Android's Back closes it. Under *More* are two other ways to open it: *Keyboard button on the screen*, a button that can be drawn to where you like it, and
-*Android's Back opens the keyboard*. With the latter, Android's Home leaves ForHerNT. If Back is a swipe on your phone, Android takes the first one to show its
-bars, and the second opens the keyboard. With a keyboard connected, Back leaves ForHerNT as before.
+When you tap where text goes, in Edge too, the **built-in Windows keyboard** comes up instead of Android's. It is a 75% PC
+keyboard of 84 keys drawn by ForHerNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
+navigation cluster. It floats over the desktop: drag its header to move it anywhere. The *Full / Split* chip switches between one
+board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 50% to 100% of the screen width so
+you can choose how large the floating keyboard is; *IME* puts it away and opens Android's own keyboard for languages that need one;
+the × chip hides it. Modifiers stay held while a finger rests on them and latch for the next key when tapped. Its colours follow
+the theme of the app.
 
-For typing that needs no text field, the **Windows keyboard** (in the menu) is a 75% PC keyboard of 84 keys drawn by ForHerNT
-itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the navigation cluster. Drag its header to
-move it up or down. The *Full / Split* chip switches between one board and two halves for two thumbs; *IME* puts it away and opens
-Android's own keyboard; the × chip hides it. Modifiers stay held while a finger rests on them and latch for the next key when tapped.
-Its colours follow the theme of the app.
+*Built-in Windows keyboard for typing* in the menu turns the automatic switch to the built-in keyboard on or off; off brings back
+Android's keyboard when you tap a text field. Android's Back closes either keyboard. Under *More* are two other ways to open the
+Android keyboard: *Keyboard button on the screen*, a button that can be drawn to where you like it, and *Android's Back opens the
+keyboard*. With the latter, Android's Home leaves ForHerNT. If Back is a swipe on your phone, Android takes the first one to show its
+bars, and the second opens the keyboard. With a keyboard connected, Back leaves ForHerNT as before.
 
 **Keyboard controls** and **Mouse controls** in the menu switch ForHerNT's touch keyboard and touch mouse on and off; both are on
 by default and remembered between sessions. A physical keyboard or mouse always works.

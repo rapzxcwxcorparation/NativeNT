@@ -380,6 +380,8 @@
     <string name="soft_full">完整</string>
     <string name="soft_split">分体</string>
     <string name="soft_ime">IME</string>
+    <string name="soft_size">键盘大小</string>
+    <string name="keyboard_builtin">输入时使用内置 Windows 键盘</string>
 
     <!-- 安装前：这台手机能运行 Windows 吗？ -->
     <string name="req_title">这台手机能运行 Windows 吗？</string>

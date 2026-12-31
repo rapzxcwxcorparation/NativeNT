@@ -1824,7 +1824,7 @@ final class PanelView extends View {
 
     /** The keyboard comes up when the user has touched a text field, and goes when it loses the caret. */
     private void matchKeyboard() {
-        if (onlyAsked || externalTouchpad || !keyboardControls) return;
+        if (externalTouchpad || !keyboardControls) return;
         Configuration c = getResources().getConfiguration();
         if (c.keyboard == Configuration.KEYBOARD_QWERTY && c.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO) return;
         if (caret.isEmpty()) {
@@ -1832,8 +1832,11 @@ final class PanelView extends View {
             byItself = false;
         } else if (!keyboardWanted && SystemClock.uptimeMillis() - tapTime < 2500
                 && caretWindow.contains((int) toDesktopX(tapX), (int) toDesktopY(tapY))) {
-            byItself = true;
             tapTime = 0;
+            // The built-in Windows keyboard opens on the desktop instead of Android's, unless the user chose Android's.
+            if (builtIn.getAsBoolean()) return;
+            if (onlyAsked) return;
+            byItself = true;
             showKeyboard(true);
         }
     }

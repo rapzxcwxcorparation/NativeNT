@@ -400,6 +400,8 @@
     <string name="soft_full">Full</string>
     <string name="soft_split">Split</string>
     <string name="soft_ime">IME</string>
+    <string name="soft_size">Keyboard size</string>
+    <string name="keyboard_builtin">Built-in Windows keyboard for typing</string>
 
     <!-- Before setup: can this phone run Windows? -->
     <string name="req_title">Can this phone run Windows?</string>
