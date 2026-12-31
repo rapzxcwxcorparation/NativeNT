@@ -6,11 +6,15 @@ with pages of their own: [Linux](linux.md) and [the Mac](macos.md).
 ## What you need
 
 - An **arm64 phone or tablet with Android 10 or later**. Android's settings say which version it is, under *About phone*.
-- About **14 GB of free space**. The download is 6.4 GB of it.
+- At least **3 GB of RAM** and **11 GB of free space** for Windows (Lite install); **6 GB of RAM** and **22 GB or more** are recommended for
+  browsing and Office. Tiny11 needs about 14 GB free while installing.
+- A Vulkan GPU is recommended; without one Windows draws in software and feels slow.
 - A **license for Windows 11**.
 
-Phones with memory pages of 16 KB cannot run Windows; the app says so when it starts. The graphics are drawn with the phone's GPU if it
-fits, and with the processor if not. The app finds out by itself.
+Before the setup starts, ForHerNT checks the phone: Android 10 or later, arm64, 4 KB memory pages, at least 3 GB of RAM and 11 GB free
+space are required, 6 GB of RAM and 22 GB free space only give a warning, and a phone without a Vulkan GPU gets a warning too. Phones
+with memory pages of 16 KB cannot run Windows, and the check stops there. The graphics are drawn with the phone's GPU if it fits, and
+with the processor if not. The app finds out by itself.
 
 The app contains no Windows files. It gets them from Microsoft.
 
@@ -19,17 +23,25 @@ The app contains no Windows files. It gets them from Microsoft.
 1. Download `ForHerNT.apk` from the [ForHerNT releases](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest) and open it on the phone.
    Android asks first whether your browser may install apps.
 2. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
-3. Tap *Download and install*. The app downloads Windows from Microsoft's server, checks it and installs it. You can
-   use other apps meanwhile, and a download that was interrupted goes on where it stopped.
+   The app checks the phone first, as above.
+3. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
+   hash and installs it. Setup keeps running in the background while you use other apps, and a download that was interrupted goes on
+   where it stopped. When it finishes, the Windows desktop opens straight away.
 
-If you would rather download on a computer, *Copy link* has the address, and *Choose file* takes the file.
+If you would rather download on a computer, *Copy link* has the address, and *Choose file* takes the file. The app also looks for the
+ISO in your phone's `Download/ForHerNT` folder: save it there under the name the app shows and it is picked up without a file picker.
 [The Windows image](windows-image.md) has the details.
 
-The first start of the desktop takes longer, since Windows creates its accounts then.
+Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part of Windows. The official Microsoft image can add it
+from the ForHerNT menu (*32-bit programs*); **Tiny11 does not include those files**, so Office setup cannot run there. LibreOffice
+(ARM64) installs on either.
+
+The first start of the desktop takes longer, since Windows creates its accounts then. Windows keeps running with the screen off, and
+shows again over the lock screen when you wake the phone.
 
 ## Afterwards
 
-- [How to use it](use.md): touch, keyboard, files, windows of their own
+- [How to use it](use.md): touch, keyboard, mouse, camera, shared folder, Windows keyboard, files, windows of their own
 - [Programs that work](programs.md), and how to install each. The website has [the programs list](programs.md)
 - Take a program's ARM64 version where there is one, else the x64 one. 32-bit programs run too, since 0.2.5
 

@@ -77,6 +77,7 @@ public:
         if (on) {
             last_seq_ = 0;
             delivered_ = false;
+            device_frame_ = false;
             if (SUCCEEDED(ensure_device_locked())) {
                 camera::StartRequest ask{kFrameWidth, kFrameHeight, 1, 0};  // front camera
                 DWORD got = 0;
@@ -239,21 +240,38 @@ private:
         device_ = INVALID_HANDLE_VALUE;
     }
 
-    // Takes the newest frame from the device, if one is there within the device's short wait.
+    // Takes the newest frame from the device, if one is there within the device's short wait. A 720p
+    // frame stays in io_ and goes from there into the sample, saving a copy; the phone's 480p
+    // fallback is resampled into frame_. A failed read leaves io_ as it was, so the last frame can
+    // still be delivered when the camera is slow.
     bool read_from_device_locked() {
         camera::ReadHeader ask{};
         ask.sequence = last_seq_;
         DWORD got = 0;
-        if (!DeviceIoControl(device_, camera::kRead, &ask, sizeof ask, io_.data(), static_cast<DWORD>(io_.size()), &got, nullptr) ||
-            got < sizeof(camera::ReadHeader))
+        if (!DeviceIoControl(device_, camera::kRead, &ask, sizeof ask, io_.data(), static_cast<DWORD>(io_.size()), &got, nullptr))
             return false;
         camera::ReadHeader head{};
+        if (got < sizeof(camera::ReadHeader)) {
+            device_frame_ = false;
+            return false;
+        }
         memcpy(&head, io_.data(), sizeof head);
-        if (!head.width || !head.height || head.width > camera::kMaxWidth || head.height > camera::kMaxHeight) return false;
-        if (!head.sequence || head.sequence == last_seq_) return false;
+        if (!head.width || !head.height || head.width > camera::kMaxWidth || head.height > camera::kMaxHeight || !head.sequence ||
+            head.sequence == last_seq_) {
+            device_frame_ = false;
+            return false;
+        }
         const size_t bytes = size_t(head.width) * head.height * 3 / 2;
-        if (got < sizeof(camera::ReadHeader) + bytes) return false;
-        adopt_frame(io_.data() + sizeof(camera::ReadHeader), head.width, head.height);
+        if (got < sizeof(camera::ReadHeader) + bytes) {
+            device_frame_ = false;
+            return false;
+        }
+        if (head.width == kFrameWidth && head.height == kFrameHeight) {
+            device_frame_ = true;
+        } else {
+            adopt_frame(io_.data() + sizeof(camera::ReadHeader), head.width, head.height);
+            device_frame_ = false;
+        }
         last_seq_ = head.sequence;
         return true;
     }
@@ -262,10 +280,6 @@ private:
     // nearest neighbours so every frame still fits the advertised media type.
     void adopt_frame(const uint8_t* src, uint32_t sw, uint32_t sh) {
         uint8_t* dst = frame_.data();
-        if (sw == kFrameWidth && sh == kFrameHeight) {
-            memcpy(dst, src, kFrameBytes);
-            return;
-        }
         for (uint32_t y = 0; y < kFrameHeight; ++y) {
             const uint32_t sy = std::min(sh - 1, uint32_t(uint64_t(y) * sh / kFrameHeight));
             const uint8_t* srow = src + size_t(sy) * sw;
@@ -304,7 +318,7 @@ private:
         DWORD length = 0;
         hr = buffer2d->Lock2DSize(MF2DBuffer_LockFlags_Write, &scan0, &pitch, &start, &length);
         if (SUCCEEDED(hr)) {
-            const uint8_t* src = frame_.data();
+            const uint8_t* src = device_frame_ ? io_.data() + sizeof(camera::ReadHeader) : frame_.data();
             const ptrdiff_t step = pitch;
             for (uint32_t row = 0; row < kFrameHeight; ++row)
                 memcpy(scan0 + step * row, src + size_t(kFrameWidth) * row, kFrameWidth);
@@ -344,6 +358,7 @@ private:
     HANDLE device_ = INVALID_HANDLE_VALUE;
     bool active_ = false;
     bool delivered_ = false;
+    bool device_frame_ = false;  // io_ holds the newest 720p frame
     uint32_t last_seq_ = 0;
     std::vector<uint8_t> frame_;
     std::vector<uint8_t> io_;

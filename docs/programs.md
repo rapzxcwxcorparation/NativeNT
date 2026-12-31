@@ -1,11 +1,12 @@
 # Programs that work
 
-What was tried with PocketNT, and how each program gets there. Nearly every program in the tables has a smoke test that runs on
+What was tried with PocketNT, the upstream project of ForHerNT, and how each program gets there. Nearly every program in the tables has a smoke test that runs on
 a Pixel 10 Pro ([scripts/test_apps.sh](../scripts/test_apps.sh)): one with windows has to show them (*its window opens*) and stay without a
 fault, one for the console has to do some work of its kind and print the right thing. That is a beginning, and no promise that
-everything in a program works. [Tell us](https://github.com/everettjf/PocketNT/issues/new/choose) of what you tried, whether it works or not.
+everything in a program works. [Tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) of what you tried, whether it works or not.
 
-Last tested with PocketNT 0.2.6 and Windows 11 26H2, and those that need a newer version with that. The website has [the same list to search](https://pocketnt.com/software), made from the tables below.
+Last tested with PocketNT 0.2.6 and Windows 11 26H2, and those that need a newer version with that. The list comes from upstream; the
+ForHerNT changes since 0.5.5 (camera, audio, shared folder, Office LTSC 2021) are not tested on a phone yet.
 
 On computers, which are in beta, there is no list of its own yet. Most of these programs were tried [on the Mac](macos.md), and fewer
 [on Linux](linux.md).
@@ -30,7 +31,7 @@ takes the version it knows. Nothing installed this way updates itself: install i
 | [VLC](https://www.videolan.org/) | 3.0.24 | the ARM64 7z, with 7-Zip. The installer is an x86 program |
 | [Visual Studio Code](https://code.visualstudio.com/) | 1.151.1 | the ARM64 installer or zip. Its terminal, Git and an extension were tried |
 | [Visual Studio 2026](https://visualstudio.microsoft.com/) Community | 18.13 | its installer, from 0.2.10 on, with *Desktop development with C++*, which takes about 11 GB. A new MFC program was built and started without debugging (Ctrl+F5). **The debugger does not work yet**, and we did not sign in |
-| [Microsoft 365 Apps for enterprise](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/about-microsoft-365-apps) | 16.0.20729 | Word, Excel and PowerPoint open documents, **to look at them only**; see [below](#microsoft-office) |
+| [Microsoft Office LTSC 2021](https://learn.microsoft.com/en-us/office/ltsc/2021/overview) | LTSC 2021 | `Install Office.bat` on the desktop installs Word, Excel and PowerPoint and activates them through KMS; see [below](#microsoft-office) |
 | [Discord](https://discord.com/) | 1.0.67 | the ARM64 installer, from 0.2.10 on. We did not sign in, so voice and video are **not tried** |
 | [Zed](https://zed.dev/) | 1.33.0 | the ARM64 installer. It draws with the GPU |
 | [Anki](https://apps.ankiweb.net/) | 26.11 | the ARM64 MSI |
@@ -60,32 +61,30 @@ takes the version it knows. Nothing installed this way updates itself: install i
 
 ### Microsoft Office
 
-Windows' licence service does not run in ForHerNT. So Office installs, but documents open only in Microsoft's
-[viewer mode](https://learn.microsoft.com/en-us/microsoft-365-apps/licensing-activation/overview-viewer-mode), to read and print. Only
-Microsoft 365 Apps for enterprise has that mode, not Office Home, Family or 2024. It needs about 10 GB of free space.
+ForHerNT has no Windows licence service, so Office is installed and activated the volume way. `Install Office.bat` on the Windows desktop
+downloads Microsoft's [Office Deployment Tool](https://www.microsoft.com/en-us/download/details.aspx?id=49117) (pinned URL and SHA-256),
+unpacks it, removes older Office products, installs **Microsoft Office LTSC 2021 Professional Plus** — Word, Excel and PowerPoint — without a
+window, then runs Microsoft's `ospp.vbs` with the volume licence key, points it at the KMS servers in the script and asks it to activate.
+Documents are then editable: typing, saving and changing them works like on a PC. It needs about 10 GB of free space.
 
-The Windows desktop has two batch files for it. `Install Office.bat` downloads Microsoft's
-[Office Deployment Tool](https://www.microsoft.com/en-us/download/details.aspx?id=49117) (verified by SHA-256), unpacks it, installs
-Microsoft 365 Apps for enterprise without a window, turns on viewer mode and puts the Word, Excel and PowerPoint shortcuts on the desktop and
-in Start. Leave ForHerNT on the screen while it runs: Android cuts the network of an app that is not there. It takes about 20 minutes.
-At the end Microsoft's setup usually reports the licence error **30015-11**; the installer sees that the programs are there, keeps the
-viewer-mode registry keys and reports success. Run it again later and it only repairs viewer mode and the shortcuts.
-
-`Customize Office.bat` chooses the apps (Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher), the language and the update
-channel, writes `office.xml` and can start the installation right away. The settings, Microsoft's setup and the logs are in
-`C:\ProgramData\ForHerNT\Office`; the default settings are in `office-default.xml` beside it.
+Leave ForHerNT on the screen while it runs: Android cuts the network of an app that is not there. It takes about 20 minutes, and the
+shortcuts for Word, Excel and PowerPoint appear on the desktop and in Start. Activation status is read from `ospp.vbs /dstatus`; if the
+first KMS server is busy the script tries the others. To use a KMS server of your own, put its host name in
+`C:\ProgramData\ForHerNT\Office\kms.txt` (one per line) and run the installer again. The settings, Microsoft's setup, `office.xml` and the
+logs are in `C:\ProgramData\ForHerNT\Office`. Running `Install Office.bat` again overwrites `office.xml`, repeats the activation or puts the
+shortcuts back.
 
 Microsoft's Office Deployment Tool and setup are 32-bit (x86) programs. On the official Windows 11 image, add **32-bit programs** in
 the ForHerNT menu first (about 1.3 GB on the phone); Tiny11 does not include those files, and the installer says so when they are missing.
-The Office programs themselves are ARM64. Both registry keys for viewer mode are needed; the installer writes them. Without the second
-key Word closes with an error. Who has an account leaves the second key out and signs in; what comes after that is **not tried**.
+The Office programs themselves are ARM64. Installation and activation on a real phone are **not tried yet**: there was no phone attached
+when this was built, so the script, the product ID and the KMS list are the best information available and may need adjusting.
 
 ## For the console
 
 | Program | What to get | Tested |
 | --- | --- | --- |
 | [Claude Code](https://code.claude.com/docs) | its installer for PowerShell, or npm | its screen draws and takes keys, up to the sign-in. What comes after needs an account and is **not tried** |
-| [Codex](https://developers.openai.com/codex) | its installer for PowerShell, or npm | the same, up to the sign-in; the rest is **not tried**. PocketNT does not enforce the walls that its sandbox builds |
+| [Codex](https://developers.openai.com/codex) | its installer for PowerShell, or npm | the same, up to the sign-in; the rest is **not tried**. ForHerNT does not enforce the walls that its sandbox builds |
 | [Grok Build](https://docs.x.ai/build/overview) | its installer for PowerShell | the same, up to the sign-in; the rest is **not tried** |
 | [OpenCode](https://opencode.ai/) 2.6.7 | the ARM64 zip | its screen draws and takes text |
 | [Git](https://git-scm.com/) 2.56.1.2 | MinGit, the ARM64 zip | a repository with a commit; a clone over HTTPS |
@@ -138,7 +137,7 @@ version where there is one: it starts faster and needs less memory.
 ## For x86 (32-bit)
 
 32-bit programs run since 0.2.5, with Prism too, and so do their installers. A Windows installed by an earlier version gets the
-32-bit part of Windows when PocketNT is updated.
+32-bit part of Windows when ForHerNT is updated.
 
 | Program | What to get | Tried |
 | --- | --- | --- |
@@ -157,7 +156,7 @@ version where there is one: it starts faster and needs less memory.
 
 ## Reported by users
 
-We have not tried these ourselves: people who use PocketNT told us of them, on GitHub or Discord.
+We have not tried these ourselves: people who use the upstream PocketNT told us of them, on GitHub or Discord.
 
 | Program | For | What was reported |
 | --- | --- | --- |
@@ -166,7 +165,7 @@ We have not tried these ourselves: people who use PocketNT told us of them, on G
 | [Telegram Desktop](https://desktop.telegram.org/) | ARM64, x64, x86 | installs and starts, up to the login, by the author of the fix ([#306](https://github.com/everettjf/PocketNT/pull/306)) |
 | [AB Download Manager](https://abdownloadmanager.com/) | not said | downloads files |
 
-More programs and games are next. [Tell us](https://github.com/everettjf/PocketNT/issues/new/choose) of those you tried.
+More programs and games are next. [Tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) of those you tried.
 
 ## What to know
 
@@ -180,7 +179,7 @@ The installer of a 64-bit program is often a 32-bit program (x86). Since 0.2.5 t
 7-Zip also opens many installers. A program that was unpacked has no entry in Start: use *Show more options* → *Send to* →
 *Desktop (create shortcut)* on its `.exe`.
 
-As long as the 32-bit part of Windows is not there, PocketNT offers *Take out the program* instead: it unpacks the 64-bit program in the
+As long as the 32-bit part of Windows is not there, ForHerNT offers *Take out the program* instead: it unpacks the 64-bit program in the
 installer and puts it into Start. That is tested with Firefox, Helium and Notepad++. It cannot take programs out of installers made with
 Inno Setup, such as Telegram's, and says so.
 
@@ -205,8 +204,8 @@ these libraries has it in `C:\Windows\System32`.
 | Program | Why |
 | --- | --- |
 | [Smooth](https://github.com/fursonek/smooth) 0.6.0 | starts, but draws wrongly: it is made with parts of Windows.UI.Composition that come [later](roadmap.md) |
-| Programs that need OpenGL 4 | PocketNT has OpenGL up to 3.3 |
-| [PuwBar](https://github.com/erikpuw/puwbar) 1.0.35 | installs, but has nothing to change: it works inside Windows' own taskbar, and PocketNT has [one of its own](use.md#start-and-the-taskbar) |
+| Programs that need OpenGL 4 | ForHerNT has OpenGL up to 3.3 |
+| [PuwBar](https://github.com/erikpuw/puwbar) 1.0.35 | installs, but has nothing to change: it works inside Windows' own taskbar, and ForHerNT has [one of its own](use.md#start-and-the-taskbar) |
 | Settings, the Store and other packaged apps | need Windows' package platform and XAML, which come [later](roadmap.md#later) |
 | Remote Desktop Connection | it asks for the password in a window made with XAML |
 | Programs with a driver, such as virtual machines and some VPNs | drivers run in Windows' kernel, and there is none. An installer can add a signed one to Windows' store, but one that also starts it stops there |

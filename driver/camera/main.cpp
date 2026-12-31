@@ -97,12 +97,44 @@ bool convert(AImage* image, uint8_t* out, int32_t w, int32_t h, const Engine& e)
     }
     const int32_t hw = w / 2, hh = h / 2;
     uint8_t* dstUV = out + size_t(w) * h;
+    // Phones hand over YUV_420_888 as NV12 (U and V interleaved, V one byte after U), NV21 (the
+    // other way round) or two planes. Those are the common ones; the rest go pixel by pixel.
+    const bool nv12 = uPixel == 2 && vPixel == 2 && uStride >= w && vStride >= w;
     for (int32_t row = 0; row < hh; ++row) {
         const int32_t sy = flipY ? hh - 1 - row : row;
         const uint8_t* uRow = u + size_t(sy) * uStride;
         const uint8_t* vRow = v + size_t(sy) * vStride;
         uint8_t* dst = dstUV + size_t(row) * w;
-        if (!flipX) {
+        if (nv12 && vRow == uRow + 1) {
+            if (!flipX) {
+                memcpy(dst, uRow, size_t(w));
+            } else {
+                for (int32_t x = 0; x < hw; ++x) {
+                    const uint8_t* s = uRow + 2 * (hw - 1 - x);
+                    dst[2 * x] = s[0];
+                    dst[2 * x + 1] = s[1];
+                }
+            }
+        } else if (nv12 && vRow + 1 == uRow) {
+            for (int32_t x = 0; x < hw; ++x) {
+                const uint8_t* s = vRow + 2 * (flipX ? hw - 1 - x : x);
+                dst[2 * x] = s[1];
+                dst[2 * x + 1] = s[0];
+            }
+        } else if (uPixel == 1 && vPixel == 1) {
+            if (!flipX) {
+                for (int32_t x = 0; x < hw; ++x) {
+                    dst[2 * x] = uRow[x];
+                    dst[2 * x + 1] = vRow[x];
+                }
+            } else {
+                for (int32_t x = 0; x < hw; ++x) {
+                    const int32_t sx = hw - 1 - x;
+                    dst[2 * x] = uRow[sx];
+                    dst[2 * x + 1] = vRow[sx];
+                }
+            }
+        } else if (!flipX) {
             for (int32_t x = 0; x < hw; ++x) {
                 dst[2 * x] = uRow[size_t(x) * uPixel];
                 dst[2 * x + 1] = vRow[size_t(x) * vPixel];

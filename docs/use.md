@@ -30,6 +30,15 @@ Android's Back closes it. Under *More* are two other ways to open it: *Keyboard 
 *Android's Back opens the keyboard*. With the latter, Android's Home leaves ForHerNT. If Back is a swipe on your phone, Android takes the first one to show its
 bars, and the second opens the keyboard. With a keyboard connected, Back leaves ForHerNT as before.
 
+For typing that needs no text field, the **Windows keyboard** (in the menu) is a 75% PC keyboard of 84 keys drawn by ForHerNT
+itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the navigation cluster. Drag its header to
+move it up or down. The *Full / Split* chip switches between one board and two halves for two thumbs; *IME* puts it away and opens
+Android's own keyboard; the × chip hides it. Modifiers stay held while a finger rests on them and latch for the next key when tapped.
+Its colours follow the theme of the app.
+
+**Keyboard controls** and **Mouse controls** in the menu switch ForHerNT's touch keyboard and touch mouse on and off; both are on
+by default and remembered between sessions. A physical keyboard or mouse always works.
+
 *Keys on the screen*, also under *More*, puts single keys on the desktop, such as W, A, S and D for a game. Choose them, and *Put in place* shows them: drag
 each to where you want it, and tap it for another size. Then a key is down for as long as a finger is on it, and several work at once, also together with
 the virtual mouse. They are hidden while the menu or the keyboard is there. Choose *Keys on the screen* again for others, or to hide them.
@@ -51,9 +60,9 @@ the virtual mouse. They are hidden while the menu or the keyboard is there. Choo
 | tap twice away from a pointer that rests | opens what is under the finger |
 | three fingers move | panning the view, when zoomed in |
 
-A small dock holds the left and right buttons and the wheel. The round button with the arrow folds it to one small button;
-a tap on that brings it back. Drag either of them to move the dock. *Mouse buttons* in the menu, there
-while the mouse is on, hides the dock altogether and shows it again. Hold a button and slide to drag, drag the wheel to
+A dock with large, easy-to-hit buttons holds the left and right buttons, the wheel and a key that shows or hides Android's
+keyboard. The round grip with the arrow folds the dock to one small button; a tap on that brings it back. Drag the grip to
+move the dock. *Mouse buttons* in the menu, there while the mouse is on, hides the dock altogether and shows it again. Hold a button and slide to drag, drag the wheel to
 scroll, down to go on in the page, or hold it to scroll further, and tap the wheel for the middle button. It hides while the keyboard is up. An
 outside mouse or pen hides the drawn pointer and points for itself. *Mouse* again goes back to touching the desktop
 directly; the choice is remembered. While the mouse is on, the three- and four-finger gestures above do not apply.
@@ -132,9 +141,23 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 Download programs with Edge, or on the phone, and open them as on a PC. Take the ARM64 version where there is one, else the one for x64.
 32-bit programs run too, since 0.2.5. [Programs that work](programs.md) says what to get.
 
-On the desktop, **Install Office.bat** installs Microsoft 365 Apps for enterprise in viewer mode, and **Customize Office.bat** chooses
-its apps, language and update channel. Both need the 32-bit add-on on the official Windows image; see
-[Microsoft Office](programs.md#microsoft-office).
+On the desktop, **Install Office.bat** installs Microsoft Office LTSC 2021 Professional Plus — Word, Excel and PowerPoint —
+and activates it through Microsoft's `ospp.vbs` against KMS servers. It needs about 10 GB free and, on the official Windows 11
+image, the **32-bit programs** add-on (about 1.3 GB); Tiny11 does not have those files, and the installer says so. The
+settings, setup files and logs are in `C:\ProgramData\ForHerNT\Office`. Running it again only repeats the activation or
+puts the shortcuts back. See [Microsoft Office](programs.md#microsoft-office).
+
+**Speed Up Windows.bat** on the desktop turns off animations, transparency, background apps, game recording and a few
+services that only cost memory on a phone. It does not touch files, programs or logins.
+
+## Camera
+
+Since 0.5.5 the phone's front camera is a camera to Windows programs. A Windows program that looks for cameras — the
+Camera app, a browser's video call page, Zoom or Teams — finds **ForHerNT Camera** beside any other camera and gets 720p
+video (the phone's camera falls back to 480p if 720p cannot be opened, and Windows still sees 720p). The first time a
+program asks for it, Android asks for camera permission; until you allow it the program gets a black picture. Only one
+program has the camera at a time. The Windows helper `C:\ProgramData\ForHerNT\camera.log` records whether the virtual camera
+registered. The phone camera is in the picture, so ForHerNT cannot promise every Android device or every program works yet.
 
 ## Start, without the desktop
 
@@ -150,9 +173,13 @@ A double tap opens a file in the best program that is installed: videos and musi
 Notepad, pictures in ForHerNT's own viewer. What nothing here opens goes to Android's apps. **Open with** in the menu of a file lists the
 programs, and *Always use it* keeps the choice for the type. An installer that registers its own program for a type is respected.
 
-Android's file manager shows Windows' files, too, also while Windows does not run: **ForHerNT** is in its menu twice, once with the user's own
-folders (`C:\Users\user`) and once with the whole drive C:. Copy, move, rename and delete there as anywhere else; other apps can open and
+Android's file manager shows Windows' files, too, also while Windows does not run: **ForHerNT** is in its menu with the user's own
+folders (`C:\Users\user`), the **Shared** folder and the whole drive C:. Copy, move, rename and delete there as anywhere else; other apps can open and
 save files there as well. What is in `C:\Windows` can only be read.
+
+**Shared folder:** `C:\Users\user\Shared` on Windows and the **Shared** folder in Android's file manager are the same folder.
+On the Windows side there is a *Shared* shortcut in the Start menu; it is created on first start of this version. Put a file
+there in Windows and open it in an Android app that has file access, or the other way round.
 
 ## Start and the taskbar
 
@@ -203,7 +230,7 @@ programs that were not made for Android. Its source is public, and every release
 - Leave Play Protect turned on: it protects you from other apps. Where it lets you, *More details* → *Install anyway* is for this app alone.
 - If it blocks ForHerNT, please [tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) with a screenshot. We have such blocks looked at by Google.
 
-What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, and all files only if you choose *Phone storage*.
+What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, the camera when a Windows program opens the phone camera, and all files only if you choose *Phone storage*.
 Since 0.2.7 it cannot install other apps, not even its own updates.
 
 ## New versions

@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-ForHerNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download ForHerNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.3-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.5-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.3-111111?style=flat-square" alt="Version 0.5.3">
+    <img src="https://img.shields.io/badge/version-0.5.5-111111?style=flat-square" alt="Version 0.5.5">
   </p>
 </div>
 
@@ -59,7 +59,7 @@ affiliated with the upstream project.
 | :---: | --- |
 | **1** | [Download `ForHerNT.apk`](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest/download/ForHerNT.apk) and open it on the phone. Allow installation from the browser or file manager if Android asks. |
 | **2** | Choose **Windows 11** (official Microsoft image) or **Tiny11** (English-only community image). |
-| **3** | Accept the license and tap **Download and install** — or use a local `.esd` / `.iso` file already on the phone. |
+| **3** | **Can this phone run Windows?** checks Android version, ARM64, 4 KB pages, memory, free storage and GPU before anything is downloaded. Then accept the license and tap **Download and install** — or tap **I have the ISO file** to use a `.iso` already in `Download/ForHerNT`; the picker opens there and selects it. |
 | **4** | Wait for download, verification and installation. You can switch apps, lock the phone or swipe ForHerNT away; setup continues and opens the desktop automatically when it finishes. |
 
 > **First desktop start:** Windows creates its user profile on first launch, so the first boot takes a little longer.
@@ -94,6 +94,7 @@ Pro for Arm image. Tiny11 is currently selectable in the Android app only.
 | **Integrity** | SHA-256 | SHA-1 + MD5 published by archive.org |
 | **Image file** | `.esd` | `.iso` (UDF, UEFI-bootable installer) |
 | **32-bit (x86) add-on** | Yes, from the app after install | No |
+| **Office LTSC 2021** | Yes, with the 32-bit add-on | No (its setup is a 32-bit program) |
 | **Included apps** | Full Windows | No Edge, no OneDrive setup, fewer built-in apps |
 
 In the Android app, both options install into `storage/Download/ForHerNT/`. ForHerNT verifies the exact size and
@@ -110,14 +111,16 @@ other ARM64 Windows 11 Pro images from a shell. The Linux and macOS betas curren
 | --- | --- | --- | --- |
 | **Hardware** | ARM64 phone or tablet | ARM64 or x64 computer | Apple-silicon Mac |
 | **System** | Android 10 (API 29)+, 64-bit | 4 KB memory pages; glibc 2.35+ and X11/Wayland for the desktop | macOS 14 or newer |
-| **Storage** | About 11–12 GB free (Lite install) | About 14 GB free while installing | About 16 GB free while installing |
+| **Storage** | About 11 GB free for Windows (Lite install), 22 GB or more with Office | About 14 GB free while installing | About 16 GB free while installing |
 | **Graphics** | Phone GPU via Vulkan, else CPU | Optional Vulkan driver, else CPU | Metal via MoltenVK; CPU for D3D9/12 |
 | **License** | Windows 11 license | Windows 11 license | Windows 11 license |
 | **Root / computer** | No root, no computer | No root | No root, no extra setup |
 
-On Android, 16 KB-page devices are detected and rejected at startup. On x64 Linux, 32-bit Windows programs need Linux
-5.9+ and `fsgsbase`. On both Android and Linux, graphics draw through the GPU when its Vulkan driver supports what the
-Direct3D layer needs, and on the processor otherwise.
+On Android, the app checks the phone before downloading: Android 10 or newer, ARM64, 4 KB memory pages, at least 3 GB
+of RAM (6 GB or more is better for browsing and Office), about 11 GB free (22 GB or more with Office) and a Vulkan GPU
+it knows (otherwise Windows draws on the processor, slower). 16 KB-page devices are rejected. On x64 Linux, 32-bit
+Windows programs need Linux 5.9+ and `fsgsbase`. On both Android and Linux, graphics draw through the GPU when its
+Vulkan driver supports what the Direct3D layer needs, and on the processor otherwise.
 
 ## Features
 
@@ -128,13 +131,21 @@ Direct3D layer needs, and on the processor otherwise.
 - 32-bit (x86) programs when the 32-bit part is present (official image; `add x86` via `pntsetup`).
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
 - Sound playback and recording through Android's audio system.
+- **Phone camera in Windows programs:** the phone's front camera appears to Windows as a virtual camera ("ForHerNT Camera")
+  at 720p, readable by Camera, browsers, Zoom, Teams and other Media Foundation programs. It asks Android for camera permission
+  the first time a program opens it.
+- **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
+  There is a *Shared* shortcut in the Start menu.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
-- **Office on the desktop:** `Install Office.bat` fetches Microsoft's Office Deployment Tool at runtime, installs Microsoft 365 Apps for
-  enterprise in viewer mode and adds the shortcuts; `Customize Office.bat` picks apps, language and update channel.
+- **Office LTSC 2021 on the desktop:** `Install Office.bat` downloads Microsoft's Office Deployment Tool (pinned URL and SHA-256),
+  installs Word, Excel and PowerPoint from Office LTSC 2021 Professional Plus and activates them through `ospp.vbs` against KMS hosts.
+  Needs the official Windows image with the 32-bit add-on and about 10 GB free; Tiny11 cannot run the 32-bit setup.
+  `Speed Up Windows.bat` turns off animations, background apps and unused services.
 
 **Setup and background**
 
 - Guided setup in 25 app languages; 19 Windows UI languages for the official image.
+- **Phone check first:** Android version, ARM64, 4 KB pages, RAM, storage and GPU are checked before anything is downloaded.
 - Resumable Windows image download over 8 HTTP range connections, with pause, retry, metered-network warning and notification progress.
 - Background setup with a foreground service and wake lock: keeps running when switching apps, locking the screen
   or swiping the task away, then enters the desktop automatically.
@@ -142,7 +153,8 @@ Direct3D layer needs, and on the processor otherwise.
 - Exact size and hash checks: SHA-256 for Microsoft images, SHA-1 + MD5 for Tiny11.
 - Lite root by default — File Explorer, Command Prompt, PowerShell, Task Manager, Registry Editor, Control Panel
   and Character Map, without Edge or the 32-bit part.
-- Local image file, copied official link and `rootfs.tar` import for advanced testing.
+- Local image picker that opens `Download/ForHerNT` and selects the ISO or ESD already there; copied official link and
+  `rootfs.tar` import for advanced testing.
 
 **Desktop (beta)**
 
@@ -155,8 +167,9 @@ Direct3D layer needs, and on the processor otherwise.
 
 **Phone experience**
 
-- On-screen keyboard, floating keyboard button, key row and movable screen keys.
-- Virtual mouse mode with left/right/drag controls and scroll wheel.
+- **Built-in Windows keyboard:** 84-key 75% layout (function row, arrows, navigation cluster), draggable up or down,
+  Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key.
+- Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
 - Scaling, custom DPI, stretching, rotation, rounded-corner and cutout clearance.
@@ -200,11 +213,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.3` (versionCode `58`) |
-| **Build** | Kernel, shell, drivers, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 6.9 MB. |
+| **Version** | `0.5.5` (versionCode `59`) |
+| **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.2 MB. |
 | **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the ForHerNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, lock-screen behavior and Tiny11 installation still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source
@@ -226,7 +239,7 @@ export PATH="/path/to/zig:$PATH"
 # Optional: build each part separately
 ./scripts/build_kernel.sh                # kernel + pntgpu, pntsound, pntsetup (ARM64 device binaries)
 ./scripts/build_shell.sh                 # pntshell.exe / pntshell64.exe (Windows shell)
-./scripts/build_driver.sh                # Direct3D, audio, SxS and UI DLLs (arm64 / x64 / x86)
+./scripts/build_driver.sh                # Direct3D, audio, SxS, UI, GL, Vulkan and camera DLLs (arm64 / x64 / x86) + pntcam.exe
 
 # Build everything and package the APK
 ./scripts/build_apk.sh                   # -> build-apk/ForHerNT.apk
@@ -287,7 +300,7 @@ pntsetup verify  IMAGE EDITION DIR
 | --- | --- |
 | `app/` | Android app: Java sources, 25-language strings, icons, monochrome wallpaper |
 | `kernel/` | User-mode NT kernel for Android, drivers and platform glue |
-| `driver/` | Windows-side DLLs: Direct3D, audio, SxS, UI, GL, Vulkan |
+| `driver/` | Windows-side DLLs: Direct3D, audio, camera virtual camera, SxS, UI, GL, Vulkan; Android camera daemon |
 | `shell/` | Windows shell: desktop, Start, taskbar, notifications, wallpaper |
 | `setup/` | Native image reader and unpacker (`pntsetup`, `libpntsetup.so`) |
 | `linux/`, `macos/` | Desktop builds (beta): Linux window app, macOS app and VM host, setup, packaging and tests |
