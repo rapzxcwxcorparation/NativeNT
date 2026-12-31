@@ -57,7 +57,46 @@ __CRT_UUID_DECL(IKsControl, 0x28F54685, 0x06FD, 0x11D2, 0xB2, 0x7A, 0x00, 0xA0, 
 static const GUID PNT_DEVICESTREAM_STREAM_CATEGORY = {0x2939e7b8, 0xa62e, 0x4579, {0xb6, 0x74, 0xd4, 0x07, 0x3d, 0xfa, 0xbb, 0xba}};
 static const GUID PNT_DEVICESTREAM_STREAM_ID = {0x11bd5120, 0xd124, 0x446b, {0x88, 0xe6, 0x17, 0x06, 0x02, 0x57, 0xff, 0xf9}};
 static const GUID PNT_DEVICESTREAM_FRAMESERVER_SHARED = {0x1cb378e9, 0xb279, 0x41d4, {0xaf, 0x97, 0x34, 0xa2, 0x43, 0xe6, 0x83, 0x20}};
+static const GUID PNT_DEVICESTREAM_ATTRIBUTE_FRAMESOURCE_TYPES = {0x17145FD1, 0x1B2B, 0x423C, {0x80, 0x01, 0x2B, 0x68, 0x33, 0xED, 0x35, 0x88}};
 static const GUID PNT_PINNAME_VIDEO_CAPTURE = {0xFB6C4281, 0x0353, 0x11d1, {0x90, 0x5F, 0x00, 0x00, 0xC0, 0xCC, 0x16, 0xBA}};
+
+// The frame server drops a virtual camera source that does not publish sensor profiles.
+static const GUID PNT_DEVICEMFT_SENSORPROFILE_COLLECTION = {0x36EBDC44, 0xB12C, 0x441B, {0x89, 0xF4, 0x08, 0xB2, 0xF4, 0x1A, 0x9C, 0xFC}};
+// From mfvirtualcamera.h: tells the frame server this object is an activator holding the source.
+static const GUID PNT_MF_VIRTUALCAMERA_PROVIDE_ASSOCIATED_CAMERA_SOURCES = {0xF0273718, 0x4A4D, 0x4AC5, {0xA1, 0x5D, 0x30, 0x5E, 0xB5, 0xE9, 0x06, 0x67}};
+static const GUID PNT_KSCAMERAPROFILE_LEGACY = {0xB4894D81, 0x62B7, 0x4EEC, {0x87, 0x40, 0x80, 0x65, 0x8C, 0x4A, 0x9D, 0x3E}};
+static const GUID PNT_KSCAMERAPROFILE_HIGHFRAMERATE = {0x566E6113, 0x8C35, 0x48E7, {0xB8, 0x9F, 0xD2, 0x3F, 0xDC, 0x12, 0x19, 0xDC}};
+constexpr UINT32 PNT_FRAMESOURCE_TYPES_COLOR = 0x0001;
+
+// Sensor profile interfaces from mfidl.h (Windows 10 1809+), not in the headers here. The
+// functions that make them live in mfsensorgroup.dll and are looked up at run time.
+typedef struct {
+    GUID Type;
+    UINT32 Index;
+    UINT32 Unused;
+} SENSORPROFILEID;
+
+MIDL_INTERFACE("22F765D1-8DAB-4107-846D-56BAF72215E7")
+IMFSensorProfile : public IUnknown {
+public:
+    virtual HRESULT STDMETHODCALLTYPE GetProfileId(SENSORPROFILEID* id) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AddProfileFilter(UINT32 stream_id, LPCWSTR filter) = 0;
+    virtual HRESULT STDMETHODCALLTYPE IsMediaTypeSupported(UINT32 stream_id, IMFMediaType* type, WINBOOL* supported) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AddBlockedControl(LPCWSTR control) = 0;
+};
+__CRT_UUID_DECL(IMFSensorProfile, 0x22F765D1, 0x8DAB, 0x4107, 0x84, 0x6D, 0x56, 0xBA, 0xF7, 0x22, 0x15, 0xE7)
+
+MIDL_INTERFACE("C95EA55B-0187-48BE-9353-8D2507662351")
+IMFSensorProfileCollection : public IUnknown {
+public:
+    virtual DWORD STDMETHODCALLTYPE GetProfileCount() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetProfile(DWORD index, IMFSensorProfile** profile) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AddProfile(IMFSensorProfile* profile) = 0;
+    virtual HRESULT STDMETHODCALLTYPE FindProfile(SENSORPROFILEID* id, IMFSensorProfile** profile) = 0;
+    virtual void STDMETHODCALLTYPE RemoveProfileByIndex(DWORD index) = 0;
+    virtual void STDMETHODCALLTYPE RemoveProfile(SENSORPROFILEID* id) = 0;
+};
+__CRT_UUID_DECL(IMFSensorProfileCollection, 0xC95EA55B, 0x0187, 0x48BE, 0x93, 0x53, 0x8D, 0x25, 0x07, 0x66, 0x23, 0x51)
 
 // The frame our source offers Windows: 720p NV12 at 30 fps.
 constexpr UINT32 kFrameWidth = 1280, kFrameHeight = 720;

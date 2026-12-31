@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-ForHerNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download ForHerNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.6-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.7-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.6-111111?style=flat-square" alt="Version 0.5.6">
+    <img src="https://img.shields.io/badge/version-0.5.7-111111?style=flat-square" alt="Version 0.5.7">
   </p>
 </div>
 
@@ -130,10 +130,14 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - x64 programs through Windows 11 for Arm's Prism translation layer.
 - 32-bit (x86) programs when the 32-bit part is present (official image; `add x86` via `pntsetup`).
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
-- Sound playback and recording through Android's audio system.
+- Sound playback and recording through Android's audio system, with a **Volume** tile (0–200 %, default 100 % already boosted)
+  and a soft limiter so Windows programs sound louder without cracking.
 - **Phone camera in Windows programs:** the phone's front camera appears to Windows as a virtual camera ("ForHerNT Camera")
   at 720p, readable by Camera, browsers, Zoom, Teams and other Media Foundation programs. It asks Android for camera permission
-  the first time a program opens it.
+  the first time a program opens it; the picture is upright for any sensor orientation and mirrored like a webcam, and
+  `C:\ProgramData\ForHerNT\camera.log` records registration and frame-server requests.
+- **Updates keep your Windows:** installed programs in Program Files, Program Files (x86), ProgramData and user data survive app
+  updates and reinstalling Windows, and ForHerNT's own files plus the desktop's Office and speed-up `.bat` files are restored if missing.
 - **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
   There is a *Shared* shortcut in the Start menu.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
@@ -168,8 +172,9 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 **Phone experience**
 
 - **Built-in Windows keyboard:** 84-key 75% layout (function row, arrows, navigation cluster), comes up when you tap a text field
-  instead of Android's keyboard, floats anywhere by dragging its header, adjustable from 50% to 100% of the screen width with a slider,
-  Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key. A menu switch puts Android's keyboard back.
+  instead of Android's keyboard, floats anywhere by dragging its header, adjustable from 35% to 100% of the screen width with a
+  slider that scales keys and labels, folds to a small draggable pill with the minus chip and comes back with a tap, Full or Split
+  for two thumbs, an IME chip that switches to Android's keyboard, and a hide key. A menu switch puts Android's keyboard back.
 - Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
@@ -214,8 +219,8 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.6` (versionCode `60`) |
-| **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.2 MB. |
+| **Version** | `0.5.7` (versionCode `61`) |
+| **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
 | **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the ForHerNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
 | **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |

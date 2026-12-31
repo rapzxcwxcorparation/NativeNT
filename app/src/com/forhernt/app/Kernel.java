@@ -84,19 +84,39 @@ final class Kernel {
             return;
         }
         for (String name : new String[] {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "Shared"}) {
-            File from = new File(old, "Users/user/" + name), to = new File(root(), "Users/user/" + name);
-            File[] files = from.listFiles();
-            if (files == null) continue;
-            to.mkdirs();
-            for (File f : files) {
-                File there = new File(to, f.getName());
-                if (!there.exists() && !f.renameTo(there)) {
-                    Log.i(TAG, "not kept: " + f);
-                    return;  // the old root stays, with the files
-                }
-            }
+            if (!carry(new File(old, "Users/user/" + name), new File(root(), "Users/user/" + name))) return;
+        }
+        // Installed Windows programs and their data come along too, so a new root or an app update
+        // does not uninstall what the user installed into Program Files or ProgramData.
+        for (String name : new String[] {"Program Files", "Program Files (x86)", "ProgramData", "Users/user/AppData"}) {
+            if (!carry(new File(old, name), new File(root(), name))) return;
         }
         new Thread(() -> deleteTree(old), "pocketnt-tidy").start();
+    }
+
+    /**
+     * Moves what the new root does not have from an old folder into it. A folder only the old root
+     * has goes over whole; where both have it the old files fill the gaps and the new root's own
+     * files stay. Returns false when something could not be moved, so the old root is kept for the
+     * next start.
+     */
+    private static boolean carry(File from, File to) {
+        if (!from.exists() || Files.isSymbolicLink(from.toPath())) return true;
+        if (!to.exists()) {
+            File dir = to.getParentFile();
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return false;
+            if (from.renameTo(to)) return true;
+            Log.i(TAG, "not kept: " + from);
+            return false;
+        }
+        if (from.isDirectory() != to.isDirectory()) return true;  // a new file or folder has the name; the new root wins
+        if (!from.isDirectory()) return true;  // the new root already has a file of this name
+        File[] files = from.listFiles();
+        if (files == null) return true;
+        for (File f : files) {
+            if (!carry(f, new File(to, f.getName()))) return false;
+        }
+        return true;
     }
 
     static void deleteTree(File f) {
@@ -141,20 +161,21 @@ final class Kernel {
     void updatePrograms() {
         // The folder Android and Windows share, which C:/Users/user/Shared and the Start menu shortcut lead to.
         if (installed()) new File(root(), "Users/user/Shared").mkdirs();
+        // Paths are below the root (drive C:), where the kernel looks for them.
         String[][] ours = {
-            {"pntshell.exe", "System32/pntshell.exe"}, {"pntd3d.dll", "System32/pntd3d.dll"}, {"pntaudio.dll", "System32/pntaudio.dll"},
-            {"pntd3d64.dll", "System32/pntd3d64.dll"}, {"pntaudio64.dll", "System32/pntaudio64.dll"},
-            {"pntsxs.dll", "System32/pntsxs.dll"}, {"pntsxs64.dll", "System32/pntsxs64.dll"},
-            {"pntui.dll", "System32/pntui.dll"}, {"pntui64.dll", "System32/pntui64.dll"},
-            {"pntgl.dll", "System32/pntgl.dll"}, {"pntgl64.dll", "System32/pntgl64.dll"},
+            {"pntshell.exe", "Windows/System32/pntshell.exe"}, {"pntd3d.dll", "Windows/System32/pntd3d.dll"}, {"pntaudio.dll", "Windows/System32/pntaudio.dll"},
+            {"pntd3d64.dll", "Windows/System32/pntd3d64.dll"}, {"pntaudio64.dll", "Windows/System32/pntaudio64.dll"},
+            {"pntsxs.dll", "Windows/System32/pntsxs.dll"}, {"pntsxs64.dll", "Windows/System32/pntsxs64.dll"},
+            {"pntui.dll", "Windows/System32/pntui.dll"}, {"pntui64.dll", "Windows/System32/pntui64.dll"},
+            {"pntgl.dll", "Windows/System32/pntgl.dll"}, {"pntgl64.dll", "Windows/System32/pntgl64.dll"},
             // The phone's camera as a Windows camera: the source Windows' frame server loads and its registrar.
-            {"pntcam.dll", "System32/pntcam.dll"}, {"pntcam64.dll", "System32/pntcam64.dll"}, {"pntcam.exe", "System32/pntcam.exe"},
+            {"pntcam.dll", "Windows/System32/pntcam.dll"}, {"pntcam64.dll", "Windows/System32/pntcam64.dll"}, {"pntcam.exe", "Windows/System32/pntcam.exe"},
             // Where 32-bit programs look for the same names.
-            {"pntshell.exe", "SysWOW64/pntshell.exe"}, {"pntd3d32.dll", "SysWOW64/pntd3d.dll"}, {"pntaudio32.dll", "SysWOW64/pntaudio.dll"},
-            {"pntsxs32.dll", "SysWOW64/pntsxs.dll"}, {"pntui32.dll", "SysWOW64/pntui.dll"}, {"pntgl32.dll", "SysWOW64/pntgl.dll"},
-            {"pntcam32.dll", "SysWOW64/pntcam.dll"},
+            {"pntshell.exe", "Windows/SysWOW64/pntshell.exe"}, {"pntd3d32.dll", "Windows/SysWOW64/pntd3d.dll"}, {"pntaudio32.dll", "Windows/SysWOW64/pntaudio.dll"},
+            {"pntsxs32.dll", "Windows/SysWOW64/pntsxs.dll"}, {"pntui32.dll", "Windows/SysWOW64/pntui.dll"}, {"pntgl32.dll", "Windows/SysWOW64/pntgl.dll"},
+            {"pntcam32.dll", "Windows/SysWOW64/pntcam.dll"},
             // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
-            {"forhernt-wallpaper.jpg", "Web/Wallpaper/Windows/img0.jpg"},
+            {"forhernt-wallpaper.jpg", "Windows/Web/Wallpaper/Windows/img0.jpg"},
             // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.
             {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
             {"office-install.ps1", "ProgramData/ForHerNT/Office/install.ps1"},
@@ -173,7 +194,7 @@ final class Kernel {
         boolean current = !version.isEmpty() && version.equals(readText(stamp));
         if (current) {
             for (String[] one : ours) {
-                File to = new File(root(), "Windows/" + one[1]);
+                File to = new File(root(), one[1]);
                 if (wanted(one[0], to) && !to.isFile()) {
                     current = false;
                     break;
@@ -184,7 +205,7 @@ final class Kernel {
         boolean complete = !version.isEmpty();
         for (String[] one : ours) {
             String name = one[0];
-            File to = new File(root(), "Windows/" + one[1]), part = new File(to.getPath() + ".new");
+            File to = new File(root(), one[1]), part = new File(to.getPath() + ".new");
             File dir = to.getParentFile();
             // e.g. SysWOW64 in a Lite root stays absent; the wallpaper's and Office files' folders are made if the image lacks them.
             if (!dir.isDirectory() && !(creates(name) && dir.mkdirs())) continue;
@@ -201,8 +222,13 @@ final class Kernel {
         }
         if (complete) {
             // Older versions left a Customize Office.bat and its script; Office LTSC 2021 needs neither.
-            new File(root(), "Windows/Users/user/Desktop/Customize Office.bat").delete();
-            new File(root(), "Windows/ProgramData/ForHerNT/Office/customize.ps1").delete();
+            for (String left : new String[] {"Users/user/Desktop/Customize Office.bat", "ProgramData/ForHerNT/Office/customize.ps1",
+                    // 0.5.6 and earlier put the Office and speed-up files under Windows\Users and Windows\ProgramData,
+                    // where Windows never saw them; take the stray copies away.
+                    "Windows/Users/user/Desktop/Install Office.bat", "Windows/Users/user/Desktop/Customize Office.bat",
+                    "Windows/Users/user/Desktop/Speed Up Windows.bat", "Windows/ProgramData/ForHerNT/Office/install.ps1",
+                    "Windows/ProgramData/ForHerNT/Office/office-default.xml", "Windows/ProgramData/ForHerNT/Office/customize.ps1",
+                    "Windows/ProgramData/ForHerNT/speedup.ps1"}) new File(root(), left).delete();
             try {
                 File next = new File(stamp.getPath() + ".new");
                 Files.write(next.toPath(), version.getBytes(StandardCharsets.UTF_8));

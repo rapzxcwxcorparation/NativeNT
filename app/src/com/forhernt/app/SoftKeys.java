@@ -30,14 +30,15 @@ final class SoftKeys extends View {
     static final String MODE = "keyboard mode";
     private static final String LIFT = "keyboard lift";
     private static final String SIZE = "keyboard size";
+    private static final String COLLAPSED = "keyboard collapsed";
     private static final String X = "keyboard x";
     private static final String Y = "keyboard y";
     private static final String AUTO = "portrait soft keyboard";
     static final String PREFERRED = "prefer built in keyboard";
-    private static final float SIZE_MIN = 0.5f, SIZE_MAX = 1f;
+    private static final float SIZE_MIN = 0.35f, SIZE_MAX = 1f;
 
     private static final int NORMAL = 0, MOD = 1, WIN = 2, CAPS = 3, SPACE = 4, SPACE_R = 5;
-    private static final int CHIP_NONE = 0, CHIP_MODE = 1, CHIP_IME = 2, CHIP_HIDE = 3, CHIP_SIZE = 4;
+    private static final int CHIP_NONE = 0, CHIP_MODE = 1, CHIP_IME = 2, CHIP_HIDE = 3, CHIP_SIZE = 4, CHIP_COLLAPSE = 5;
     private static final float LEFT_MIN = 0f, LEFT_MAX = 8.25f, RIGHT_MIN = 7.5f, RIGHT_MAX = 16f;
     private static final float SPACE_FULL = 5.25f;
 
@@ -142,7 +143,7 @@ final class SoftKeys extends View {
     private final int touchSlop;
     private final boolean embedded;
     private final RectF win = new RectF(), header = new RectF(), modeRect = new RectF(), sizeRect = new RectF(),
-            imeRect = new RectF(), hideRect = new RectF();
+            imeRect = new RectF(), hideRect = new RectF(), collapseRect = new RectF();
     private final RectF[] cells = new RectF[COUNT];
     private final float[] fontPx = new float[COUNT];
     private final SparseArray<Press> presses = new SparseArray<>();
@@ -158,8 +159,9 @@ final class SoftKeys extends View {
     private float rowPx, unit;
     private float headerH, navBottom, topPad, boardW, boardH, freeW, freeH;
     private float sizeFrac, xFrac, yFrac;
-    private boolean portrait, caps;
-    private String fullLabel, splitLabel, imeLabel;
+    private float pillW, pillH, pillFont;
+    private boolean portrait, caps, collapsed;
+    private String fullLabel, splitLabel, imeLabel, pillLabel;
 
     SoftKeys(PanelActivity host, PanelView panel) {
         this(host, panel, false);
@@ -174,6 +176,7 @@ final class SoftKeys extends View {
         density = getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(host).getScaledTouchSlop();
         sizeFrac = clampSize(prefs.getFloat(SIZE, 1f));
+        collapsed = !embedded && prefs.getBoolean(COLLAPSED, false);
         xFrac = clamp01(prefs.getFloat(X, 0.5f));
         yFrac = prefs.contains(Y) ? clamp01(prefs.getFloat(Y, 1f)) : 1f - clamp01(prefs.getFloat(LIFT, 0f));
         topPad = dpF(4);
@@ -293,7 +296,10 @@ final class SoftKeys extends View {
     private boolean openForTyping() {
         if (!prefs.getBoolean(PREFERRED, true) || !host.keyboardControls()) return false;
         if (getVisibility() != VISIBLE) toggle();
-        else panel.showKeyboard(false);
+        else {
+            if (collapsed) setCollapsed(false);
+            panel.showKeyboard(false);
+        }
         return getVisibility() == VISIBLE;
     }
 
@@ -303,6 +309,10 @@ final class SoftKeys extends View {
             close();
             return;
         }
+        if (collapsed) {
+            collapsed = false;
+            prefs.edit().putBoolean(COLLAPSED, false).apply();
+        }
         applyColors();
         panel.showKeyboard(false);
         setVisibility(VISIBLE);
@@ -310,6 +320,18 @@ final class SoftKeys extends View {
         invalidate();
         if (!embedded) host.softChanged();
         panel.requestFocus();
+    }
+
+    /** Shrinks the floating keyboard to a small bar in the corner (or brings it back), remembered across sessions. */
+    private void setCollapsed(boolean value) {
+        if (embedded || collapsed == value) return;
+        collapsed = value;
+        prefs.edit().putBoolean(COLLAPSED, value).apply();
+        reset();
+        layoutBoard();
+        invalidate();
+        host.softChanged();
+        if (!value) panel.requestFocus();
     }
 
     void close() {
@@ -361,18 +383,23 @@ final class SoftKeys extends View {
             sizeRect.setEmpty();
             imeRect.setEmpty();
             hideRect.setEmpty();
+            collapseRect.setEmpty();
             headerH = 0;
             rowPx = h / 6f;
             unit = w / 16f;
             layoutKeysFull(0, rowPx, w);
             return;
         }
+        if (collapsed) {
+            layoutPill(w, h);
+            return;
+        }
         float fullUnit = w / 16f;
         float baseRow = Math.max(dpF(33), Math.min(dpF(40), fullUnit * 1.15f));
         boardW = Math.max(1, Math.round(w * sizeFrac));
         unit = boardW / 16f;
-        rowPx = Math.max(dpF(22), baseRow * sizeFrac);
-        headerH = dpF(28);
+        rowPx = Math.max(dpF(13), baseRow * sizeFrac);
+        headerH = Math.max(dpF(18), dpF(28) * Math.max(0.62f, sizeFrac));
         boardH = headerH + rowPx * 6;
         float bottom = h - navBottom;
         freeW = Math.max(0, w - boardW);
@@ -381,18 +408,47 @@ final class SoftKeys extends View {
         float top = topPad + freeH * clamp01(yFrac);
         win.set(left, top, left + boardW, top + boardH);
         header.set(win.left, win.top, win.right, win.top + headerH);
-        float chipScale = Math.max(0.72f, Math.min(1f, boardW / dpF(340)));
-        float pad = dpF(6) * chipScale, gap = Math.max(dpF(3), dpF(4) * chipScale);
-        float chipH = Math.max(dpF(17), dpF(20) * chipScale);
+        float chipScale = Math.max(0.45f, Math.min(1f, boardW / dpF(340)));
+        float pad = Math.max(dpF(2), dpF(6) * chipScale), gap = Math.max(dpF(2), dpF(4) * chipScale);
+        float chipH = Math.max(dpF(12), dpF(20) * chipScale);
         float chipTop = header.top + (headerH - chipH) / 2f, chipBottom = chipTop + chipH;
-        float modeW = dpF(54) * chipScale, sizeW = dpF(40) * chipScale, imeW = dpF(42) * chipScale, hideW = dpF(32) * chipScale;
+        float modeW = dpF(54) * chipScale, sizeW = dpF(40) * chipScale, imeW = dpF(42) * chipScale,
+                colW = dpF(30) * chipScale, hideW = dpF(30) * chipScale;
         modeRect.set(header.left + pad, chipTop, header.left + pad + modeW, chipBottom);
         hideRect.set(header.right - pad - hideW, chipTop, header.right - pad, chipBottom);
-        imeRect.set(hideRect.left - gap - imeW, chipTop, hideRect.left - gap, chipBottom);
+        collapseRect.set(hideRect.left - gap - colW, chipTop, hideRect.left - gap, chipBottom);
+        imeRect.set(collapseRect.left - gap - imeW, chipTop, collapseRect.left - gap, chipBottom);
         sizeRect.set(imeRect.left - gap - sizeW, chipTop, imeRect.left - gap, chipBottom);
         float boardTop = win.top + headerH;
         if (splitMode()) layoutKeysSplit(boardTop, rowPx, boardW);
         else layoutKeysFull(boardTop, rowPx, boardW);
+    }
+
+    /** While collapsed the board is a small draggable bar; a tap brings the whole keyboard back. */
+    private void layoutPill(int w, int h) {
+        pillLabel = "\u25B4 " + host.getString(R.string.soft_title);
+        float basePx = sp(11);
+        measure.setTextSize(basePx);
+        float tw = measure.measureText(pillLabel);
+        pillH = Math.max(dpF(30), basePx + dpF(14));
+        float maxW = Math.max(dpF(40), w * 0.72f);
+        pillW = Math.min(maxW, Math.max(dpF(60), tw + dpF(22)));
+        pillFont = tw + dpF(22) <= maxW ? basePx : Math.max(dpF(6), basePx * (pillW - dpF(18)) / Math.max(1f, tw));
+        float bottom = h - navBottom;
+        freeW = Math.max(0, w - pillW);
+        freeH = Math.max(0, bottom - topPad - pillH);
+        float left = freeW * clamp01(xFrac);
+        float top = topPad + freeH * clamp01(yFrac);
+        win.set(left, top, left + pillW, top + pillH);
+        header.setEmpty();
+        modeRect.setEmpty();
+        sizeRect.setEmpty();
+        imeRect.setEmpty();
+        hideRect.setEmpty();
+        collapseRect.setEmpty();
+        for (RectF c : cells) c.setEmpty();
+        boardW = pillW;
+        boardH = pillH;
     }
 
     private void layoutKeysFull(float top, float rows, float width) {
@@ -427,10 +483,11 @@ final class SoftKeys extends View {
 
     private void fitKey(int i, RectF c) {
         Key k = keys.get(i);
-        float maxW = c.width() - dpF(5), maxH = Math.max(dpF(8), Math.min(c.height() * 0.44f, dpF(17)));
+        float insetX = Math.max(dpF(0.6f), Math.min(dpF(1.5f), rowPx * 0.045f));
+        float maxW = c.width() - 2 * insetX - dpF(1.2f), maxH = Math.max(dpF(6), Math.min(c.height() * 0.5f, dpF(17)));
         String longest = k.label.length() >= k.shifted.length() ? k.label : k.shifted;
         if (longest.isEmpty()) longest = "M";
-        fontPx[i] = Math.max(dpF(7), Math.min(maxH, maxW / measureRatio(longest)));
+        fontPx[i] = Math.max(dpF(5.5f), Math.min(maxH, maxW / measureRatio(longest)));
     }
 
     /** How wide a text is in ems, whatever the size of the paint. */
@@ -457,6 +514,10 @@ final class SoftKeys extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         if (win.isEmpty()) return;
+        if (collapsed) {
+            drawPill(canvas);
+            return;
+        }
         float round = dp(10);
         fill.setColor(windowColor);
         canvas.drawRoundRect(win, round, round, fill);
@@ -469,6 +530,19 @@ final class SoftKeys extends View {
         }
     }
 
+    private void drawPill(Canvas canvas) {
+        float rad = Math.min(win.height() / 2f, dpF(15));
+        fill.setColor(windowColor);
+        canvas.drawRoundRect(win, rad, rad, fill);
+        line.setColor(lineColor);
+        line.setStrokeWidth(dpF(1));
+        canvas.drawRoundRect(win, rad, rad, line);
+        text.setTextSize(pillFont);
+        text.setColor(ink);
+        Paint.FontMetrics fm = text.getFontMetrics();
+        canvas.drawText(pillLabel, win.centerX(), win.centerY() - (fm.ascent + fm.descent) / 2f, text);
+    }
+
     private void drawHeader(Canvas canvas) {
         line.setColor(lineColor);
         line.setStrokeWidth(dpF(1));
@@ -476,6 +550,7 @@ final class SoftKeys extends View {
         drawChip(canvas, modeRect, splitMode() ? splitLabel : fullLabel);
         drawChip(canvas, sizeRect, Math.round(sizeFrac * 100f) + "%");
         drawChip(canvas, imeRect, imeLabel);
+        drawChip(canvas, collapseRect, "\u2013");
         drawChip(canvas, hideRect, "\u25BE");
         // The title sits between the chips and is part of what can be dragged.
         float left = modeRect.right + dp(4), right = sizeRect.left - dp(4);
@@ -496,8 +571,9 @@ final class SoftKeys extends View {
         line.setColor(lineColor);
         line.setStrokeWidth(dpF(0.8f));
         canvas.drawRoundRect(r, rad, rad, line);
-        float px = Math.min(sp(11), (r.width() - dp(8)) / Math.max(0.3f, measureRatio(label)));
-        text.setTextSize(Math.max(dpF(7), px));
+        float inset = Math.max(dpF(1.5f), Math.min(dpF(4), r.width() * 0.12f));
+        float px = Math.min(sp(11), (r.width() - 2 * inset) / Math.max(0.3f, measureRatio(label)));
+        text.setTextSize(Math.max(dpF(5.5f), px));
         text.setColor(ink);
         Paint.FontMetrics fm = text.getFontMetrics();
         canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, text);
@@ -506,9 +582,11 @@ final class SoftKeys extends View {
     private void drawKey(Canvas canvas, int i, boolean shift) {
         Key k = keys.get(i);
         RectF c = cells[i];
-        float insetX = dpF(1.5f), insetTop = dpF(1.6f), insetBottom = dpF(2.2f);
+        float insetX = Math.max(dpF(0.6f), Math.min(dpF(1.5f), rowPx * 0.045f));
+        float insetTop = Math.max(dpF(0.6f), Math.min(dpF(1.6f), rowPx * 0.05f));
+        float insetBottom = Math.max(dpF(0.8f), Math.min(dpF(2.2f), rowPx * 0.065f));
         capRect.set(c.left + insetX, c.top + insetTop, c.right - insetX, c.bottom - insetBottom);
-        float rad = dp(Math.min(6, Math.max(3, (int) (rowPx * 0.14f))));
+        float rad = dp(Math.min(6, Math.max(2, (int) (rowPx * 0.14f))));
         boolean down = pressed(i);
         boolean latched = latched(i);
         int bg, fg;
@@ -659,6 +737,15 @@ final class SoftKeys extends View {
     private void down(int id, float x, float y, float rawX, float rawY) {
         Press p = new Press();
         presses.put(id, p);
+        if (collapsed) {
+            if (!win.contains(x, y)) return;
+            p.headerDrag = true;
+            p.downRawX = rawX;
+            p.downRawY = rawY;
+            p.startX = win.left;
+            p.startY = win.top - topPad;
+            return;
+        }
         if (!embedded) {
             if (modeRect.contains(x, y)) {
                 p.chip = CHIP_MODE;
@@ -672,6 +759,11 @@ final class SoftKeys extends View {
             }
             if (imeRect.contains(x, y)) {
                 p.chip = CHIP_IME;
+                invalidate();
+                return;
+            }
+            if (collapseRect.contains(x, y)) {
+                p.chip = CHIP_COLLAPSE;
                 invalidate();
                 return;
             }
@@ -786,7 +878,7 @@ final class SoftKeys extends View {
         invalidate();
     }
 
-    /** The floating keyboard's width as a percentage of the screen, from 50% to 100%, previewed while sliding. */
+    /** The floating keyboard's width as a percentage of the screen, from 35% to 100%, previewed while sliding. */
     private void showSizeDialog() {
         android.widget.LinearLayout box = new android.widget.LinearLayout(host);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -845,6 +937,10 @@ final class SoftKeys extends View {
                 close();
                 panel.showKeyboard(true);
                 break;
+            case CHIP_COLLAPSE:
+                if (!collapseRect.contains(x, y)) return;
+                setCollapsed(true);
+                break;
             case CHIP_HIDE:
                 if (!hideRect.contains(x, y)) return;
                 close();
@@ -863,6 +959,7 @@ final class SoftKeys extends View {
         }
         if (p.headerDrag) {
             if (p.moving) prefs.edit().putFloat(X, clamp01(xFrac)).putFloat(Y, clamp01(yFrac)).apply();
+            else if (collapsed) setCollapsed(false);
             invalidate();
             return;
         }

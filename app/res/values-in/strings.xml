@@ -320,6 +320,12 @@
     <string name="soft_size">Ukuran keyboard</string>
     <string name="keyboard_builtin">Keyboard Windows bawaan untuk mengetik</string>
 
+    <!-- Volume -->
+    <string name="bar_volume">Volume</string>
+    <string name="volume_title">Volume Windows</string>
+    <string name="volume_hint">Kenyaringan program Windows. 100%% itu normal; di atas 100%% membuat speaker yang pelan lebih keras.</string>
+    <string name="volume_value">%1$d%%</string>
+
     <!-- Sebelum pemasangan: bisakah ponsel ini menjalankan Windows? -->
     <string name="req_title">Bisakah ponsel ini menjalankan Windows?</string>
     <string name="req_about">ForHerNT memeriksa ponsel Anda sebelum ada yang diunduh. Jika semua pemeriksaan lolos, pemasangan bisa dimulai.</string>

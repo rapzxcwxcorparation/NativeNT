@@ -461,8 +461,9 @@ void session_init(int w, int h, const std::string& socket, const std::vector<std
     fd = static_cast<int>(syscall(SYS_memfd_create, "pocketnt-camera", 0));
     if (fd < 0 || ftruncate(fd, static_cast<off_t>(camera::kSize)) != 0) fatal("memfd: %s", strerror(errno));
     keep_as(fd, kCameraFd);
-    float whole = 1;
+    float whole = 1, boost = 1.45f;  // 100% of the app's volume is a little louder than the phone's own level
     pwrite(kSoundFd, &whole, sizeof whole, offsetof(sound::Shared, gain));
+    pwrite(kSoundFd, &boost, sizeof boost, offsetof(sound::Shared, boost));
     place_session();
     Root* r = root();
     r->bump = align_up(g_session_base + sizeof(Root), kPage);

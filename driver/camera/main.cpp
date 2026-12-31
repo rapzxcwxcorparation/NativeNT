@@ -65,7 +65,8 @@ struct Engine {
 
 // YUV_420_888 to NV12, upright as the phone is held in landscape. The back sensor is taken to be
 // mounted at 90 degrees and the front one at 270: the front's raw image is half a turn round and is
-// mirrored, as a webcam shows it. A sensor mounted the other way round is turned half a turn.
+// mirrored, as a webcam shows it. A sensor mounted at 180 or 270 degrees (the ones whose raw image
+// is upside down in landscape) is turned half a turn; one at 0 or 90 is already upright.
 bool convert(AImage* image, uint8_t* out, int32_t w, int32_t h, const Engine& e) {
     uint8_t *y = nullptr, *u = nullptr, *v = nullptr;
     int yLen = 0, uLen = 0, vLen = 0;
@@ -81,7 +82,7 @@ bool convert(AImage* image, uint8_t* out, int32_t w, int32_t h, const Engine& e)
         AImage_getPlanePixelStride(image, 2, &vPixel) != AMEDIA_OK)
         return false;
     if (yStride <= 0 || uStride <= 0 || vStride <= 0 || uPixel <= 0 || vPixel <= 0) return false;
-    const bool rot180 = e.orientation == 270;
+    const bool rot180 = e.orientation == 180 || e.orientation == 270;
     const bool flipX = e.front != rot180;
     const bool flipY = rot180;
     uint8_t* dstY = out;

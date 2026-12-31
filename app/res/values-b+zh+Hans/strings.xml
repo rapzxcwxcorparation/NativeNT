@@ -383,6 +383,12 @@
     <string name="soft_size">键盘大小</string>
     <string name="keyboard_builtin">输入时使用内置 Windows 键盘</string>
 
+    <!-- 音量 -->
+    <string name="bar_volume">音量</string>
+    <string name="volume_title">Windows 音量</string>
+    <string name="volume_hint">Windows 程序的音量。100%% 为正常；高于 100%% 可让声音更响。</string>
+    <string name="volume_value">%1$d%%</string>
+
     <!-- 安装前：这台手机能运行 Windows 吗？ -->
     <string name="req_title">这台手机能运行 Windows 吗？</string>
     <string name="req_about">ForHerNT 在下载任何内容之前先检查你的手机。所有检查通过后即可开始安装。</string>

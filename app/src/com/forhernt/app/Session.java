@@ -82,6 +82,9 @@ final class Session implements Link.Listener {
     private String told;                  // what the shell knows of the edge and the theme
     private final Gamepads gamepads;
     private int edge;                     // see PanelActivity.edge()
+    static final String VOLUME = "volume";
+    static final int VOLUME_MAX = 200;    // percent; 100 is the phone's normal level
+    private int volume;
 
     private Session(Context app) {
         this.app = app;
@@ -93,6 +96,20 @@ final class Session implements Link.Listener {
         gamepads = new Gamepads(app.getSystemService(InputManager.class), main, line -> {
             if (link != null) link.gamepad(line);
         });
+        volume = Math.max(0, Math.min(VOLUME_MAX, app.getSharedPreferences("app", Context.MODE_PRIVATE).getInt(VOLUME, 100)));
+    }
+
+    /** How loud Windows plays, in percent: 100 is normal, up to 200 makes quiet speakers louder. */
+    int volume() {
+        return volume;
+    }
+
+    void setVolume(int percent) {
+        percent = Math.max(0, Math.min(VOLUME_MAX, percent));
+        if (percent == volume) return;
+        volume = percent;
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putInt(VOLUME, volume).apply();
+        if (link != null) link.volume(volume);
     }
 
     void displaysChanged() {
@@ -156,6 +173,7 @@ final class Session implements Link.Listener {
         external.startMonitoring();
         told = look();
         link.start(shell() + (hasShell() ? told : ""));
+        link.volume(volume);
         external.checkAutoConnect();
         sleep.visibilityChanged();
     }

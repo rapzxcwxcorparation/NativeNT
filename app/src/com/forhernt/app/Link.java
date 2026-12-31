@@ -120,6 +120,7 @@ final class Link {
     private volatile boolean open = true;
     private volatile boolean ended;
     private volatile LocalSocket socket;
+    private volatile int volume = -1;  // the Windows volume in percent, sent again on every connection
     private final Object connected = new Object();
 
     private IntBuffer shared;
@@ -209,7 +210,10 @@ final class Link {
             LocalSocket s = new LocalSocket(LocalSocket.SOCKET_STREAM);
             try {
                 s.connect(new LocalSocketAddress(name, LocalSocketAddress.Namespace.ABSTRACT));
-                s.getOutputStream().write((hello() + "\ng\n").getBytes(StandardCharsets.UTF_8));
+                String opening = hello() + "\ng\n";
+                int loudness = volume;
+                if (loudness >= 0) opening += "V " + loudness + "\n";
+                s.getOutputStream().write(opening.getBytes(StandardCharsets.UTF_8));
                 synchronized (connected) {
                     socket = s;
                     connected.notifyAll();
@@ -541,6 +545,12 @@ final class Link {
     /** Starts another program on the same desktop. */
     void start(String program) {
         send("r\t" + program);
+    }
+
+    /** How loud Windows plays, in percent: 100 is normal, up to 200 makes it louder, 0 is silent. */
+    void volume(int percent) {
+        volume = Math.max(0, Math.min(Session.VOLUME_MAX, percent));
+        send("V " + volume);
     }
 
     private static String unescape(String s) {

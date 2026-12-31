@@ -42,6 +42,7 @@ struct Shared {
     std::atomic<uint32_t> wanted;      // it is to be started
     std::atomic<uint32_t> latency;     // frames between a ring and the ear
     std::atomic<uint32_t> gain, mute;  // of everything (the bits of a float)
+    std::atomic<uint32_t> boost;       // the app's volume, times the gain (the bits of a float)
     std::atomic<uint32_t> peak[2];
     std::atomic<uint32_t> silent;      // the sound process was waited for, and did not come
     Stream streams[kStreams];

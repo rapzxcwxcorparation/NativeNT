@@ -37,6 +37,16 @@ long futex(std::atomic<uint32_t>& w, int op, uint32_t val, const timespec* ts = 
 
 float value(const std::atomic<uint32_t>& bits) { return std::bit_cast<float>(bits.load(std::memory_order_relaxed)); }
 
+// The master stage leaves what is below the knee alone and bends louder peaks smoothly into 1, so
+// that the extra loudness of the app's volume control does not turn into the crackle of hard clipping.
+inline float soften(float x) {
+    constexpr float knee = 0.85f, span = 1.0f - knee;
+    float a = fabsf(x);
+    if (!(a > knee)) return x;
+    float y = knee + span * tanhf((a - knee) / span);
+    return x < 0 ? -y : y;
+}
+
 }  // namespace
 
 void ticked() {
@@ -52,6 +62,7 @@ void broke() {
 
 void mix(Frame* out, uint32_t n) {
     memset(out, 0, n * sizeof(Frame));
+    constexpr uint32_t mask = kRingFrames - 1;  // the ring has a power of two frames
     for (uint32_t i = 0; i < kStreams; ++i) {
         Stream& s = g_shared->streams[i];
         if (!s.pid || !s.running || s.recording) continue;
@@ -59,20 +70,31 @@ void mix(Frame* out, uint32_t n) {
         uint32_t k = there > at ? static_cast<uint32_t>(std::min<uint64_t>(n, there - at)) : 0;
         const Frame* ring = sound::ring(g_shared, i);
         float left = value(s.gain[0]), right = value(s.gain[1]), peak[2] = {};
-        for (uint32_t j = 0; j < k; ++j) {
-            const Frame& f = ring[(at + j) % kRingFrames];
-            peak[0] = std::max(peak[0], fabsf(f.left));
-            peak[1] = std::max(peak[1], fabsf(f.right));
-            out[j].left += f.left * left;
-            out[j].right += f.right * right;
+        // Almost always the frames are one run of memory; only a ring wrap needs a second run.
+        const uint32_t start = static_cast<uint32_t>(at) & mask, first = std::min(k, kRingFrames - start);
+        const Frame* runs[2] = {ring + start, ring};
+        const uint32_t counts[2] = {first, k - first};
+        uint32_t done = 0;
+        for (int part = 0; part < 2; ++part) {
+            const Frame* f = runs[part];
+            Frame* o = out + done;
+            for (uint32_t j = 0; j < counts[part]; ++j) {
+                o[j].left += f[j].left * left;
+                o[j].right += f[j].right * right;
+                peak[0] = std::max(peak[0], fabsf(f[j].left));
+                peak[1] = std::max(peak[1], fabsf(f[j].right));
+            }
+            done += counts[part];
         }
         for (int c = 0; c < 2; ++c) s.peak[c] = std::bit_cast<uint32_t>(peak[c]);
         s.read.compare_exchange_strong(at, at + k);  // not if it was reset meanwhile
     }
-    float gain = g_shared->mute ? 0 : value(g_shared->gain), peak[2] = {};
+    const float boost = value(g_shared->boost);
+    const float gain = g_shared->mute ? 0 : value(g_shared->gain) * boost;
+    float peak[2] = {};
     for (uint32_t j = 0; j < n; ++j) {
-        out[j].left = std::clamp(out[j].left * gain, -1.0f, 1.0f);
-        out[j].right = std::clamp(out[j].right * gain, -1.0f, 1.0f);
+        out[j].left = soften(out[j].left * gain);
+        out[j].right = soften(out[j].right * gain);
         peak[0] = std::max(peak[0], fabsf(out[j].left));
         peak[1] = std::max(peak[1], fabsf(out[j].right));
     }
@@ -88,10 +110,11 @@ void record(const float* mono, uint32_t n) {
         float gain = value(s.gain[0]), peak = 0;
         // Who does not fetch what was recorded loses the newest.
         uint32_t k = static_cast<uint32_t>(std::min<uint64_t>(n, kRingFrames - std::min<uint64_t>(at - s.read, kRingFrames)));
+        const uint32_t start = static_cast<uint32_t>(at) & (kRingFrames - 1);
         for (uint32_t j = 0; j < k; ++j) {
             float v = mono ? mono[j] * gain : 0;
             peak = std::max(peak, fabsf(v));
-            ring[(at + j) % kRingFrames] = {v, v};
+            ring[(start + j) & (kRingFrames - 1)] = {v, v};
         }
         for (int c = 0; c < 2; ++c) s.peak[c] = std::bit_cast<uint32_t>(peak);
         s.written = at + k;

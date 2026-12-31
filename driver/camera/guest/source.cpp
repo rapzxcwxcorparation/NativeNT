@@ -24,6 +24,33 @@ std::atomic<LONG> g_objects{0};
 
 namespace {
 
+// Diagnostics into the same camera.log pntcam.exe starts; a whole line per write, appended, so the
+// frame server and other processes that load this DLL do not clobber each other's lines.
+void cam_log(const wchar_t* text, HRESULT hr = S_OK, bool with_hr = false) {
+    wchar_t dir[MAX_PATH], path[MAX_PATH];
+    DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
+    if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
+    lstrcatW(dir, L"\\ForHerNT");
+    CreateDirectoryW(dir, nullptr);
+    lstrcpynW(path, dir, MAX_PATH);
+    lstrcatW(path, L"\\camera.log");
+    HANDLE file = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
+                              FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return;
+    SYSTEMTIME t{};
+    GetLocalTime(&t);
+    wchar_t line[384];
+    int len = wsprintfW(line, L"[%02u:%02u:%02u] pntcam.dll: %s", t.wHour, t.wMinute, t.wSecond, text);
+    if (with_hr && len > 0 && len < 340) len += wsprintfW(line + len, L" (0x%08lX)", static_cast<unsigned long>(hr));
+    if (len > 0 && len < 380) {
+        line[len++] = L'\r';
+        line[len++] = L'\n';
+        DWORD wrote = 0;
+        WriteFile(file, line, static_cast<DWORD>(len) * sizeof(wchar_t), &wrote, nullptr);
+    }
+    CloseHandle(file);
+}
+
 class PntCameraSource;
 
 class PntCameraStream final : public Object<IMFMediaStream2, IKsControl> {
@@ -47,6 +74,12 @@ public:
         hr = MFCreateStreamDescriptor(0, 1, types, &descriptor_);
         type->Release();
         if (FAILED(hr)) return hr;
+        // The frame server reads these from the stream descriptor and from GetStreamAttributes;
+        // without the category and the color source type the camera is not listed as a capture device.
+        descriptor_->SetGUID(PNT_DEVICESTREAM_STREAM_CATEGORY, PNT_PINNAME_VIDEO_CAPTURE);
+        descriptor_->SetUINT32(PNT_DEVICESTREAM_STREAM_ID, 0);
+        descriptor_->SetUINT32(PNT_DEVICESTREAM_FRAMESERVER_SHARED, 1);
+        descriptor_->SetUINT32(PNT_DEVICESTREAM_ATTRIBUTE_FRAMESOURCE_TYPES, PNT_FRAMESOURCE_TYPES_COLOR);
         hr = set_current_type();
         if (FAILED(hr)) return hr;
 
@@ -78,10 +111,18 @@ public:
             last_seq_ = 0;
             delivered_ = false;
             device_frame_ = false;
-            if (SUCCEEDED(ensure_device_locked())) {
+            read_failed_ = false;
+            fallback_logged_ = false;
+            HRESULT opened = ensure_device_locked();
+            if (SUCCEEDED(opened)) {
                 camera::StartRequest ask{kFrameWidth, kFrameHeight, 1, 0};  // front camera
                 DWORD got = 0;
-                DeviceIoControl(device_, camera::kStart, &ask, sizeof ask, nullptr, 0, &got, nullptr);
+                if (!DeviceIoControl(device_, camera::kStart, &ask, sizeof ask, nullptr, 0, &got, nullptr))
+                    cam_log(L"camera Start ioctl failed", HRESULT_FROM_WIN32(GetLastError()), true);
+                else
+                    cam_log(L"stream started");
+            } else {
+                cam_log(L"open \\\\.\\PntCamera failed", opened, true);
             }
         } else {
             close_device_locked();
@@ -199,6 +240,7 @@ private:
             FAILED(hr = type->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, TRUE)) ||
             FAILED(hr = type->SetUINT32(MF_MT_FIXED_SIZE_SAMPLES, TRUE)) ||
             FAILED(hr = type->SetUINT32(MF_MT_SAMPLE_SIZE, kFrameBytes)) ||
+            FAILED(hr = type->SetUINT32(MF_MT_AVG_BITRATE, kFrameBytes * 8 * kFrameRate)) ||
             FAILED(hr = type->SetUINT32(MF_MT_DEFAULT_STRIDE, kFrameWidth)) ||
             FAILED(hr = type->SetUINT32(MF_MT_VIDEO_NOMINAL_RANGE, MFNominalRange_Normal)) ||
             FAILED(hr = type->SetUINT32(MF_MT_VIDEO_PRIMARIES, MFVideoPrimaries_BT709)) ||
@@ -248,11 +290,20 @@ private:
         camera::ReadHeader ask{};
         ask.sequence = last_seq_;
         DWORD got = 0;
-        if (!DeviceIoControl(device_, camera::kRead, &ask, sizeof ask, io_.data(), static_cast<DWORD>(io_.size()), &got, nullptr))
+        if (!DeviceIoControl(device_, camera::kRead, &ask, sizeof ask, io_.data(), static_cast<DWORD>(io_.size()), &got, nullptr)) {
+            if (!read_failed_) {
+                read_failed_ = true;
+                cam_log(L"camera frame read failed", HRESULT_FROM_WIN32(GetLastError()), true);
+            }
             return false;
+        }
         camera::ReadHeader head{};
         if (got < sizeof(camera::ReadHeader)) {
             device_frame_ = false;
+            if (!read_failed_) {
+                read_failed_ = true;
+                cam_log(L"camera frame read short");
+            }
             return false;
         }
         memcpy(&head, io_.data(), sizeof head);
@@ -264,11 +315,23 @@ private:
         const size_t bytes = size_t(head.width) * head.height * 3 / 2;
         if (got < sizeof(camera::ReadHeader) + bytes) {
             device_frame_ = false;
+            if (!read_failed_) {
+                read_failed_ = true;
+                cam_log(L"camera frame truncated");
+            }
             return false;
         }
+        if (read_failed_) cam_log(L"camera frames flowing again");
+        read_failed_ = false;
         if (head.width == kFrameWidth && head.height == kFrameHeight) {
             device_frame_ = true;
         } else {
+            if (!fallback_logged_) {
+                fallback_logged_ = true;
+                wchar_t what[96];
+                wsprintfW(what, L"phone sent %ux%u, resampling to 1280x720", head.width, head.height);
+                cam_log(what);
+            }
             adopt_frame(io_.data() + sizeof(camera::ReadHeader), head.width, head.height);
             device_frame_ = false;
         }
@@ -277,27 +340,44 @@ private:
     }
 
     // The phone's camera can fall back to 480p; Windows was promised 720p. Resample NV12 with
-    // nearest neighbours so every frame still fits the advertised media type.
-    void adopt_frame(const uint8_t* src, uint32_t sw, uint32_t sh) {
-        uint8_t* dst = frame_.data();
-        for (uint32_t y = 0; y < kFrameHeight; ++y) {
-            const uint32_t sy = std::min(sh - 1, uint32_t(uint64_t(y) * sh / kFrameHeight));
-            const uint8_t* srow = src + size_t(sy) * sw;
-            uint8_t* drow = dst + size_t(y) * kFrameWidth;
-            for (uint32_t x = 0; x < kFrameWidth; ++x) drow[x] = srow[std::min(sw - 1, uint32_t(uint64_t(x) * sw / kFrameWidth))];
-        }
+    // nearest neighbours through index tables built once per source size: one table lookup a
+    // pixel instead of a 64-bit divide a pixel.
+    void build_maps(uint32_t sw, uint32_t sh) {
+        xmap_.resize(kFrameWidth);
+        for (uint32_t x = 0; x < kFrameWidth; ++x)
+            xmap_[x] = static_cast<uint16_t>(std::min(sw - 1, uint32_t(uint64_t(x) * sw / kFrameWidth)));
+        ymap_.resize(kFrameHeight);
+        for (uint32_t y = 0; y < kFrameHeight; ++y)
+            ymap_[y] = static_cast<uint16_t>(std::min(sh - 1, uint32_t(uint64_t(y) * sh / kFrameHeight)));
         const uint32_t scw = std::max(1u, sw / 2), sch = std::max(1u, sh / 2);
         const uint32_t dcw = kFrameWidth / 2, dch = kFrameHeight / 2;
+        cxmap_.resize(dcw);
+        for (uint32_t x = 0; x < dcw; ++x)
+            cxmap_[x] = static_cast<uint16_t>(2 * std::min(scw - 1, uint32_t(uint64_t(x) * scw / dcw)));
+        cymap_.resize(dch);
+        for (uint32_t y = 0; y < dch; ++y)
+            cymap_[y] = static_cast<uint16_t>(std::min(sch - 1, uint32_t(uint64_t(y) * sch / dch)));
+        map_sw_ = sw;
+        map_sh_ = sh;
+    }
+
+    void adopt_frame(const uint8_t* src, uint32_t sw, uint32_t sh) {
+        if (sw != map_sw_ || sh != map_sh_) build_maps(sw, sh);
+        uint8_t* dst = frame_.data();
+        for (uint32_t y = 0; y < kFrameHeight; ++y) {
+            const uint8_t* srow = src + size_t(ymap_[y]) * sw;
+            uint8_t* drow = dst + size_t(y) * kFrameWidth;
+            for (uint32_t x = 0; x < kFrameWidth; ++x) drow[x] = srow[xmap_[x]];
+        }
         const uint8_t* suv = src + size_t(sw) * sh;
         uint8_t* duv = dst + size_t(kFrameWidth) * kFrameHeight;
-        for (uint32_t y = 0; y < dch; ++y) {
-            const uint32_t sy = std::min(sch - 1, uint32_t(uint64_t(y) * sch / dch));
-            const uint8_t* srow = suv + size_t(sy) * sw;
+        for (uint32_t y = 0; y < kFrameHeight / 2; ++y) {
+            const uint8_t* srow = suv + size_t(cymap_[y]) * sw;
             uint8_t* drow = duv + size_t(y) * kFrameWidth;
-            for (uint32_t x = 0; x < dcw; ++x) {
-                const uint32_t sx = std::min(scw - 1, uint32_t(uint64_t(x) * scw / dcw));
-                drow[2 * x] = srow[2 * sx];
-                drow[2 * x + 1] = srow[2 * sx + 1];
+            for (uint32_t x = 0; x < kFrameWidth / 2; ++x) {
+                const uint16_t sx = cxmap_[x];
+                drow[2 * x] = srow[sx];
+                drow[2 * x + 1] = srow[sx + 1];
             }
         }
     }
@@ -320,12 +400,16 @@ private:
         if (SUCCEEDED(hr)) {
             const uint8_t* src = device_frame_ ? io_.data() + sizeof(camera::ReadHeader) : frame_.data();
             const ptrdiff_t step = pitch;
-            for (uint32_t row = 0; row < kFrameHeight; ++row)
-                memcpy(scan0 + step * row, src + size_t(kFrameWidth) * row, kFrameWidth);
-            const uint8_t* src_uv = src + size_t(kFrameWidth) * kFrameHeight;
-            BYTE* dst_uv = scan0 + step * kFrameHeight;
-            for (uint32_t row = 0; row < kFrameHeight / 2; ++row)
-                memcpy(dst_uv + step * row, src_uv + size_t(kFrameWidth) * row, kFrameWidth);
+            if (step == ptrdiff_t(kFrameWidth)) {
+                memcpy(scan0, src, kFrameBytes);  // contiguous buffer: one copy for luma and chroma
+            } else {
+                for (uint32_t row = 0; row < kFrameHeight; ++row)
+                    memcpy(scan0 + step * row, src + size_t(kFrameWidth) * row, kFrameWidth);
+                const uint8_t* src_uv = src + size_t(kFrameWidth) * kFrameHeight;
+                BYTE* dst_uv = scan0 + step * kFrameHeight;
+                for (uint32_t row = 0; row < kFrameHeight / 2; ++row)
+                    memcpy(dst_uv + step * row, src_uv + size_t(kFrameWidth) * row, kFrameWidth);
+            }
             buffer2d->Unlock2D();
             buffer->SetCurrentLength(kFrameBytes);
         }
@@ -359,12 +443,16 @@ private:
     bool active_ = false;
     bool delivered_ = false;
     bool device_frame_ = false;  // io_ holds the newest 720p frame
+    bool read_failed_ = false;
+    bool fallback_logged_ = false;
     uint32_t last_seq_ = 0;
+    uint32_t map_sw_ = 0, map_sh_ = 0;
+    std::vector<uint16_t> xmap_, ymap_, cxmap_, cymap_;
     std::vector<uint8_t> frame_;
     std::vector<uint8_t> io_;
 };
 
-class PntCameraSource final : public Object<IMFMediaSource2, IMFGetService, IKsControl, IMFRealTimeClientEx> {
+class PntCameraSource final : public Object<IMFMediaSource2, IMFGetService, IKsControl, IMFRealTimeClientEx, IMFActivate> {
 public:
     PntCameraSource() { InitializeCriticalSection(&lock_); }
     ~PntCameraSource() override {
@@ -381,17 +469,61 @@ public:
     HRESULT init() {
         HRESULT hr = MFCreateEventQueue(&events_);
         if (FAILED(hr)) return hr;
-        hr = MFCreateAttributes(&attrs_, 8);
-        if (FAILED(hr)) return hr;
+        hr = MFCreateAttributes(&attrs_, 10);
+        if (FAILED(hr)) {
+            cam_log(L"MFCreateAttributes failed", hr, true);
+            return hr;
+        }
         attrs_->SetUINT32(MF_SA_D3D_AWARE, FALSE);
         attrs_->SetUINT32(MF_SA_D3D11_AWARE, FALSE);
+        attrs_->SetUINT32(PNT_MF_VIRTUALCAMERA_PROVIDE_ASSOCIATED_CAMERA_SOURCES, 1);
+        attrs_->SetGUID(MFT_TRANSFORM_CLSID_Attribute, PNT_CAMERA_CLSID);
+        hr = add_sensor_profiles();
+        const bool profiles = SUCCEEDED(hr);
+        if (!profiles) cam_log(L"sensor profiles unavailable", hr, true);
         stream_ = new (std::nothrow) PntCameraStream(this);
         if (!stream_) return E_OUTOFMEMORY;
         hr = stream_->init();
         if (FAILED(hr)) {
+            cam_log(L"stream init failed", hr, true);
             stream_->Release();
             stream_ = nullptr;
+        } else {
+            cam_log(profiles ? L"source ready" : L"source ready without sensor profiles");
         }
+        return hr;
+    }
+
+    // The frame server will not enumerate a virtual camera that has no sensor profile collection.
+    // Both profiles carry the same single 720p NV12 format; they only exist so the camera passes
+    // validation. mfsensorgroup.dll is left loaded: the collection's code lives in it.
+    HRESULT add_sensor_profiles() {
+        HMODULE group = LoadLibraryW(L"mfsensorgroup.dll");
+        if (!group) return HRESULT_FROM_WIN32(GetLastError());
+        using CreateCollectionFn = HRESULT(WINAPI*)(IMFSensorProfileCollection**);
+        using CreateProfileFn = HRESULT(WINAPI*)(REFGUID, UINT32, LPCWSTR, IMFSensorProfile**);
+        auto create_collection = reinterpret_cast<CreateCollectionFn>(
+            reinterpret_cast<void*>(GetProcAddress(group, "MFCreateSensorProfileCollection")));
+        auto create_profile = reinterpret_cast<CreateProfileFn>(
+            reinterpret_cast<void*>(GetProcAddress(group, "MFCreateSensorProfile")));
+        if (!create_collection || !create_profile) return HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);
+        IMFSensorProfileCollection* collection = nullptr;
+        HRESULT hr = create_collection(&collection);
+        if (FAILED(hr) || !collection) return FAILED(hr) ? hr : E_FAIL;
+        auto add = [&](REFGUID type, LPCWSTR filter) -> HRESULT {
+            IMFSensorProfile* profile = nullptr;
+            HRESULT r = create_profile(type, 0, nullptr, &profile);
+            if (SUCCEEDED(r) && profile) {
+                r = profile->AddProfileFilter(0, filter);
+                if (SUCCEEDED(r)) r = collection->AddProfile(profile);
+                profile->Release();
+            }
+            return r;
+        };
+        hr = add(PNT_KSCAMERAPROFILE_LEGACY, L"((RES==;FRT<=30,1;SUT==))");
+        if (SUCCEEDED(hr)) hr = add(PNT_KSCAMERAPROFILE_HIGHFRAMERATE, L"((RES==;FRT==;SUT==))");
+        if (SUCCEEDED(hr)) hr = attrs_->SetUnknown(PNT_DEVICEMFT_SENSORPROFILE_COLLECTION, collection);
+        collection->Release();
         return hr;
     }
 
@@ -402,8 +534,53 @@ public:
         if (IsEqualIID(id, __uuidof(IMFGetService))) return static_cast<IMFGetService*>(this);
         if (IsEqualIID(id, __uuidof(IKsControl))) return static_cast<IKsControl*>(this);
         if (IsEqualIID(id, __uuidof(IMFRealTimeClientEx))) return static_cast<IMFRealTimeClientEx*>(this);
+        if (IsEqualIID(id, __uuidof(IMFActivate))) return static_cast<IMFActivate*>(this);
+        if (IsEqualIID(id, __uuidof(IMFAttributes))) return static_cast<IMFActivate*>(this);
         return nullptr;
     }
+
+    // IMFActivate: the frame server creates this class and activates the source out of it, as
+    // Windows' own virtual camera sources do.
+    HRESULT STDMETHODCALLTYPE ActivateObject(REFIID id, void** out) override {
+        if (!out) return E_POINTER;
+        cam_log(L"ActivateObject");
+        return QueryInterface(id, out);
+    }
+    HRESULT STDMETHODCALLTYPE ShutdownObject() override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE DetachObject() override { return S_OK; }
+
+    // IMFAttributes (IMFActivate is one): the source's own store, the same one GetSourceAttributes
+    // returns, so what the frame server sets or reads on the activator is seen there too.
+    HRESULT STDMETHODCALLTYPE GetItem(REFGUID k, PROPVARIANT* v) override { return attrs_ ? attrs_->GetItem(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetItemType(REFGUID k, MF_ATTRIBUTE_TYPE* t) override { return attrs_ ? attrs_->GetItemType(k, t) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE CompareItem(REFGUID k, REFPROPVARIANT v, WINBOOL* r) override { return attrs_ ? attrs_->CompareItem(k, v, r) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE Compare(IMFAttributes* a, MF_ATTRIBUTES_MATCH_TYPE m, WINBOOL* r) override { return attrs_ ? attrs_->Compare(a, m, r) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetUINT32(REFGUID k, UINT32* v) override { return attrs_ ? attrs_->GetUINT32(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetUINT64(REFGUID k, UINT64* v) override { return attrs_ ? attrs_->GetUINT64(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetDouble(REFGUID k, double* v) override { return attrs_ ? attrs_->GetDouble(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetGUID(REFGUID k, GUID* v) override { return attrs_ ? attrs_->GetGUID(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetStringLength(REFGUID k, UINT32* n) override { return attrs_ ? attrs_->GetStringLength(k, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetString(REFGUID k, LPWSTR s, UINT32 c, UINT32* n) override { return attrs_ ? attrs_->GetString(k, s, c, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetAllocatedString(REFGUID k, LPWSTR* s, UINT32* n) override { return attrs_ ? attrs_->GetAllocatedString(k, s, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetBlobSize(REFGUID k, UINT32* n) override { return attrs_ ? attrs_->GetBlobSize(k, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetBlob(REFGUID k, UINT8* b, UINT32 c, UINT32* n) override { return attrs_ ? attrs_->GetBlob(k, b, c, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetAllocatedBlob(REFGUID k, UINT8** b, UINT32* n) override { return attrs_ ? attrs_->GetAllocatedBlob(k, b, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetUnknown(REFGUID k, REFIID i, LPVOID* p) override { return attrs_ ? attrs_->GetUnknown(k, i, p) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetItem(REFGUID k, REFPROPVARIANT v) override { return attrs_ ? attrs_->SetItem(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE DeleteItem(REFGUID k) override { return attrs_ ? attrs_->DeleteItem(k) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE DeleteAllItems() override { return attrs_ ? attrs_->DeleteAllItems() : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetUINT32(REFGUID k, UINT32 v) override { return attrs_ ? attrs_->SetUINT32(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetUINT64(REFGUID k, UINT64 v) override { return attrs_ ? attrs_->SetUINT64(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetDouble(REFGUID k, double v) override { return attrs_ ? attrs_->SetDouble(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetGUID(REFGUID k, REFGUID v) override { return attrs_ ? attrs_->SetGUID(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetString(REFGUID k, LPCWSTR v) override { return attrs_ ? attrs_->SetString(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetBlob(REFGUID k, const UINT8* b, UINT32 n) override { return attrs_ ? attrs_->SetBlob(k, b, n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE SetUnknown(REFGUID k, IUnknown* v) override { return attrs_ ? attrs_->SetUnknown(k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE LockStore() override { return attrs_ ? attrs_->LockStore() : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE UnlockStore() override { return attrs_ ? attrs_->UnlockStore() : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetCount(UINT32* n) override { return attrs_ ? attrs_->GetCount(n) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE GetItemByIndex(UINT32 i, GUID* k, PROPVARIANT* v) override { return attrs_ ? attrs_->GetItemByIndex(i, k, v) : E_FAIL; }
+    HRESULT STDMETHODCALLTYPE CopyAllItems(IMFAttributes* d) override { return attrs_ ? attrs_->CopyAllItems(d) : E_FAIL; }
 
     // IMFMediaEventGenerator
     HRESULT STDMETHODCALLTYPE GetEvent(DWORD flags, IMFMediaEvent** event) override {
@@ -455,10 +632,12 @@ public:
             LeaveCriticalSection(&lock_);
             return MF_E_SHUTDOWN;
         }
+        cam_log(L"source Start");
         stream_->set_active(true);
         HRESULT hr = events_->QueueEventParamUnk(MENewStream, GUID_NULL, S_OK, static_cast<IMFMediaStream*>(stream_));
         if (SUCCEEDED(hr)) hr = events_->QueueEventParamVar(MESourceStarted, GUID_NULL, S_OK, position);
         if (SUCCEEDED(hr)) hr = stream_->fire_started(position);
+        if (FAILED(hr)) cam_log(L"source Start events failed", hr, true);
         LeaveCriticalSection(&lock_);
         return hr;
     }
@@ -505,12 +684,14 @@ public:
     HRESULT STDMETHODCALLTYPE GetStreamAttributes(DWORD stream_id, IMFAttributes** out) override {
         if (!out) return E_POINTER;
         *out = nullptr;
+        if (stream_id != 0) return MF_E_INVALIDSTREAMNUMBER;
         IMFAttributes* attributes = nullptr;
         HRESULT hr = MFCreateAttributes(&attributes, 8);
         if (FAILED(hr)) return hr;
         attributes->SetGUID(PNT_DEVICESTREAM_STREAM_CATEGORY, PNT_PINNAME_VIDEO_CAPTURE);
         attributes->SetUINT32(PNT_DEVICESTREAM_STREAM_ID, stream_id);
         attributes->SetUINT32(PNT_DEVICESTREAM_FRAMESERVER_SHARED, 1);
+        attributes->SetUINT32(PNT_DEVICESTREAM_ATTRIBUTE_FRAMESOURCE_TYPES, PNT_FRAMESOURCE_TYPES_COLOR);
         attributes->SetUINT32(MF_SA_D3D_AWARE, FALSE);
         attributes->SetUINT32(MF_SA_D3D11_AWARE, FALSE);
         *out = attributes;
@@ -520,12 +701,28 @@ public:
 
     // IMFMediaSource2
     HRESULT STDMETHODCALLTYPE SetMediaType(DWORD stream_id, IMFMediaType* type) override {
-        if (stream_id != 0 || !type) return MF_E_INVALIDSTREAMNUMBER;
+        if (stream_id != 0 || !type) {
+            cam_log(L"SetMediaType: bad stream or type");
+            return MF_E_INVALIDSTREAMNUMBER;
+        }
         GUID subtype{};
-        if (FAILED(type->GetGUID(MF_MT_SUBTYPE, &subtype))) return MF_E_INVALIDMEDIATYPE;
+        if (FAILED(type->GetGUID(MF_MT_SUBTYPE, &subtype))) {
+            cam_log(L"SetMediaType: no subtype");
+            return MF_E_INVALIDMEDIATYPE;
+        }
         UINT32 width = 0, height = 0;
-        if (FAILED(MFGetAttributeSize(type, MF_MT_FRAME_SIZE, &width, &height))) return MF_E_INVALIDMEDIATYPE;
-        return IsEqualGUID(subtype, MFVideoFormat_NV12) && width == kFrameWidth && height == kFrameHeight ? S_OK : MF_E_INVALIDMEDIATYPE;
+        if (FAILED(MFGetAttributeSize(type, MF_MT_FRAME_SIZE, &width, &height))) {
+            cam_log(L"SetMediaType: no frame size");
+            return MF_E_INVALIDMEDIATYPE;
+        }
+        const bool ok = IsEqualGUID(subtype, MFVideoFormat_NV12) && width == kFrameWidth && height == kFrameHeight;
+        if (!ok) {
+            wchar_t what[128];
+            wsprintfW(what, L"SetMediaType rejected: %ux%u subtype %08lX-%04X", width, height,
+                      static_cast<unsigned long>(subtype.Data1), subtype.Data2);
+            cam_log(what);
+        }
+        return ok ? S_OK : MF_E_INVALIDMEDIATYPE;
     }
 
     // IMFGetService

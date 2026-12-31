@@ -6,7 +6,7 @@ fault, one for the console has to do some work of its kind and print the right t
 everything in a program works. [Tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) of what you tried, whether it works or not.
 
 Last tested with PocketNT 0.2.6 and Windows 11 26H2, and those that need a newer version with that. The list comes from upstream; the
-ForHerNT changes since 0.5.5 (camera, audio, shared folder, Office LTSC 2021) are not tested on a phone yet.
+ForHerNT changes since 0.5.5 (camera, audio and volume control, shared folder, Office LTSC 2021) are not tested on a phone yet.
 
 On computers, which are in beta, there is no list of its own yet. Most of these programs were tried [on the Mac](macos.md), and fewer
 [on Linux](linux.md).

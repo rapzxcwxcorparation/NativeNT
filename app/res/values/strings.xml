@@ -403,6 +403,12 @@
     <string name="soft_size">Keyboard size</string>
     <string name="keyboard_builtin">Built-in Windows keyboard for typing</string>
 
+    <!-- Volume -->
+    <string name="bar_volume">Volume</string>
+    <string name="volume_title">Windows volume</string>
+    <string name="volume_hint">Loudness of Windows programs. 100%% is normal; above 100%% makes quiet speakers louder.</string>
+    <string name="volume_value">%1$d%%</string>
+
     <!-- Before setup: can this phone run Windows? -->
     <string name="req_title">Can this phone run Windows?</string>
     <string name="req_about">ForHerNT checks your phone before anything is downloaded. When every check passes, setup can begin.</string>

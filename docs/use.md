@@ -28,10 +28,11 @@ top all of it. Dragged away, it has its size back.
 When you tap where text goes, in Edge too, the **built-in Windows keyboard** comes up instead of Android's. It is a 75% PC
 keyboard of 84 keys drawn by ForHerNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
 navigation cluster. It floats over the desktop: drag its header to move it anywhere. The *Full / Split* chip switches between one
-board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 50% to 100% of the screen width so
-you can choose how large the floating keyboard is; *IME* puts it away and opens Android's own keyboard for languages that need one;
-the × chip hides it. Modifiers stay held while a finger rests on them and latch for the next key when tapped. Its colours follow
-the theme of the app.
+board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 35% to 100% of the screen width so
+you can choose how large the floating keyboard is — below half the screen it shrinks its keys and labels to match; the minus chip
+folds the keyboard into a small draggable pill with its name, and a tap on the pill brings the keyboard back at the size it had;
+*IME* puts it away and opens Android's own keyboard for languages that need one; the × chip hides it. Modifiers stay held while a
+finger rests on them and latch for the next key when tapped. Its colours follow the theme of the app.
 
 *Built-in Windows keyboard for typing* in the menu turns the automatic switch to the built-in keyboard on or off; off brings back
 Android's keyboard when you tap a text field. Android's Back closes either keyboard. Under *More* are two other ways to open the
@@ -112,6 +113,14 @@ Shaking works where Android can make the controller shake. Older games that only
 
 A window that is larger than the screen when it opens is made to fit, if its size can be changed at all.
 
+## Sound
+
+*Volume* in the menu — the speaker tile beside *Keep the screen on* — sets how loud Windows programs play, from 0 to 200 %, with 100 %
+as the normal level. The normal level is already louder than before, and setting 200 % adds gain for quiet speakers, videos and
+voice calls; a soft limiter keeps loud parts from cracking. The level is heard at once while the slider moves, *Cancel* or a tap
+outside puts the old level back, and the chosen level is remembered across restarts of Windows. Android's volume keys still set the
+phone's own overall loudness.
+
 ## The menu
 
 The button with three lines in the taskbar opens it. While the taskbar is covered, by a program with the whole screen, say, a pale handle at the left edge does. What is needed most is on six
@@ -134,7 +143,8 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 - **CD and DVD drives on USB** become drive E: with *USB optical drive* under *More* in the menu, which is there while one is connected. Windows
   starts again for it. Nobody has tried this with a real drive yet.
 - **Install Windows again** gives you a new Windows, in another language if you like. What is on the desktop and in Documents,
-  Downloads, Pictures, Music and Videos stays; programs and settings go.
+  Downloads, Pictures, Music and Videos stays; programs installed in Program Files, Program Files (x86) and ProgramData stay too,
+  and ForHerNT puts its own files and the Office and speed-up scripts back. Windows' own settings start fresh.
 - **Help and feedback** → *Report a problem* shows a report about the phone and the last start of Windows. *Save and open GitHub* puts
   it into a text file in the phone's `Download/ForHerNT` folder, together with the whole logs of the last three starts, to attach to an
   issue. It asks in a few words what goes wrong, which becomes the title, and fills in the version, the phone and the language of Windows; *Share* hands the file to another app. Names of your files and web addresses are taken out, and nothing is sent by itself.
@@ -159,8 +169,10 @@ Since 0.5.5 the phone's front camera is a camera to Windows programs. A Windows 
 Camera app, a browser's video call page, Zoom or Teams — finds **ForHerNT Camera** beside any other camera and gets 720p
 video (the phone's camera falls back to 480p if 720p cannot be opened, and Windows still sees 720p). The first time a
 program asks for it, Android asks for camera permission; until you allow it the program gets a black picture. Only one
-program has the camera at a time. The Windows helper `C:\ProgramData\ForHerNT\camera.log` records whether the virtual camera
-registered. The phone camera is in the picture, so ForHerNT cannot promise every Android device or every program works yet.
+program has the camera at a time. The picture comes out upright for phone cameras mounted at 0, 90, 180 or 270 degrees, and the
+front camera is mirrored as a webcam is. The Windows helper `C:\ProgramData\ForHerNT\camera.log` records whether the virtual camera
+registered and what the camera frame server asked of it when a program opens it. The phone camera is in the picture, so ForHerNT
+cannot promise every Android device or every program works yet.
 
 ## Start, without the desktop
 
@@ -240,7 +252,7 @@ Since 0.2.7 it cannot install other apps, not even its own updates.
 
 Once a day the app asks GitHub whether there is a new ForHerNT. GitHub sees that request like a visit to its website; nothing about you or
 the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About ForHerNT*.
-*Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay.
+*Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and ForHerNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
 
 ## Security
 

@@ -33,6 +33,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
@@ -170,6 +171,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         more.addView(rule());
         fillBar();
         barTile(R.string.sleep_label, R.drawable.ic_menu_sleep, () -> session.sleep.show(this));
+        barTile(R.string.bar_volume, R.drawable.ic_menu_volume, this::showVolumeDialog);
         front.addView(rule());
         front.addView(line(R.string.more, R.drawable.ic_menu_more, () -> showMore(true)));
         View card = card();
@@ -1566,6 +1568,59 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     }
 
     // ---- Small view helpers ----
+
+    /** The loudness of Windows programs on the phone: 0 to 200%, 100% being the normal level. */
+    private void showVolumeDialog() {
+        final int start = session.volume();
+        final int[] chosen = {start};
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        Context dlgCtx = builder.getContext();
+        LinearLayout root = new LinearLayout(dlgCtx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        root.setPadding(pad, dp(12), pad, dp(8));
+
+        TextView value = new TextView(dlgCtx);
+        value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        root.addView(value);
+
+        SeekBar slider = new SeekBar(dlgCtx);
+        slider.setMax(Session.VOLUME_MAX);
+        slider.setProgress(start);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(8);
+        slp.bottomMargin = dp(8);
+        root.addView(slider, slp);
+
+        TextView hint = new TextView(dlgCtx);
+        hint.setText(R.string.volume_hint);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        hint.setAlpha(0.75f);
+        root.addView(hint);
+
+        value.setText(getString(R.string.volume_value, start));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                chosen[0] = progress;
+                value.setText(getString(R.string.volume_value, progress));
+                if (fromUser) session.setVolume(progress);  // heard at once while sliding
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) { }
+        });
+
+        builder.setTitle(R.string.volume_title).setView(root)
+                .setNegativeButton(R.string.cancel, (d, w) -> session.setVolume(start))
+                .setPositiveButton(android.R.string.ok, (d, w) -> session.setVolume(chosen[0]))
+                .setOnCancelListener(d -> session.setVolume(start))
+                .show();
+    }
 
     protected void showLog() {
         StringBuilder sb = new StringBuilder();

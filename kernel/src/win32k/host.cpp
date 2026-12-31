@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
@@ -810,6 +811,16 @@ void arrange(std::vector<std::shared_ptr<Client>>& all) {
 
 pid_t run_program(const std::string& line, bool service = false);
 
+// The header of the sound memory, mapped once. Besides Windows' own master gain it holds the boost
+// of the app's volume control.
+sound::Shared* sound_shared() {
+    static sound::Shared* s = [] {
+        void* p = mmap(nullptr, sound::kHeader, PROT_READ | PROT_WRITE, MAP_SHARED, kSoundFd, 0);
+        return p == MAP_FAILED ? nullptr : static_cast<sound::Shared*>(p);
+    }();
+    return s;
+}
+
 // The program that has Android's audio (driver/sound), next to the kernel under its own name or the
 // one files need to be unpacked from an app. It runs while something plays or records.
 struct SoundProcess {
@@ -820,11 +831,7 @@ struct SoundProcess {
     bool playing() const { return pid > 0; }
 
     void look(u64 now) {
-        if (!shared) {
-            void* p = mmap(nullptr, sound::kHeader, PROT_READ | PROT_WRITE, MAP_SHARED, kSoundFd, 0);
-            if (p == MAP_FAILED) return;
-            shared = static_cast<sound::Shared*>(p);
-        }
+        if (!shared && !(shared = sound_shared())) return;
         if (pid > 0 && kill(pid, 0) != 0) {
             pid = -1;
             shared->alive = 0;
@@ -1235,6 +1242,16 @@ pid_t run_program(const std::string& line, bool service) {
 
 void take_line(const std::string& line, Client* from = nullptr) {
     if (line.empty()) return;
+    if (line[0] == 'V') {
+        // The app's volume, in percent of the normal level: 100% is 1.45 times as loud, 200% 2.9 times, 0% silent.
+        int percent = 0;
+        if (std::sscanf(line.c_str(), "V %d", &percent) == 1) {
+            percent = std::clamp(percent, 0, 200);
+            float boost = percent * (1.45f / 100.0f);
+            if (sound::Shared* s = sound_shared()) s->boost.store(std::bit_cast<u32>(boost), std::memory_order_relaxed);
+        }
+        return;
+    }
     if (line[0] == 'r') {
         int edge = 0;
         if (std::sscanf(line.c_str(), "r\tpntshell.exe\tedge\t%d", &edge) == 1) g_edge = edge;
