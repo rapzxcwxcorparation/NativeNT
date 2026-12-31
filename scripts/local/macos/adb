@@ -1,9 +1,9 @@
 #!/bin/sh
-# Stands in for adb where PocketNT runs on a Mac (scripts/test_macos.sh). The device is the Linux with the disk
+# Stands in for adb where ForHerNT runs on a Mac (scripts/test_macos.sh). The device is the Linux with the disk
 # $POCKETNT_DISK, whose /data has BusyBox in bin/.
 what=$1
 shift
-there() { exec "$MACOS_DIR/pocketnt" --linux /data/bin/busybox sh -c "export PATH=/data/bin POCKETNT_NO_COUNTER=1; $1"; }
+there() { exec "$MACOS_DIR/forhernt" --linux /data/bin/busybox sh -c "export PATH=/data/bin POCKETNT_NO_COUNTER=1; $1"; }
 case $what in
     shell) there "$*" </dev/null ;;
     push)

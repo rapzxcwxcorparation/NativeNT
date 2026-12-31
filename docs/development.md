@@ -6,7 +6,7 @@ This takes a macOS or Linux computer with the Android NDK, SDK build tools, CMak
 [Zig](https://ziglang.org), Python 3 and a JDK.
 
 ```bash
-git clone https://github.com/everettjf/PocketNT.git && cd PocketNT
+git clone https://github.com/rapzxcwxcorparation/ForHerNT.git && cd ForHerNT
 ```
 
 | Script | Builds |
@@ -17,17 +17,17 @@ git clone https://github.com/everettjf/PocketNT.git && cd PocketNT
 | `./scripts/build_apk.sh` | the app, with all of the above; run it last |
 
 ```bash
-adb install -r build-apk/PocketNT.apk
+adb install -r build-apk/ForHerNT.apk
 ```
 
 A newer APK brings its own shell, graphics driver and audio library along; the Windows files stay.
 `POCKETNT_RELEASE=1` makes the APK of a release, which cannot be debugged; `scripts/sign_apk.sh` then signs it with the
 releases' key, which only the maintainer has.
-`POCKETNT_APP_ID=com.pocketnt.app.test` makes an app that can be installed beside the usual one, with a Windows of its own.
+`POCKETNT_APP_ID=com.forhernt.app.test` makes an app that can be installed beside the usual one, with a Windows of its own.
 
 ## The root filesystem
 
-To work on PocketNT itself it is quicker to run it from a shell than in the app. The C: drive is then made on the
+To work on ForHerNT itself it is quicker to run it from a shell than in the app. The C: drive is then made on the
 computer. This needs `wimlib-imagex` and an `.esd` or `.wim` file ([where to get it](windows-image.md)); from an ISO, take
 `sources/install.wim`. Set `--lang` to the language of the image, and `--index` to the edition. The driver and the
 shell built above go into it.
@@ -105,24 +105,24 @@ r<TAB>explorer.exe<TAB>C:\   start a program, with tabs between its arguments
 window of its own:
 
 ```bash
-adb shell am start -n com.pocketnt.app/.MainActivity --es run notepad.exe
+adb shell am start -n com.forhernt.app/.MainActivity --es run notepad.exe
 ```
 
 To see how the app is on a phone whose GPU does not fit, or when there is a new version, start a debug build with
 `--es gpu "no test"` or `--es latest 9.9`.
 
 ```bash
-adb shell "am start -n com.pocketnt.app/.MainActivity --es own 'C:\\Windows\\regedit.exe'"
+adb shell "am start -n com.forhernt.app/.MainActivity --es own 'C:\\Windows\\regedit.exe'"
 ```
 
 The app can also take a root made on a computer. Push it as an archive and let the app import it:
 
 ```bash
-COPYFILE_DISABLE=1 tar -C rootfs -cf rootfs.tar . && adb push rootfs.tar /sdcard/Android/data/com.pocketnt.app/files/
+COPYFILE_DISABLE=1 tar -C rootfs -cf rootfs.tar . && adb push rootfs.tar /sdcard/Android/data/com.forhernt.app/files/
 ```
 
 ```bash
-adb shell am start -S -n com.pocketnt.app/.MainActivity --ez import true
+adb shell am start -S -n com.forhernt.app/.MainActivity --ez import true
 ```
 
 The desktop takes keys about 14 seconds after its start.
@@ -300,15 +300,14 @@ app; Windows has to be installed in that one by hand, once.
 
 measures how fast programs are: the same work, built for ARM64, x64 and x86.
 
-Tests of the Android app and of the kernel on Android need a real phone. The emulator is not used: it has no GPU that PocketNT could draw with,
+Tests of the Android app and of the kernel on Android need a real phone. The emulator is not used: it has no GPU that ForHerNT could draw with,
 and it ends when Windows reads the processor's cycle counter.
 
 Without a phone, `PNT_DIR=… ./scripts/test_local.sh` runs the guest tests on an ARM64 computer with Linux, but for those of the
 GPU, sound and the network. GitHub does that for every pull request, with a Windows that `scripts/get_windows.py` and `pntsetup`
 get from Microsoft and install for the run; nothing of it is kept ([build.yml](../.github/workflows/build.yml) has the steps).
 
-The archives for Linux ([linux.md](linux.md)) are made of the kernel, the drivers and the shell that were built before, and of the program with the
-window, which is built in a container and needs Docker:
+The archives for Linux ([linux.md](linux.md)) are made of the kernel, the drivers and the shell that were built before, and of the desktop, which is built in a container and needs Docker:
 
 ```bash
 ./linux/build_desktop.sh arm64 && ./scripts/pack_linux.sh arm64
@@ -320,7 +319,7 @@ a screen, with Xvfb or, with `WAYLAND=1`, Weston; `./scripts/test_local.sh` runs
 other answers than those of `tests/guest/*.expected`, they are in `on_x64` and `on_macos` there. QEMU's own x64 processor allows things that real
 ones do not, such as a segment without a selector: only a real one says that something works.
 
-On a Mac with an Apple chip, PocketNT runs in a virtual machine of its own ([macos.md](macos.md)). `macos/protocol.h` is what its two sides say to
+On a Mac with an Apple chip, ForHerNT runs in a virtual machine of its own ([macos.md](macos.md)). `macos/protocol.h` is what its two sides say to
 each other, `macos/host` the command, `macos/guest` the only program that is always there. To build the archive, after the kernel, the drivers and
 the shell:
 
@@ -331,9 +330,10 @@ the shell:
 ./scripts/pack_macos.sh
 ```
 
-That also makes `build/PocketNT.app`, the desktop in a window (`macos/app`). `./scripts/test_macos_app.sh WINDOWS.IMG` tests it with copies of a disk
-that has Windows; its window stays behind the others meanwhile. `POCKETNT_DISK` gives the app another disk, and `POCKETNT_VERBOSE=1` writes every system
-call to `~/Library/Logs/PocketNT/kernel.log`, which makes Windows many times slower.
+That also makes `build/ForHerNT.app`, the desktop in a window (`macos/app`), and `build/macos/forhernt`, the command.
+`./scripts/test_macos_app.sh WINDOWS.IMG` tests the app with copies of a disk that has Windows; its window stays behind the others meanwhile.
+`POCKETNT_DISK` gives the app another disk, and `POCKETNT_VERBOSE=1` writes every system call to
+`~/Library/Logs/ForHerNT/kernel.log`, which makes Windows many times slower.
 
 A Mac opens an app from the internet without a warning only if Apple's notary has seen it. That needs a paid developer account, whose name and
 app-specific password are in the environment (`APPLE_ID`, `APPLE_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`):
@@ -372,9 +372,9 @@ A release has four files. The app looks for the APK under exactly this name when
 
 | File | Made by |
 | --- | --- |
-| `PocketNT-VERSION.apk` | `POCKETNT_RELEASE=1 scripts/build_apk.sh`, `scripts/sign_apk.sh` |
-| `PocketNT-VERSION-linux-x64.tar.gz`, `PocketNT-VERSION-linux-arm64.tar.gz` | `linux/build_desktop.sh`, `scripts/pack_linux.sh`, for each |
-| `PocketNT-VERSION-macos-arm64.zip` | `macos/build_guest.sh`, `macos/build_host.sh`, `scripts/pack_macos.sh`, `scripts/notarize_macos.sh` |
+| `ForHerNT-VERSION.apk` | `POCKETNT_RELEASE=1 scripts/build_apk.sh`, `scripts/sign_apk.sh` |
+| `ForHerNT-VERSION-linux-x64.tar.gz`, `ForHerNT-VERSION-linux-arm64.tar.gz` | `linux/build_desktop.sh`, `scripts/pack_linux.sh`, for each |
+| `ForHerNT-VERSION-macos-arm64.zip` | `macos/build_linux.sh`, `macos/build_guest.sh`, `macos/build_host.sh`, `scripts/pack_macos.sh`, `scripts/notarize_macos.sh` |
 
 The version is in `app/AndroidManifest.xml`, for all of them. Build everything again after it has changed, `macos/build_host.sh` too, which writes it into the
 Mac's app. Before the release each of them is installed once as a user would, and the phone is compared with the version before: start, memory, `scripts/bench.sh` and `gpu.exe -b`.

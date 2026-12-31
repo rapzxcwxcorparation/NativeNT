@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds what PocketNT has for a computer's screen, sound and GPU on Linux, in build/linux-arm64 or build/linux-x64: the program with
+# Builds what ForHerNT has for a computer's screen, sound and GPU on Linux, in build/linux-arm64 or build/linux-x64: the program with
 # the window (linux/desktop), which is the sound, too, and the one with the Vulkan driver (driver/gpu).
 #   linux/build_desktop.sh [arm64|x64]     (default: this computer's processor)
 # In a container with Ubuntu 22.04, so that it runs with every glibc from 2.35 on. Needs Docker, or that system itself (IN_CONTAINER=1).
@@ -26,7 +26,7 @@ if [ "${IN_CONTAINER:-0}" = 0 ]; then
     get "https://raw.githubusercontent.com/nothings/stb/$stb/stb_truetype.h" stb_truetype.h $stb_sum
     [ -d "$from/SDL3-$sdl" ] || tar -xzf "$from/sdl-$sdl.tar.gz" -C "$from"
     [ -d "$from/Vulkan-Headers-$vulkan" ] || tar -xzf "$from/vulkan-$vulkan.tar.gz" -C "$from"
-    image=pocketnt-desktop-build:$cpu
+    image=forhernt-desktop-build:$cpu
     docker build -q --platform linux/$docker -t $image - >/dev/null <<'D'
 FROM ubuntu:22.04
 RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends g++ cmake ninja-build pkg-config \
@@ -39,5 +39,5 @@ fi
 cmake -S linux/desktop -B "$out" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SOURCE="$from/SDL3-$sdl" -DSTB="$from" -DVULKAN="$from/Vulkan-Headers-$vulkan/include" >"$out/configure.txt" || { tail -30 "$out/configure.txt"; exit 1; }
 cmake --build "$out" >"$out/build.txt" 2>&1 || { grep -A5 "error" "$out/build.txt" | head -40; exit 1; }
 grep "warning:" "$out/build.txt" | grep -v "/SDL3-" || true
-ln -sf pocketnt-desktop "$out/pntsound"
-ls -l "$out"/{pocketnt-desktop,pntgpu,pntvk}
+ln -sf forhernt-desktop "$out/pntsound"
+ls -l "$out"/{forhernt-desktop,pntgpu,pntvk}

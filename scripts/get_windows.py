@@ -10,11 +10,12 @@ The address and the hash are read from WindowsImage.java, so there is one list o
 import hashlib
 import pathlib
 import re
-import subprocess
 import sys
 
+import download_parallel
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "app/src/com/pocketnt/app/WindowsImage.java"
+SOURCE = ROOT / "app/src/com/forhernt/app/WindowsImage.java"
 
 args = sys.argv[1:]
 text = SOURCE.read_text(encoding="utf-8")
@@ -34,7 +35,12 @@ language, out = args
 if language not in images:
     sys.exit(f"{SOURCE.name} has no image in {language!r}")
 url, size, sha = images[language]
-subprocess.run(["curl", "-fsS", "--retry", "5", "--retry-all-errors", "-C", "-", "-A", "Android", "-o", out, url], check=True)
+try:
+    download_parallel.download(url, int(size), out, show_progress=False)
+except download_parallel.Gone as e:
+    sys.exit(f"{out}: the file is no longer there ({e})")
+except download_parallel.Failed as e:
+    sys.exit(f"{out}: the download failed: {e}")
 with open(out, "rb") as f:
     got = hashlib.file_digest(f, "sha256").hexdigest()
 if got != sha:

@@ -1,5 +1,5 @@
-// PocketNT as a program with a window on Linux: the desktop of Windows (docs/linux.md). Windows itself is run by the command beside this
-// one, pocketnt, as a session whose display this is. What is said between them is in kernel/src/win32k/host.cpp; the picture is
+// ForHerNT as a program with a window on Linux: the desktop of Windows (docs/linux.md). Windows itself is run by the command beside this
+// one, forhernt, as a session whose display this is. What is said between them is in kernel/src/win32k/host.cpp; the picture is
 // memory that both have.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -137,8 +137,8 @@ struct Session {
     bool begin(const std::string& home, const std::string& root, const std::string& log, int dpi) {
         static int count;
         number = ++count;
-        const std::string name = "pocketnt.desktop." + std::to_string(getpid()) + "." + std::to_string(number);
-        const std::string program = home + "/pocketnt", scale = std::to_string(dpi);
+        const std::string name = "forhernt.desktop." + std::to_string(getpid()) + "." + std::to_string(number);
+        const std::string program = home + "/forhernt", scale = std::to_string(dpi);
         const pid_t parent = getpid();
         kernel = fork();
         if (kernel < 0) return false;
@@ -311,7 +311,7 @@ struct App {
     }
     bool fail(const std::string& why) {
         if (test) std::fprintf(stderr, "failed: %s\n", why.c_str());
-        else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "PocketNT", why.c_str(), window);
+        else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ForHerNT", why.c_str(), window);
         leaving = true;
         return false;
     }
@@ -769,7 +769,7 @@ struct App {
 int only_one(const std::string& root, const Lines& files, bool& given) {
     sockaddr_un a{};
     a.sun_family = AF_UNIX;
-    const std::string name = "pocketnt.window." + std::to_string(getuid()) + "." + std::to_string(std::hash<std::string>{}(root));
+    const std::string name = "forhernt.window." + std::to_string(getuid()) + "." + std::to_string(std::hash<std::string>{}(root));
     name.copy(a.sun_path + 1, sizeof a.sun_path - 2);
     const auto length = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + 1 + name.size());
     const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
@@ -789,24 +789,24 @@ int only_one(const std::string& root, const Lines& files, bool& given) {
 int menu(const std::string& home, bool add) {
     const char *data = std::getenv("XDG_DATA_HOME"), *user = std::getenv("HOME");
     const std::string folder = (data && *data ? data : std::string(user ? user : "") + "/.local/share") + "/applications";
-    const std::string path = folder + "/com.pocketnt.linux.desktop";
+    const std::string path = folder + "/com.forhernt.linux.desktop";
     if (!add) return unlink(path.c_str()) == 0 || errno == ENOENT ? 0 : (std::perror(path.c_str()), 1);
     for (size_t at = 1; at != std::string::npos; at = folder.find('/', at + 1)) mkdir(folder.substr(0, at).c_str(), 0755);
     mkdir(folder.c_str(), 0755);
     std::ofstream f(path);
     std::string quoted;
     for (char c : home) quoted += std::strchr("\"`$\\", c) ? std::string("\\\\") + c : std::string(1, c);
-    f << "[Desktop Entry]\nType=Application\nName=PocketNT\nComment=Programs of Windows\nExec=\"" << quoted << "/pocketnt-desktop\" %F\nIcon=" << home
-      << "/pocketnt.png\nCategories=System;Emulator;\nMimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msi;\nStartupWMClass=com.pocketnt.linux\n";
+    f << "[Desktop Entry]\nType=Application\nName=ForHerNT\nComment=Run Windows programs natively\nExec=\"" << quoted << "/forhernt-desktop\" %F\nIcon=" << home
+      << "/forhernt.png\nCategories=System;Emulator;\nMimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msi;\nStartupWMClass=com.forhernt.linux\n";
     if (!f.flush()) return std::perror(path.c_str()), 1;
-    std::printf("PocketNT is in the menu now (%s).\n", path.c_str());
+    std::printf("ForHerNT is in the menu now (%s).\n", path.c_str());
     return 0;
 }
 
 std::string state_folder() {
     const char* state = std::getenv("XDG_STATE_HOME");
     std::string s = state && *state ? state : std::string(std::getenv("HOME") ? std::getenv("HOME") : "/tmp") + "/.local/state";
-    for (const char* part : {"", "/pocketnt"}) mkdir((s += part).c_str(), 0700);
+    for (const char* part : {"", "/forhernt"}) mkdir((s += part).c_str(), 0700);
     return s;
 }
 
@@ -829,11 +829,11 @@ int main(int argc, char** argv) {
         else if (a == "--menu") return menu(app.home, true);
         else if (a == "--no-menu") return menu(app.home, false);
         else if (a == "--updates" || a == "--no-updates") return updates::turn(state_folder(), a == "--updates"), 0;
-        else if (a == "--version") return std::printf("PocketNT %s\n", updates::mine().c_str()), 0;
+        else if (a == "--version") return std::printf("ForHerNT %s\n", updates::mine().c_str()), 0;
         else if (a.starts_with("-")) {
-            std::printf("usage: pocketnt-desktop [--root DIR] [FILE...]\n  FILE         a program or a document to open in Windows\n"
+            std::printf("usage: forhernt-desktop [--root DIR] [FILE...]\n  FILE         a program or a document to open in Windows\n"
                         "  --root DIR   the Windows to use (default: POCKETNT_ROOT, or rootfs beside this program)\n"
-                        "  --menu       adds PocketNT to the menu of your desktop, --no-menu removes it\n"
+                        "  --menu       adds ForHerNT to the menu of your desktop, --no-menu removes it\n"
                         "  --no-updates does not ask GitHub once a day for a new version, --updates does again\n"
                         "  --version    says which one this is\n");
             return a == "-h" || a == "--help" ? 0 : 2;
@@ -847,10 +847,10 @@ int main(int argc, char** argv) {
     const int door = only_one(app.root, files, given);
     if (given) return 0;
 
-    SDL_SetAppMetadata("PocketNT", nullptr, "com.pocketnt.linux");
+    SDL_SetAppMetadata("ForHerNT", nullptr, "com.forhernt.linux");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
-    if (!SDL_Init(SDL_INIT_VIDEO)) return std::fprintf(stderr, "pocketnt-desktop: there is no screen: %s\n", SDL_GetError()), 1;
+    if (!SDL_Init(SDL_INIT_VIDEO)) return std::fprintf(stderr, "forhernt-desktop: there is no screen: %s\n", SDL_GetError()), 1;
     SDL_InitSubSystem(SDL_INIT_GAMEPAD);
     const std::string state = state_folder();
     app.log = state + "/kernel.log";
@@ -858,12 +858,12 @@ int main(int argc, char** argv) {
 
     SDL_Rect room{0, 0, 1280, 800};
     SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &room);
-    app.window = SDL_CreateWindow("PocketNT", std::min(1280, room.w * 9 / 10), std::min(800, room.h * 9 / 10), SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    app.window = SDL_CreateWindow("ForHerNT", std::min(1280, room.w * 9 / 10), std::min(800, room.h * 9 / 10), SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     app.to = app.window ? SDL_CreateRenderer(app.window, nullptr) : nullptr;
     if (!app.to) return app.fail(std::string("The window cannot be made: ") + SDL_GetError()), 1;
     SDL_SetWindowMinimumSize(app.window, 640, 400);
     SDL_SetRenderVSync(app.to, 1);
-    if (SDL_Surface* icon = SDL_LoadPNG((app.home + "/pocketnt.png").c_str())) SDL_SetWindowIcon(app.window, icon), SDL_DestroySurface(icon);
+    if (SDL_Surface* icon = SDL_LoadPNG((app.home + "/forhernt.png").c_str())) SDL_SetWindowIcon(app.window, icon), SDL_DestroySurface(icon);
     app.focused = SDL_GetWindowFlags(app.window) & SDL_WINDOW_INPUT_FOCUS;
 
     struct stat st{};

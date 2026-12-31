@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds what runs on the Mac itself, in build/macos: the command pocketnt (host/), PocketNT.app (app/) without what pack_macos.sh puts into it, and what it uses from others: libkrun, which makes
+# Builds what runs on the Mac itself, in build/macos: the command forhernt (host/), ForHerNT.app (app/) without what pack_macos.sh puts into it, and what it uses from others: libkrun, which makes
 # a virtual machine with the Mac's own hypervisor, gvproxy, its network, and MoltenVK, Vulkan on Metal, for pntgpu (driver/gpu). All
 # are under the Apache license, version 2. MoltenVK is as its makers have built it.
 # gvproxy is unchanged, libkrun has libkrun.patch. Needs Xcode's command line tools, Rust and Go.
@@ -23,7 +23,7 @@ source_of gvisor-tap-vsock https://github.com/containers/gvisor-tap-vsock.git $g
     cd "$out/src/libkrun"
     export LIBCLANG_PATH=${LIBCLANG_PATH:-$(dirname "$(xcrun -f clang)")/../lib}
     export DYLD_FALLBACK_LIBRARY_PATH=$LIBCLANG_PATH
-    # Without its own first program for the Linux: PocketNT has one.
+    # Without its own first program for the Linux: ForHerNT has one.
     cargo build -q --locked --release -p libkrun --no-default-features --features ffi,blk,net
     cp target/release/libkrun.dylib "$out/libkrun.dylib"
 )
@@ -43,12 +43,12 @@ cp "$out/src/libkrun/LICENSE" "$out/libkrun.txt"
 cp "$out/src/gvisor-tap-vsock/LICENSE" "$out/gvproxy.txt"
 strip -x "$out/libkrun.dylib"
 install_name_tool -id @rpath/libkrun.dylib "$out/libkrun.dylib" 2>/dev/null
-xcrun clang -std=gnu2x -O2 -Wall -Wextra -Werror -Wno-unused-parameter -I "$out/src/libkrun/include" macos/host/*.c -framework AudioToolbox -o "$out/pocketnt"
-app=$out/PocketNT.app
+xcrun clang -std=gnu2x -O2 -Wall -Wextra -Werror -Wno-unused-parameter -I "$out/src/libkrun/include" macos/host/*.c -framework AudioToolbox -o "$out/forhernt"
+app=$out/ForHerNT.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 xcrun clang -std=gnu2x -fobjc-arc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-parentheses -I "$out/src/libkrun/include" macos/app/*.m macos/host/{client,machine,sound,gpu}.c \
-    -framework Cocoa -framework Metal -framework QuartzCore -framework Carbon -framework AudioToolbox -o "$app/Contents/MacOS/PocketNT"
+    -framework Cocoa -framework Metal -framework QuartzCore -framework Carbon -framework AudioToolbox -o "$app/Contents/MacOS/ForHerNT"
 version=$(sed -nE 's/.*versionName="([^"]*)".*/\1/p' app/AndroidManifest.xml) code=$(sed -nE 's/.*versionCode="([^"]*)".*/\1/p' app/AndroidManifest.xml)
 sed -e "s/@VERSION@/$version/" -e "s/@CODE@/$code/" macos/app/Info.plist > "$app/Contents/Info.plist"
 icons=$(mktemp -d)/icon.iconset
@@ -61,5 +61,5 @@ done
 rm "$icons/all.png"
 iconutil -c icns "$icons" -o "$app/Contents/Resources/icon.icns"
 for f in libkrun.dylib gvproxy libMoltenVK.dylib pntgpu; do codesign -f -s "${SIGN_AS:--}" "$out/$f" 2>/dev/null; done
-codesign -f -s "${SIGN_AS:--}" --entitlements macos/pocketnt.entitlements "$out/pocketnt" 2>/dev/null
-ls -l "$out"/{pocketnt,libkrun.dylib,gvproxy,pntgpu,libMoltenVK.dylib}
+codesign -f -s "${SIGN_AS:--}" --entitlements macos/forhernt.entitlements "$out/forhernt" 2>/dev/null
+ls -l "$out"/{forhernt,libkrun.dylib,gvproxy,pntgpu,libMoltenVK.dylib}

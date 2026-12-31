@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Tests the window of PocketNT on Linux (linux/desktop): scripts/test_linux_app.sh DIR [tests]
-# DIR has pocketnt-desktop, pocketnt and a Windows, rootfs, in which files are left over. Needs no screen: Xvfb is one, or with WAYLAND=1
+# Tests the window of ForHerNT on Linux (linux/desktop): scripts/test_linux_app.sh DIR [tests]
+# DIR has forhernt-desktop, forhernt and a Windows, rootfs, in which files are left over. Needs no screen: Xvfb is one, or with WAYLAND=1
 # Weston. The program is told what to do through its input (test_line in linux/desktop/main.cpp). KEEP=DIR keeps the pictures.
 set -uo pipefail
-dir=$(cd "${1:?the folder with pocketnt-desktop}" && pwd)
+dir=$(cd "${1:?the folder with forhernt-desktop}" && pwd)
 shift
 work=$(mktemp -d)
 export POCKETNT_APP_TEST=1 XDG_STATE_HOME=$work/state SDL_RENDER_DRIVER=${SDL_RENDER_DRIVER:-software}
@@ -34,7 +34,7 @@ else
 fi
 start() {
     rm -f "$work/in"; mkfifo "$work/in"
-    "$dir/pocketnt-desktop" "$@" <"$work/in" >"$work/out" 2>"$work/err" &
+    "$dir/forhernt-desktop" "$@" <"$work/in" >"$work/out" 2>"$work/err" &
     pid=$!
     exec 7>"$work/in"
     until_line '^< h 1' 60
@@ -105,7 +105,7 @@ restart() {  # from Start: the window stays, with a new session
 opens() {  # a file of Linux, and a second one while it runs
     printf '@echo opened> C:\\opened.txt\r\n' >"$work/a b.cmd"; printf '@echo twice> C:\\twice.txt\r\n' >"$work/two.cmd"
     rm -f "$dir"/rootfs/{opened,twice}.txt
-    start "$work/a b.cmd" && rest 4 && "$dir/pocketnt-desktop" "$work/two.cmd" && rest 4 && tell quit && ends 20 && [ "$(text_of opened.txt)$(text_of twice.txt)" = openedtwice ]
+    start "$work/a b.cmd" && rest 4 && "$dir/forhernt-desktop" "$work/two.cmd" && rest 4 && tell quit && ends 20 && [ "$(text_of opened.txt)$(text_of twice.txt)" = openedtwice ]
 }
 killed() {  # nothing of Windows stays when the window's program is ended from outside
     start && kill -9 "$pid" && wait "$pid" 2>/dev/null; pid=
@@ -116,8 +116,8 @@ killed() {  # nothing of Windows stays when the window's program is ended from o
 }
 
 updates() {  # one that is newer is told of, once a day; the same version and an older one are not
-    local v state=$XDG_STATE_HOME/pocketnt
-    for v in 99.0 "$("$dir/pocketnt-desktop" --version | cut -d' ' -f2)" 0.3.10; do
+    local v state=$XDG_STATE_HOME/forhernt
+    for v in 99.0 "$("$dir/forhernt-desktop" --version | cut -d' ' -f2)" 0.3.10; do
         rm -f "$state/looked-for-updates"
         export POCKETNT_PRETEND_LATEST=$v
         start && rest 1 || return
@@ -126,9 +126,9 @@ updates() {  # one that is newer is told of, once a day; the same version and an
     done
     export POCKETNT_PRETEND_LATEST=99.0
     start && rest 1 && ! grep '^new version' "$work/out" && tell quit && ends 20 || return  # asked a moment ago
-    rm -f "$state/looked-for-updates"; "$dir/pocketnt-desktop" --no-updates >/dev/null
+    rm -f "$state/looked-for-updates"; "$dir/forhernt-desktop" --no-updates >/dev/null
     start && rest 1 && ! grep '^new version' "$work/out" && tell quit && ends 20 || return
-    "$dir/pocketnt-desktop" --updates >/dev/null; unset POCKETNT_PRETEND_LATEST
+    "$dir/forhernt-desktop" --updates >/dev/null; unset POCKETNT_PRETEND_LATEST
 }
 
 [ $# -gt 0 ] || set -- explorer explorer explorer typing asks clipboard size restart opens updates killed

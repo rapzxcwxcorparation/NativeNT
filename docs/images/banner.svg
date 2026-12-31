@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="ForHerNT - genuine Windows 11 on Android, Linux and Mac">
+  <defs>
+    <linearGradient id="banner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111316"/>
+      <stop offset="0.55" stop-color="#0B0C0E"/>
+      <stop offset="1" stop-color="#060708"/>
+    </linearGradient>
+    <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23272D"/>
+      <stop offset="1" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9DCE1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.35" r="0.55">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035"/>
+    </pattern>
+    <clipPath id="frame">
+      <rect width="1280" height="360" rx="28"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="360" fill="url(#banner)"/>
+    <rect width="1280" height="360" fill="url(#grid)"/>
+    <rect width="1280" height="360" fill="url(#glow)"/>
+    <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="27.25" fill="none" stroke="#2A2E34" stroke-width="1.5"/>
+
+    <!-- Logo mark -->
+    <g>
+      <rect x="72" y="90" width="180" height="180" rx="42" fill="url(#logoBg)"/>
+      <rect x="72.75" y="90.75" width="178.5" height="178.5" rx="41.25" fill="none" stroke="#343940" stroke-width="1.5"/>
+      <g transform="translate(81.5 98) scale(1.49)" fill="url(#mark)" fill-rule="evenodd">
+        <path d="M54,82C54,82 24,65 24,45.5C24,35.5 32,28.5 41,28.5C47,28.5 51.5,31.8 54,36.2C56.5,31.8 61,28.5 67,28.5C76,28.5 84,35.5 84,45.5C84,65 54,82 54,82ZM44,50L52,56L44,62L41.48,58.64L45,56L41.48,53.36ZM55.5,59.9h9v4.2h-9Z"/>
+      </g>
+    </g>
+
+    <!-- Wordmark -->
+    <text x="300" y="162" fill="#F6F6F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="94" font-weight="700" letter-spacing="-3">ForHerNT</text>
+    <text x="303" y="210" fill="#A7ADB6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400">Genuine Windows 11 on Android, Linux and Mac.</text>
+
+    <!-- Chips -->
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="1.2" fill="#C9CED6">
+      <rect x="302" y="246" width="92" height="38" rx="19" fill="#121417" stroke="#2E333A" stroke-width="1.5"/>
+      <text x="348" y="271" text-anchor="middle">NO VM</text>
+      <rect x="406" y="246" width="106" height="38" rx="19" fill="#121417" stroke="#2E333A" stroke-width="1.5"/>
+      <text x="459" y="271" text-anchor="middle">NO ROOT</text>
+      <rect x="524" y="246" width="152" height="38" rx="19" fill="#121417" stroke="#2E333A" stroke-width="1.5"/>
+      <text x="600" y="271" text-anchor="middle">ARM64 NATIVE</text>
+    </g>
+
+    <!-- Faint oversized watermark behind the window -->
+    <g transform="translate(864 4) scale(3.2)" fill="#FFFFFF" fill-opacity="0.025" fill-rule="evenodd">
+      <path d="M54,82C54,82 24,65 24,45.5C24,35.5 32,28.5 41,28.5C47,28.5 51.5,31.8 54,36.2C56.5,31.8 61,28.5 67,28.5C76,28.5 84,35.5 84,45.5C84,65 54,82 54,82ZM44,50L52,56L44,62L41.48,58.64L45,56L41.48,53.36ZM55.5,59.9h9v4.2h-9Z"/>
+    </g>
+
+    <!-- Monochrome desktop window -->
+    <g>
+      <rect x="866" y="86" width="342" height="188" rx="18" fill="#0E1013" stroke="#2C3037" stroke-width="1.5"/>
+      <path d="M884 86h306a18 18 0 0 1 18 18v20H866v-20a18 18 0 0 1 18-18z" fill="#16191D"/>
+      <circle cx="892" cy="105" r="4" fill="#4A5058"/>
+      <circle cx="906" cy="105" r="4" fill="#3A3F46"/>
+      <circle cx="920" cy="105" r="4" fill="#2E3339"/>
+      <rect x="866" y="255" width="342" height="19" rx="0" fill="#15181C"/>
+      <rect x="866" y="252" width="342" height="1.5" fill="#262A30"/>
+      <rect x="888" y="260" width="18" height="9" rx="2" fill="#C9CED6" fill-opacity="0.55"/>
+      <rect x="914" y="260" width="46" height="9" rx="2" fill="#C9CED6" fill-opacity="0.18"/>
+      <rect x="1168" y="260" width="22" height="9" rx="2" fill="#C9CED6" fill-opacity="0.25"/>
+
+      <g fill-opacity="0.9">
+        <rect x="890" y="150" width="74" height="56" rx="10" fill="#FFFFFF" fill-opacity="0.09" stroke="#FFFFFF" stroke-opacity="0.16"/>
+        <rect x="974" y="150" width="74" height="56" rx="10" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.13"/>
+        <rect x="1058" y="150" width="74" height="56" rx="10" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.11"/>
+      </g>
+      <!-- Heart mark in the first tile -->
+      <g transform="translate(906 158) scale(0.52)" fill="#F6F6F6" fill-opacity="0.55" fill-rule="evenodd">
+        <path d="M54,82C54,82 24,65 24,45.5C24,35.5 32,28.5 41,28.5C47,28.5 51.5,31.8 54,36.2C56.5,31.8 61,28.5 67,28.5C76,28.5 84,35.5 84,45.5C84,65 54,82 54,82ZM44,50L52,56L44,62L41.48,58.64L45,56L41.48,53.36ZM55.5,59.9h9v4.2h-9Z"/>
+      </g>
+      <rect x="990" y="168" width="42" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.22"/>
+      <rect x="990" y="180" width="28" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.12"/>
+      <rect x="1074" y="168" width="42" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.18"/>
+      <rect x="1074" y="180" width="24" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.1"/>
+    </g>
+  </g>
+</svg>

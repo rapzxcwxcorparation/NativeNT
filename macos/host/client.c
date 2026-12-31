@@ -29,7 +29,7 @@ void fail(const char* text, ...) {
     char all[2048];
     vsnprintf(all, sizeof all, text, a);
     va_end(a);
-    fprintf(stderr, "pocketnt: %s\n", all);
+    fprintf(stderr, "forhernt: %s\n", all);
     if (g_failed) g_failed(all);
     exit(2);
 }
@@ -57,7 +57,7 @@ void find_machine(const char* home, const char* disk) {
     char folder[PATH_MAX], id[64];
     if (!confstr(_CS_DARWIN_USER_TEMP_DIR, folder, sizeof folder)) fail("this user has no directory for temporary files");
     snprintf(id, sizeof id, "%llx.%llx", (unsigned long long)st.st_dev, (unsigned long long)st.st_ino);
-    snprintf(g_machine.folder, sizeof g_machine.folder, "%spocketnt-%s", folder, id);
+    snprintf(g_machine.folder, sizeof g_machine.folder, "%sforhernt-%s", folder, id);
     if (mkdir(g_machine.folder, 0700) != 0 && errno != EEXIST) fail("%s: %s", g_machine.folder, strerror(errno));
     struct stat own;
     if (lstat(g_machine.folder, &own) != 0 || !S_ISDIR(own.st_mode) || own.st_uid != getuid()) fail("%s is not mine", g_machine.folder);
@@ -141,7 +141,7 @@ static int ask(const void* request, size_t size) {
         }
         if (awake() - begin > 30000000)
             fail(started ? "the virtual machine does not answer. Its log is in %s"
-                         : "%s is in use, by another user or another version of PocketNT. pocketnt --stop ends that.",
+                         : "%s is in use, by another user or another version of ForHerNT. forhernt --stop ends that.",
                  started ? g_machine.folder : g_machine.disk);
         usleep(3000);
     }

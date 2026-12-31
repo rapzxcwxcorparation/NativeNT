@@ -15,12 +15,15 @@ import android.system.Os;
 import android.system.OsConstants;
 import android.util.Log;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
@@ -151,7 +154,16 @@ final class WindowsImage {
     /** How much of an unfinished download there is. */
     long part(Context ctx) {
         Uri u = find(ctx, true);
-        return u == null ? 0 : Math.max(0, sizeOf(ctx, u));
+        if (u == null) return 0;
+        long have = Math.max(0, sizeOf(ctx, u));
+        long saved = SegmentedDownload.State.savedDone(stateFile(ctx), url, size);
+        if (saved >= 0) return Math.min(size, saved);
+        if (saved == -2) return 0;  // state of the multi-connection download is damaged; it starts anew
+        return Math.min(have, size);  // an older download over one connection, or one just begun
+    }
+
+    private File stateFile(Context ctx) {
+        return new File(new File(ctx.getFilesDir(), "windows-download"), stem + ".state");
     }
 
     void delete(Context ctx) {
@@ -159,6 +171,7 @@ final class WindowsImage {
             Uri u = find(ctx, pending);
             if (u != null) delete(ctx, u);
         }
+        stateFile(ctx).delete();
     }
 
     static void delete(Context ctx, Uri u) {
@@ -214,6 +227,45 @@ final class WindowsImage {
     /** For so long without anything new it tries again by itself. */
     private static final long PATIENCE = 30 * 60_000_000_000L;
 
+    /** Writes straight into a range of the one file, whichever thread calls. */
+    private static final class ChannelSink implements SegmentedDownload.Sink {
+        private final FileChannel channel;
+
+        ChannelSink(FileChannel channel) {
+            this.channel = channel;
+        }
+
+        @Override public void write(long at, byte[] b, int off, int len) throws IOException {
+            try {
+                ByteBuffer buffer = ByteBuffer.wrap(b, off, len);
+                long position = at;
+                while (buffer.hasRemaining()) {
+                    int n = channel.write(buffer, position);
+                    if (n <= 0) throw new IOException("write returned " + n);
+                    position += n;
+                }
+            } catch (IOException e) {
+                throw new SegmentedDownload.Full(e);
+            }
+        }
+
+        @Override public void truncate(long length) throws IOException {
+            try {
+                channel.truncate(length);
+            } catch (IOException e) {
+                throw new SegmentedDownload.Full(e);
+            }
+        }
+
+        @Override public void sync() throws IOException {
+            try {
+                channel.force(true);
+            } catch (IOException e) {
+                throw new SegmentedDownload.Full(e);
+            }
+        }
+    }
+
     /** Downloads what is missing. The file stays pending, which other apps do not see, until it is checked. */
     Uri download(Context ctx, Flow flow, Progress progress) throws IOException, InterruptedException {
         Uri file = find(ctx, true);
@@ -226,41 +278,127 @@ final class WindowsImage {
             file = ctx.getContentResolver().insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
             if (file == null) throw new IOException(FOLDER);
         }
+        File stateFile = stateFile(ctx);
         try (ParcelFileDescriptor f = ctx.getContentResolver().openFileDescriptor(file, "rw")) {
             if (f == null) throw new IOException(FOLDER);
-            long at = f.getStatSize(), moved = System.nanoTime();
-            if (at > size) at = 0;
-            for (int fails = 0; at < size; fails++) {
-                if (!progress.at(at, size, false)) throw new InterruptedException();
-                final long before = at;
+            FileOutputStream stream = new FileOutputStream(f.getFileDescriptor());
+            ChannelSink sink = new ChannelSink(stream.getChannel());
+            boolean hadState = stateFile.isFile();
+            long have = Math.max(0, f.getStatSize());
+            if (have > size) {
+                sink.truncate(0);
+                have = 0;
+                stateFile.delete();
+                hadState = false;
+            }
+            long startAt = SegmentedDownload.State.savedDone(stateFile, url, size);
+            if (startAt < 0) startAt = Math.min(have, size);
+            String validator;
+            long probed = System.nanoTime();
+            for (int probeFails = 0; ; probeFails++) {
+                if (!progress.at(startAt, size, false)) throw new InterruptedException();
+                try {
+                    if (!flow.paid && Flow.metered(ctx)) throw new IOException("metered");
+                    validator = SegmentedDownload.probe(url, size);
+                    break;
+                } catch (SegmentedDownload.NoRanges e) {
+                    // A server that does not serve ranges gets the old single connection, from a prefix it already gave.
+                    stateFile.delete();
+                    long at = hadState ? 0 : Math.min(have, size);
+                    if (hadState) sink.truncate(0);
+                    sequential(ctx, f, flow, progress, at);
+                    f.getFileDescriptor().sync();
+                    return file;
+                } catch (SegmentedDownload.Gone e) {
+                    throw new Gone();
+                } catch (IOException e) {
+                    Log.i(Kernel.TAG, "download: " + e);
+                    if (System.nanoTime() - probed > PATIENCE) throw new NoConnection();
+                    waitForNetwork(ctx, flow, progress, startAt, probeFails);
+                }
+            }
+            SegmentedDownload.State state = SegmentedDownload.State.load(stateFile, url, size, validator);
+            if (state != null && have == 0 && state.done() > 0) state = null;  // a new pending file beside an old state
+            if (state == null) {
+                state = SegmentedDownload.State.fresh(url, size, validator);
+                if (hadState) sink.truncate(0);
+                else if (have > 0) state.adoptPrefix(Math.min(have, size));
+            }
+            boolean fallback = false;
+            long moved = System.nanoTime();
+            for (int fails = 0; !state.complete(); fails++) {
+                if (!progress.at(state.done(), size, false)) throw new InterruptedException();
+                long before = state.done();
                 try {
                     // Away from the Wi-Fi it began with, the mobile network would take over, unasked.
                     if (!flow.paid && Flow.metered(ctx)) throw new IOException("metered");
-                    at = fetch(f, at, progress);
-                } catch (Gone | Full e) {
-                    throw e;
+                    SegmentedDownload.run(state, sink, stateFile, (done, total) -> progress.at(done, total, false));
+                } catch (SegmentedDownload.Gone e) {
+                    throw new Gone();
+                } catch (SegmentedDownload.Full e) {
+                    throw new Full(e);
+                } catch (SegmentedDownload.NoRanges e) {
+                    fallback = true;
+                    break;
                 } catch (IOException e) {
                     Log.i(Kernel.TAG, "download: " + e);
-                    at = Math.min(f.getStatSize(), size);
                 }
-                if (at > before) {
+                if (state.done() > before) {
                     moved = System.nanoTime();
                     fails = 0;
                 }
-                if (at >= size) break;
+                if (state.complete()) break;
                 if (System.nanoTime() - moved > PATIENCE) throw new NoConnection();
-                // 3 seconds, then longer, up to 30; at once when there is a connection again, or the user says so.
-                boolean online = Flow.online(ctx);
-                for (int i = 0, n = Math.min(150, 15 << Math.min(fails, 4)); i < n && !flow.now; i++) {
-                    if (!progress.at(at, size, true)) throw new InterruptedException();
-                    Thread.sleep(200);
-                    if (i % 5 == 4 && online != (online = Flow.online(ctx)) && online) break;
-                }
-                flow.now = false;
+                waitForNetwork(ctx, flow, progress, state.done(), fails);
+            }
+            if (fallback) {
+                stateFile.delete();
+                sink.truncate(0);
+                sequential(ctx, f, flow, progress, 0);
+            } else {
+                sink.sync();
+                stateFile.delete();
             }
             f.getFileDescriptor().sync();
         }
         return file;
+    }
+
+    /** The first version: one connection from where the file ends, for servers without byte ranges and as fallback. */
+    private void sequential(Context ctx, ParcelFileDescriptor f, Flow flow, Progress progress, long at) throws IOException, InterruptedException {
+        long moved = System.nanoTime();
+        for (int fails = 0; at < size; fails++) {
+            if (!progress.at(at, size, false)) throw new InterruptedException();
+            final long before = at;
+            try {
+                // Away from the Wi-Fi it began with, the mobile network would take over, unasked.
+                if (!flow.paid && Flow.metered(ctx)) throw new IOException("metered");
+                at = fetch(f, at, progress);
+            } catch (Gone | Full e) {
+                throw e;
+            } catch (IOException e) {
+                Log.i(Kernel.TAG, "download: " + e);
+                at = Math.min(f.getStatSize(), size);
+            }
+            if (at > before) {
+                moved = System.nanoTime();
+                fails = 0;
+            }
+            if (at >= size) break;
+            if (System.nanoTime() - moved > PATIENCE) throw new NoConnection();
+            waitForNetwork(ctx, flow, progress, at, fails);
+        }
+    }
+
+    /** 3 seconds, then longer, up to 30; at once when there is a connection again, or the user says so. */
+    private void waitForNetwork(Context ctx, Flow flow, Progress progress, long at, int fails) throws InterruptedException {
+        boolean online = Flow.online(ctx);
+        for (int i = 0, n = Math.min(150, 15 << Math.min(fails, 4)); i < n && !flow.now; i++) {
+            if (!progress.at(at, size, true)) throw new InterruptedException();
+            Thread.sleep(200);
+            if (i % 5 == 4 && online != (online = Flow.online(ctx)) && online) break;
+        }
+        flow.now = false;
     }
 
     /** Writing failed: not the connection's fault. */

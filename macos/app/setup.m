@@ -66,7 +66,7 @@ bool update_drivers(NSString* home, NSString* disk) {
     NSTextField* title = [NSTextField labelWithString:@"Install Windows"];
     title.font = [NSFont systemFontOfSize:22 weight:NSFontWeightSemibold];
     NSTextField* text = [NSTextField wrappingLabelWithString:
-        @"PocketNT contains no Windows. It gets Windows 11 for ARM64 from Microsoft, 6.4 GB, checks it and installs what is needed. "
+        @"ForHerNT contains no Windows. It gets Windows 11 for ARM64 from Microsoft, 6.4 GB, checks it and installs what is needed. "
         @"About 16 GB have to be free meanwhile. Microsoft's license terms apply to Windows."];
     text.preferredMaxLayoutWidth = 440;
     _language = [NSPopUpButton new];
@@ -95,7 +95,7 @@ bool update_drivers(NSString* home, NSString* disk) {
     all.edgeInsets = NSEdgeInsetsMake(24, 28, 24, 28);
     [_bar.widthAnchor constraintEqualToConstant:440].active = YES;
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 496, 330) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    _window.releasedWhenClosed = NO, _window.title = @"PocketNT", _window.delegate = self, _window.contentView = all;
+    _window.releasedWhenClosed = NO, _window.title = @"ForHerNT", _window.delegate = self, _window.contentView = all;
     [_window center];
     if (getenv("POCKETNT_APP_TEST")) _window.ignoresMouseEvents = YES, [_window orderBack:nil];
     else [_window makeKeyAndOrderFront:nil];
@@ -164,7 +164,8 @@ static double number_after(NSString* text, NSString* word) {
     double part = -1;
     if ([_said hasPrefix:@"Downloading"]) {
         NSString* file = [folder stringByAppendingPathComponent:[NSString stringWithFormat:@"windows-%@.esd", _code]];
-        const double have = (double)[NSFileManager.defaultManager attributesOfItemAtPath:file error:nil].fileSize;
+        NSString* counted = [NSString stringWithContentsOfFile:[file stringByAppendingString:@".progress"] encoding:NSASCIIStringEncoding error:nil];
+        const double have = counted.length ? counted.doubleValue : (double)[NSFileManager.defaultManager attributesOfItemAtPath:file error:nil].fileSize;
         part = _size > 0 ? have / _size : 0;
         _status.stringValue = [NSString stringWithFormat:@"Downloading Windows from Microsoft: %.1f of %.1f GB", have / 1e9, _size / 1e9];
     } else if ([_said hasPrefix:@"Installing"]) {

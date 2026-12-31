@@ -1,6 +1,6 @@
 # Install
 
-This page is about phones and tablets, where PocketNT needs nothing else: no computer, no adb, no root. For computers there are betas,
+This page is about phones and tablets, where ForHerNT needs nothing else: no computer, no adb, no root. For computers there are desktop builds,
 with pages of their own: [Linux](linux.md) and [the Mac](macos.md).
 
 ## What you need
@@ -16,9 +16,9 @@ The app contains no Windows files. It gets them from Microsoft.
 
 ## Step by step
 
-1. Download the APK from the [releases](https://github.com/everettjf/PocketNT/releases) and open it on the phone.
+1. Download `ForHerNT.apk` from the [ForHerNT releases](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest) and open it on the phone.
    Android asks first whether your browser may install apps.
-2. Choose the language of Windows, one of 19, and accept Microsoft's terms.
+2. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
 3. Tap *Download and install*. The app downloads Windows from Microsoft's server, checks it and installs it. You can
    use other apps meanwhile, and a download that was interrupted goes on where it stopped.
 
@@ -30,7 +30,7 @@ The first start of the desktop takes longer, since Windows creates its accounts 
 ## Afterwards
 
 - [How to use it](use.md): touch, keyboard, files, windows of their own
-- [Programs that work](programs.md), and how to install each. The website has [a list to search](https://pocketnt.com/software)
+- [Programs that work](programs.md), and how to install each. The website has [the programs list](programs.md)
 - Take a program's ARM64 version where there is one, else the x64 one. 32-bit programs run too, since 0.2.5
 
 ## Update
@@ -46,9 +46,9 @@ Three things that many reports turn out to be:
   the GPU lacks. That Task Manager shows no GPU does not mean that it is not used.
 - **Windows is gone after a while.** Android ended it to get memory back. Close other apps before a browser is opened, and see
   [When Android ends Windows](use.md#when-android-ends-windows).
-- **An installer fails.** Many installers are 32-bit programs, also those of 64-bit programs. They need PocketNT 0.2.5 or later, and a Windows
+- **An installer fails.** Many installers are 32-bit programs, also those of 64-bit programs. They need ForHerNT 0.2.5 or later, and a Windows
   that was installed with it.
 
-*Help and feedback* → *Report a problem* → *Save and open GitHub* puts a log into the phone's `Download/PocketNT` folder and opens the page for
-a new [issue](https://github.com/everettjf/PocketNT/issues/new/choose): attach the file there. PocketNT is developed on two phones, a Pixel 10 Pro and a Pixel 6, so reports from others help most.
+*Help and feedback* → *Report a problem* → *Save and open GitHub* puts a log into the phone's `Download/ForHerNT` folder and opens the page for
+a new [issue](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose): attach the file there. ForHerNT is developed on two phones, a Pixel 10 Pro and a Pixel 6, so reports from others help most.
 Nothing is sent by itself.

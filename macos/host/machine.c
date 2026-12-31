@@ -23,7 +23,7 @@ extern char** environ;
 
 pid_t machine_start(const struct machine* m, int lock) {
     char self[PATH_MAX + 16], log[PATH_MAX + 16], number[16];
-    snprintf(self, sizeof self, "%s/pocketnt", m->home);
+    snprintf(self, sizeof self, "%s/forhernt", m->home);
     snprintf(log, sizeof log, "%s/log", m->folder);
     snprintf(number, sizeof number, "%d", lock);
     posix_spawn_file_actions_t files;

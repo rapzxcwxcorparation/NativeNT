@@ -1,13 +1,13 @@
 #!/bin/sh
-# Installs Windows for PocketNT on a computer with Linux or a Mac: gets the image from Microsoft, checks it and
+# Installs Windows for ForHerNT on a computer with Linux or a Mac: gets the image from Microsoft, checks it and
 # unpacks what is needed. No root. docs/linux.md and docs/macos.md (README.md in the archive) describe it.
 #
-# On Linux, Windows is a directory. On a Mac it is a file, the disk of the Linux in which PocketNT runs there.
+# On Linux, Windows is a directory. On a Mac it is a file, the disk of the Linux in which ForHerNT runs there.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 system=$(uname -s)
 if [ "$system" = Darwin ]; then place=--disk usual=$here/windows.img; else place=--root usual=$here/rootfs; fi
-case $here in *.app/Contents/Resources/pocketnt) usual="$HOME/Library/Application Support/PocketNT/windows.img" ;; esac  # that of the app
+case $here in *.app/Contents/Resources/forhernt) usual="$HOME/Library/Application Support/ForHerNT/windows.img" ;; esac  # that of the app
 
 usage() {
     cat <<EOF
@@ -56,7 +56,7 @@ done
 case $(uname -m) in
     aarch64 | arm64) cpu=12 for=ARM64 ;;
     x86_64) cpu=9 for=x64 ;;
-    *) fail "this computer is $(uname -m). PocketNT needs an ARM64 or an x64 one." ;;
+    *) fail "this computer is $(uname -m). ForHerNT needs an ARM64 or an x64 one." ;;
 esac
 grep -q "$([ $for = x64 ] && echo _x64FRE_ || echo _A64FRE_)" "$here/windows-images.txt" ||
     fail "this archive is for another processor. This computer needs the one for linux-$(echo $for | tr ARM arm)."
@@ -69,7 +69,7 @@ case $system in
         sha256() { sha256sum; }
         tools="awk sha256sum" needs=pntsetup ;;
     Darwin)
-        [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "PocketNT needs macOS 14 or newer."
+        [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "ForHerNT needs macOS 14 or newer."
         [ "$(sysctl -n kern.hv_support 2>/dev/null || echo 0)" = 1 ] || fail "this Mac offers no virtual machines (kern.hv_support), as in most that are virtual themselves."
         sha256() { shasum -a 256; }
         tools="awk shasum" needs=lib/empty.img.gz ;;
@@ -78,13 +78,24 @@ esac
 for tool in $tools; do
     command -v $tool >/dev/null || fail "$tool is not installed."
 done
-[ -n "$image" ] || [ $update = 1 ] || command -v curl >/dev/null || fail "curl is not installed."
+# With Python the download goes over eight connections at once, as in the app; without it curl makes one.
+py=
+if [ -f "$here/download_parallel.py" ]; then
+    candidate=$(command -v python3 2>/dev/null || true)
+    if [ -n "$candidate" ]; then
+        usable=1
+        # On a Mac without the command line tools, /usr/bin/python3 would ask to install them first.
+        if [ "$system" = Darwin ] && [ "$candidate" = /usr/bin/python3 ] && ! xcode-select -p >/dev/null 2>&1; then usable=0; fi
+        if [ $usable = 1 ] && "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then py=$candidate; fi
+    fi
+fi
+[ -n "$image" ] || [ $update = 1 ] || [ -n "$py" ] || command -v curl >/dev/null || fail "curl is not installed."
 [ -f "$here/$needs" ] || fail "$needs is not beside this script: unpack the whole archive."
 
 # windows/ goes into the Windows of a disk, and windows32/ into its part for 32-bit programs, which its Linux does.
 drivers_to() {
-    "$here/pocketnt" --disk "$1" --linux /init copy "$here/windows" /data/rootfs/Windows/System32 &&
-        "$here/pocketnt" --disk "$1" --linux /init copy "$here/windows32" /data/rootfs/Windows/SysWOW64 && "$here/pocketnt" --disk "$1" --stop
+    "$here/forhernt" --disk "$1" --linux /init copy "$here/windows" /data/rootfs/Windows/System32 &&
+        "$here/forhernt" --disk "$1" --linux /init copy "$here/windows32" /data/rootfs/Windows/SysWOW64 && "$here/forhernt" --disk "$1" --stop
 }
 drivers_into() {  # Windows, and the name it has or gets: the window's program looks there for whether they are those of this archive
     cp "$here"/windows/* "$1/Windows/System32/"
@@ -94,7 +105,7 @@ drivers_into() {  # Windows, and the name it has or gets: the window's program l
 if [ $update = 1 ]; then
     [ -e "$root" ] || fail "there is no Windows in $root."
     if [ "$system" = Darwin ]; then
-        "$here/pocketnt" --disk "$root" --stop && drivers_to "$root" || fail "the drivers were not updated."
+        "$here/forhernt" --disk "$root" --stop && drivers_to "$root" || fail "the drivers were not updated."
     else
         drivers_into "$root" "$root"
     fi
@@ -105,7 +116,7 @@ fi
 
 if [ $accepted = 0 ]; then
     [ -t 0 ] || fail "Windows is Microsoft's. If you have a license for Windows 11 and accept Microsoft's license terms, add --accept-license."
-    echo "PocketNT contains no Windows. This gets it from Microsoft, whose license terms apply to it."
+    echo "ForHerNT contains no Windows. This gets it from Microsoft, whose license terms apply to it."
     printf "I have a license for Windows 11 and accept Microsoft's license terms (yes/no): "
     read -r answer
     [ "$answer" = yes ] || fail "nothing was installed."
@@ -119,7 +130,7 @@ if [ -n "$image" ]; then
     image=$(cd "$(dirname "$image")" && pwd)/$(basename "$image")
     sum=$(sha256 <"$image" | cut -d' ' -f1)
     cut -f4 "$here/windows-images.txt" | grep -qx "$sum" ||
-        fail "$image is not one of the images PocketNT is made for (docs/windows-image.md), or it is damaged."
+        fail "$image is not one of the images ForHerNT is made for (docs/windows-image.md), or it is damaged."
     keep=1
 else
     line=$(awk -F'\t' -v l="$language" '$1 == l' "$here/windows-images.txt")
@@ -130,13 +141,26 @@ else
     have=$(($(bytes_of "$image") / 1024))
     [ $((free + have)) -ge $((14 * 1024 * 1024)) ] || echo "Only $((free / 1024 / 1024)) GB are free; about 14 are needed while Windows is installed." >&2
     echo "Downloading Windows from Microsoft: $((size / 1000000)) MB"
-    if [ -t 2 ]; then show=--progress-bar; else show=-sS; fi
-    # An earlier try goes on where it ended. A file that is whole already is not asked for again.
-    [ "$(bytes_of "$image")" -eq "$size" ] ||
-        curl -fL $show --retry 5 --retry-delay 2 -C - -o "$image" "$url" || fail "the download failed. Start this again to go on with it."
+    # A file that is whole already is not asked for again; .parts beside it means several connections wrote it.
+    whole=0
+    if [ "$(bytes_of "$image")" -eq "$size" ] && [ ! -f "$image.parts" ]; then whole=1; fi
+    if [ $whole = 0 ]; then
+        if [ -n "$py" ]; then
+            "$py" "$here/download_parallel.py" "$url" "$size" "$image" ||
+                fail "the download failed. Start this again to go on with it."
+        else
+            # A file written over several connections can have holes, so a single request starts it over.
+            if [ -f "$image.parts" ]; then rm -f "$image" "$image.parts"; fi
+            rm -f "$image.progress"
+            if [ -t 2 ]; then show=--progress-bar; else show=-sS; fi
+            # An earlier try over one connection goes on where it ended.
+            curl -fL $show --retry 5 --retry-delay 2 -C - -o "$image" "$url" ||
+                fail "the download failed. Start this again to go on with it."
+        fi
+    fi
     echo "Checking the download"
     if [ "$(sha256 <"$image" | cut -d' ' -f1)" != "$want" ]; then
-        rm -f "$image"
+        rm -f "$image" "$image.parts" "$image.progress"
         fail "the downloaded file is damaged, and was removed. Start this again."
     fi
 fi
@@ -146,7 +170,7 @@ part=$root.part
 if [ "$system" = Darwin ]; then
     # An empty file system. The Linux gives it all the room of the file, which takes no more of the Mac's than is in it.
     windows=/data/rootfs
-    on_disk() { POCKETNT_IDLE=5 "$here/pocketnt" --disk "$part" "$@"; }
+    on_disk() { POCKETNT_IDLE=5 "$here/forhernt" --disk "$part" "$@"; }
     unpacker() { on_disk --linux /pntsetup "$@"; }
     clear_part() {
         [ ! -f "$part" ] || on_disk --stop 2>/dev/null || true
@@ -192,7 +216,7 @@ else
 fi
 mv "$part" "$root"
 trap - INT TERM
-[ $keep = 1 ] || rm -f "$image"
+[ $keep = 1 ] || rm -f "$image" "$image.progress"
 
 echo "Windows is in $root. Try it:"
-if [ "$root" = "$usual" ]; then echo "    $here/pocketnt cmd.exe /c ver"; else echo "    $here/pocketnt $place $root cmd.exe /c ver"; fi
+if [ "$root" = "$usual" ]; then echo "    $here/forhernt cmd.exe /c ver"; else echo "    $here/forhernt $place $root cmd.exe /c ver"; fi

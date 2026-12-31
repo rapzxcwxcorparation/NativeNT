@@ -26,6 +26,7 @@ public final class SessionService extends Service {
     private boolean externalActive;
     private String externalName;
     private PowerManager.WakeLock externalWakeLock;
+    private PowerManager.WakeLock sessionWakeLock;
 
     static SessionService instance() {
         return running;
@@ -161,6 +162,21 @@ public final class SessionService extends Service {
 
     private static volatile boolean active;  // the setup's notification is there
 
+    /** Windows keeps running with the screen off and on the lock screen. */
+    private void keepSessionAwake(boolean on) {
+        if (on) {
+            if (sessionWakeLock == null) {
+                PowerManager pm = getSystemService(PowerManager.class);
+                if (pm == null) return;
+                sessionWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, Brand.NAME + ":session");
+                sessionWakeLock.setReferenceCounted(false);
+            }
+            if (!sessionWakeLock.isHeld()) sessionWakeLock.acquire();
+        } else if (sessionWakeLock != null && sessionWakeLock.isHeld()) {
+            sessionWakeLock.release();
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -172,6 +188,7 @@ public final class SessionService extends Service {
         if (running == this) running = null;
         if (externalWakeLock != null && externalWakeLock.isHeld()) externalWakeLock.release();
         externalWakeLock = null;
+        keepSessionAwake(false);
         super.onDestroy();
         active = false;
     }
@@ -196,6 +213,7 @@ public final class SessionService extends Service {
             return START_NOT_STICKY;
         }
         setup = intent != null && SETUP.equals(intent.getAction());
+        keepSessionAwake(!setup);
         if (setup) {
             lastPercent = -1;
             lastWhat = 0;

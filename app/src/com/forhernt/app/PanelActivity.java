@@ -621,7 +621,20 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     // ---- The panel ----
 
+    /** Shows Windows over the lock screen and turns the screen on when it is brought up. */
+    private void showOverLockScreen() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+        }
+    }
+
     protected void showPanel() {
+        showOverLockScreen();
         captureKeys();
         FrameLayout frame = new FrameLayout(this);
         frame.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);  // the bar is at the left edge in every language

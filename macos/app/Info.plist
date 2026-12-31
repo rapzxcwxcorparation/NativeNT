@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIdentifier</key><string>com.pocketnt.mac</string>
-	<key>CFBundleName</key><string>PocketNT</string>
-	<key>CFBundleExecutable</key><string>PocketNT</string>
+	<key>CFBundleIdentifier</key><string>com.forhernt.mac</string>
+	<key>CFBundleName</key><string>ForHerNT</string>
+	<key>CFBundleExecutable</key><string>ForHerNT</string>
 	<key>CFBundleIconFile</key><string>icon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
@@ -13,8 +13,8 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 	<key>LSMultipleInstancesProhibited</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
-	<key>NSMicrophoneUsageDescription</key><string>Programs of Windows that record hear the microphone.</string>
-	<key>NSHumanReadableCopyright</key><string>GPL-3.0, with additional terms. Windows is not part of it.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Programs of Windows that record use the microphone through ForHerNT.</string>
+	<key>NSHumanReadableCopyright</key><string>GPL-3.0, with additional terms. ForHerNT is a fork of PocketNT. Windows is not part of it.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

@@ -1,16 +1,16 @@
 # Architecture
 
-PocketNT is one program, `pocketnt`, that plays the part of the Windows kernel for the
+ForHerNT is one program, its kernel, that plays the part of the Windows kernel for the
 Windows code it loads. This page follows a program from start to its first window.
 
-![From top to bottom: unmodified programs; Windows' own DLLs; system calls, caught with seccomp; PocketNT with its kernel, drivers and shell; and below it Android, Linux (beta) or macOS (beta)](images/architecture.svg)
+![From top to bottom: unmodified programs; Windows' own DLLs; system calls, caught with seccomp; ForHerNT with its kernel, drivers and shell; and below it Android, Linux (beta) or macOS (beta)](images/architecture.svg)
 
 Most of it is written for a phone. [On computers](#on-computers), which are in beta, the kernel is the same, and what lies below it is not:
 
 | | Android | Linux (beta) | macOS (beta) |
 | --- | --- | --- | --- |
 | Processor | ARM64 | ARM64, x64 | Apple chips |
-| Linux below the kernel | the phone's | the computer's | a small one that PocketNT brings, in a virtual machine |
+| Linux below the kernel | the phone's | the computer's | a small one that ForHerNT brings, in a virtual machine |
 | x64 programs | Prism | on x64, the processor itself; on ARM64, Prism | Prism |
 | 32-bit programs | Prism | on x64, the processor itself; on ARM64, Prism | Prism |
 | GPU | the phone's Vulkan driver | the system's Vulkan driver | Metal, through MoltenVK |
@@ -396,9 +396,12 @@ The desktop's connection also carries clipboard text, the list of windows, and r
 **Setup.** `setup/` is `pntsetup`, an Android program that reads Windows images: UDF in ISO files, and WIM with
 its compressions LZX and LZMS. It makes the same root as `scripts/make_rootfs.py`, with one thread for each
 processor, and checks what it unpacks against the image's checksums.
-In the app, `WindowsImage` knows the files on Microsoft's server with their sizes and SHA-256 sums, and downloads them;
-`Setup` has the pages, and gives the checked file to `pntsetup`. A new root takes the old one's place only when it is
-complete, and then the user's folders move over (`Kernel.replaceRoot`).
+In the app, `WindowsImage` knows the files on Microsoft's server with their sizes and SHA-256 sums, and downloads them.
+`SegmentedDownload` takes Mister Download Manager's approach: 8 MiB chunks over up to eight HTTP range connections
+at once, each written straight at its offset in the pending file, with a small state file for resume and one
+connection as fallback. `Setup` has the pages, and gives the checked file to `pntsetup`. On Linux and macOS,
+`setup.sh` uses `download_parallel.py` the same way when Python is installed, and `curl` otherwise. A new root takes
+the old one's place only when it is complete, and then the user's folders move over (`Kernel.replaceRoot`).
 
 **Files.** With Android's permission the phone's storage is drive D:. Files that other apps open or share go to
 `Downloads` in Windows, unless they are on D: already. *Open in Android* and *Share with Android* in Explorer's menu
@@ -415,13 +418,13 @@ The kernel is the same everywhere. What depends on the processor is behind `cpu.
 `enter_x64.S`. The windows are those of the desktop on the phone: the shell draws all of it into one picture in shared memory, and another program
 shows that and sends back keys and the mouse.
 
-**Linux.** `pocketnt` runs on it as on Android. `linux/desktop` is that other program, with SDL, and under the name `pntsound` the sound of a
-session. Some of Windows' numbers for system calls on x64 are of calls that Linux shows no filter (`uretprobe`, `uprobe`): `ntdll.dll` gets others
+**Linux.** The kernel binary, packaged as `forhernt`, runs on Linux as on Android. `linux/desktop` is that other program, with SDL, built as
+`forhernt-desktop` and, under the name `pntsound`, the sound of a session. Some of Windows' numbers for system calls on x64 are of calls that Linux shows no filter (`uretprobe`, `uprobe`): `ntdll.dll` gets others
 for them. 32-bit programs run on an x64 processor itself, through Windows' own `wow64cpu.dll`; each of their threads gets a selector for FS
 once, without which real processors refuse it whatever its base is. Before Windows hears of a GPU, `pntgpu` tries its driver in a process of its
 own, since a driver that fails often takes the process along.
 
-**Mac.** There is no Linux below, so PocketNT brings one, in a virtual machine of the Mac's own hypervisor. `macos/guest` is its only program
+**Mac.** There is no Linux below, so ForHerNT brings one, in a virtual machine of the Mac's own hypervisor. `macos/guest` is its only program
 that is always there, `macos/host` the Mac's side, and vsock connects the two. `C:` is a disk in a file; the Mac's folders come through virtiofs. The
 picture of the desktop, and the memory that Direct3D shares with `pntgpu`, are files in one such folder that both sides have mapped, so nothing is
 copied: `pntgpu` runs on the Mac, outside of the machine, and draws with MoltenVK. Metal has neither geometry shaders nor stream output. The

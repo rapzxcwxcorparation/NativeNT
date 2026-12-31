@@ -1,2 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PocketNT: the Android robot with a window in its body" viewBox="0 0 400 400"><defs><linearGradient id="deep2" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#12408f" stop-opacity="1"/><stop offset="1" stop-color="#061540" stop-opacity="1"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5df0a0" stop-opacity="1"/><stop offset="1" stop-color="#2fc774" stop-opacity="1"/></linearGradient><linearGradient id="p0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fdcff" stop-opacity="1"/><stop offset="1" stop-color="#35b1fb" stop-opacity="1"/></linearGradient><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3bb6fd" stop-opacity="1"/><stop offset="1" stop-color="#1a8cf3" stop-opacity="1"/></linearGradient><linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f93f6" stop-opacity="1"/><stop offset="1" stop-color="#0a5fd6" stop-opacity="1"/></linearGradient></defs>
-<clipPath id="ti"><rect width="400" height="400" rx="90"/></clipPath><g clip-path="url(#ti)"><rect width="400" height="400" fill="url(#deep2)"/><g transform="translate(200 200) scale(1.12) translate(-200 -217)"><g fill="url(#g)"><path d="M130 176H270V278a22 22 0 0 1-22 22H152a22 22 0 0 1-22-22z"/><path d="M130 168a70 70 0 0 1 140 0z"/><path d="M163 110l-14-25M237 110l14-25" stroke="#5df0a0" stroke-width="7" stroke-linecap="round"/><g transform="rotate(0.0 113 190)"><rect x="100" y="177" width="25" height="86" rx="12.5"/></g><g transform="rotate(0.0 287 190)"><rect x="275" y="177" width="25" height="86" rx="12.5"/></g><rect x="155" y="307" width="28" height="42" rx="11"/><rect x="217" y="307" width="28" height="42" rx="11"/></g><ellipse cx="172.0" cy="134.0" rx="7.5" ry="7.50" fill="#fff"/><ellipse cx="228.0" cy="134.0" rx="7.5" ry="7.50" fill="#fff"/><g transform="translate(200 238) scale(1.000)"><rect x="-61.0" y="-53.0" width="122.0" height="106.0" rx="13" fill="#08225f"/></g><g transform="translate(171.00 213.00) rotate(0.00) scale(1.000)"><rect x="-26.0" y="-22.0" width="52" height="44" rx="8" fill="url(#p0)"/></g><g transform="translate(229.00 213.00) rotate(0.00) scale(1.000)"><rect x="-26.0" y="-22.0" width="52" height="44" rx="8" fill="url(#p1)"/></g><g transform="translate(171.00 263.00) rotate(0.00) scale(1.000)"><rect x="-26.0" y="-22.0" width="52" height="44" rx="8" fill="url(#p1)"/></g><g transform="translate(229.00 263.00) rotate(0.00) scale(1.000)"><rect x="-26.0" y="-22.0" width="52" height="44" rx="8" fill="url(#p2)"/></g></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ForHerNT">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B1E22"/>
+      <stop offset="1" stop-color="#060708"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9DCE1"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16.75" y="16.75" width="478.5" height="478.5" rx="111.25" fill="none" stroke="#2B3036" stroke-width="1.5"/>
+  <g transform="translate(93 90) scale(3.02)" fill="url(#mark)" fill-rule="evenodd">
+    <path d="M54,82C54,82 24,65 24,45.5C24,35.5 32,28.5 41,28.5C47,28.5 51.5,31.8 54,36.2C56.5,31.8 61,28.5 67,28.5C76,28.5 84,35.5 84,45.5C84,65 54,82 54,82ZM44,50L52,56L44,62L41.48,58.64L45,56L41.48,53.36ZM55.5,59.9h9v4.2h-9Z"/>
+  </g>
+</svg>

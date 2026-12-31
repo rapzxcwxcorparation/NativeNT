@@ -21,7 +21,7 @@ here=$PWD work=$(mktemp -d)  # not in the shared folder, which does not tell a.h
 trap 'rm -rf "$work"' EXIT
 tar -xf "$archive" -C "$work"
 cd "$work/linux-$version"
-export KBUILD_BUILD_USER=pocketnt KBUILD_BUILD_HOST=pocketnt KBUILD_BUILD_TIMESTAMP="2026-01-01"
+export KBUILD_BUILD_USER=forhernt KBUILD_BUILD_HOST=forhernt KBUILD_BUILD_TIMESTAMP="2026-01-01"
 make -s KCONFIG_ALLCONFIG="$here/macos/linux.config" allnoconfig
 missing=0
 while read -r line; do

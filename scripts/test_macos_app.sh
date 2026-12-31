@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Tests PocketNT.app on a Mac (docs/macos.md), after scripts/pack_macos.sh: scripts/test_macos_app.sh WINDOWS.IMG [tests]
+# Tests ForHerNT.app on a Mac (docs/macos.md), after scripts/pack_macos.sh: scripts/test_macos_app.sh WINDOWS.IMG [tests]
 # It works on copies of that disk, which take no room and are deleted afterwards; nothing may use the disk itself meanwhile. The app is told
 # what to do through its input (test: in macos/app/main.m); its window stays behind the others and has a clipboard of its own. KEEP=DIR keeps the pictures.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 disk=${1:?the disk with Windows}
 shift
-app=$PWD/build/PocketNT.app command=$PWD/build/PocketNT.app/Contents/Resources/pocketnt/pocketnt
+app=$PWD/build/ForHerNT.app command=$PWD/build/ForHerNT.app/Contents/Resources/forhernt/forhernt
 work=$(mktemp -d "$(cd "$(dirname "$disk")" && pwd)/apptest.XXXXXX")
 export POCKETNT_IDLE=5 POCKETNT_APP_TEST=1
 pid= passed=0 failed=0
@@ -17,9 +17,9 @@ clean() {
 }
 trap clean EXIT
 start() {  # a new copy of the disk, unless it is to go on with the last one
-    [ "${1:-}" = again ] || { rm -f "$work/w.img"; cp -c "$disk" "$work/w.img"; cp "$app/Contents/Resources/pocketnt/version" "$work/w.img.version"; }
+    [ "${1:-}" = again ] || { rm -f "$work/w.img"; cp -c "$disk" "$work/w.img"; cp "$app/Contents/Resources/forhernt/version" "$work/w.img.version"; }
     rm -f "$work/in"; mkfifo "$work/in"
-    POCKETNT_DISK=$work/w.img "$app/Contents/MacOS/PocketNT" <"$work/in" >"$work/out" 2>"$work/err" &
+    POCKETNT_DISK=$work/w.img "$app/Contents/MacOS/ForHerNT" <"$work/in" >"$work/out" 2>"$work/err" &
     pid=$!
     exec 7>"$work/in"
     until_line '^< h 1' 40

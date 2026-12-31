@@ -1,5 +1,5 @@
-// PocketNT as an app of the Mac: the desktop of Windows in one window (docs/macos.md). The virtual machine and the programs in it are
-// those of the command, which is inside the app as well (Contents/Resources/pocketnt).
+// ForHerNT as an app of the Mac: the desktop of Windows in one window (docs/macos.md). The virtual machine and the programs in it are
+// those of the command, which is inside the app as well (Contents/Resources/forhernt).
 #import <Cocoa/Cocoa.h>
 #include <signal.h>
 
@@ -38,7 +38,7 @@ static void failed(const char* text) {
     NSString* s = @(text) ?: @"";
     void (^show)(void) = ^{
         NSAlert* a = [NSAlert new];
-        a.messageText = @"PocketNT cannot go on", a.informativeText = s;
+        a.messageText = @"ForHerNT cannot go on", a.informativeText = s;
         [a runModal];
         _exit(2);
     };
@@ -52,10 +52,10 @@ static void failed(const char* text) {
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification*)n {
-    _home = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"pocketnt"];
+    _home = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"forhernt"];
     const char* disk = getenv("POCKETNT_DISK");
     NSURL* support = [NSFileManager.defaultManager URLForDirectory:NSApplicationSupportDirectory inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:nil];
-    _disk = disk && *disk ? @(disk) : [support.path stringByAppendingPathComponent:@"PocketNT/windows.img"];
+    _disk = disk && *disk ? @(disk) : [support.path stringByAppendingPathComponent:@"ForHerNT/windows.img"];
     g_failed = failed;
     if ([NSFileManager.defaultManager fileExistsAtPath:_disk]) [self open];
     else install_windows(_home, _disk, ^{ [self open]; });
@@ -67,7 +67,7 @@ static void failed(const char* text) {
     find_machine(_home.fileSystemRepresentation, _disk.fileSystemRepresentation);
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1280, 800)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO];
-    _window.releasedWhenClosed = NO, _window.delegate = self, _window.title = @"PocketNT", _window.contentMinSize = NSMakeSize(640, 400);
+    _window.releasedWhenClosed = NO, _window.delegate = self, _window.title = @"ForHerNT", _window.contentMinSize = NSMakeSize(640, 400);
     _window.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary, _window.acceptsMouseMovedEvents = YES;
     _window.backgroundColor = NSColor.blackColor;
     [_window center];
@@ -82,7 +82,7 @@ static void failed(const char* text) {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         const bool ready = update_drivers(self->_home, self->_disk);
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (!ready) failed("The Windows that is installed did not get the drivers of this version. Try again after \"pocketnt --stop\", or restart the Mac.");
+            if (!ready) failed("The Windows that is installed did not get the drivers of this version. Try again after \"forhernt --stop\", or restart the Mac.");
             [self begin];
         });
     });
@@ -90,7 +90,7 @@ static void failed(const char* text) {
 
 - (void)begin {
     _there = _ended = _asked = _again = false, _copied = -1;
-    NSString* logs = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Logs/PocketNT"];
+    NSString* logs = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Logs/ForHerNT"];
     [NSFileManager.defaultManager createDirectoryAtPath:logs withIntermediateDirectories:YES attributes:nil error:nil];
     // One log for each start, and that of the last one.
     NSString *log = [logs stringByAppendingPathComponent:@"kernel.log"], *last = [logs stringByAppendingPathComponent:@"kernel.last.log"];
@@ -172,13 +172,13 @@ static void failed(const char* text) {
 - (void)sessionEnded {
     if (_again) return [self say:@"Starting Windows…"], [self begin];
     if (_ended || _asked) exit(0);
-    failed([NSString stringWithFormat:@"Windows has ended. The virtual machine's log is in %s, that of Windows in ~/Library/Logs/PocketNT.", g_machine.folder].UTF8String);
+    failed([NSString stringWithFormat:@"Windows has ended. The virtual machine's log is in %s, that of Windows in ~/Library/Logs/ForHerNT.", g_machine.folder].UTF8String);
 }
 
 // ---- new versions ----
 
 // The address that the page of the latest release leads to ends in its version. At most once a day, unless the user asks.
-static NSString* const kLatest = @"https://github.com/everettjf/PocketNT/releases/latest";
+static NSString* const kLatest = @"https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest";
 
 - (void)lookForUpdates:(id)sender {
     NSUserDefaults* d = NSUserDefaults.standardUserDefaults;
@@ -211,11 +211,11 @@ static NSString* const kLatest = @"https://github.com/everettjf/PocketNT/release
     NSAlert* a = [NSAlert new];
     if (!newer) {
         a.messageText = v ? @"You have the latest version" : @"GitHub does not answer";
-        a.informativeText = [NSString stringWithFormat:@"This is PocketNT %@.", mine];
+        a.informativeText = [NSString stringWithFormat:@"This is ForHerNT %@.", mine];
         [a runModal];
         return;
     }
-    a.messageText = [NSString stringWithFormat:@"PocketNT %@ is out", v];
+    a.messageText = [NSString stringWithFormat:@"ForHerNT %@ is out", v];
     a.informativeText = [NSString stringWithFormat:@"You have %@. Put the new app in the place of the old one: Windows, your programs and files stay.", mine];
     [a addButtonWithTitle:@"Open Download Page"], [a addButtonWithTitle:@"Later"], [a addButtonWithTitle:@"Skip This Version"];
     const NSModalResponse r = [a runModal];
@@ -316,7 +316,7 @@ static NSString* const kLatest = @"https://github.com/everettjf/PocketNT/release
 - (void)explorer:(id)sender { [self run:@[@"explorer.exe"]]; }
 - (void)restart:(id)sender { [self run:@[@"pntshell.exe", @"restart"]]; }
 - (void)printScreen:(id)sender { [self strike:@[@0x2C]]; }
-- (void)help:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/everettjf/PocketNT/blob/main/docs/macos.md"]]; }
+- (void)help:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/rapzxcwxcorparation/ForHerNT/blob/main/docs/macos.md"]]; }
 
 - (void)makeMenus {
     NSMenu* bar = [NSMenu new];
@@ -324,12 +324,12 @@ static NSString* const kLatest = @"https://github.com/everettjf/PocketNT/release
         NSMenuItem* i = [bar addItemWithTitle:title action:nil keyEquivalent:@""];
         return i.submenu = [[NSMenu alloc] initWithTitle:title];
     };
-    NSMenu* m = add(@"PocketNT");
-    [m addItemWithTitle:@"About PocketNT" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+    NSMenu* m = add(@"ForHerNT");
+    [m addItemWithTitle:@"About ForHerNT" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
     [m addItemWithTitle:@"Check for a New Version…" action:@selector(lookForUpdates:) keyEquivalent:@""].target = self;
     [m addItemWithTitle:@"Check Once a Day" action:@selector(turnUpdates:) keyEquivalent:@""].target = self;
     [m addItem:NSMenuItem.separatorItem];
-    [m addItemWithTitle:@"Hide PocketNT" action:@selector(hide:) keyEquivalent:@"h"];
+    [m addItemWithTitle:@"Hide ForHerNT" action:@selector(hide:) keyEquivalent:@"h"];
     [m addItemWithTitle:@"Hide Others" action:@selector(hideOtherApplications:) keyEquivalent:@"h"].keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
     [m addItem:NSMenuItem.separatorItem];
     [m addItemWithTitle:@"Turn Off at Once…" action:@selector(turnOff:) keyEquivalent:@""].target = self;
@@ -346,7 +346,7 @@ static NSString* const kLatest = @"https://github.com/everettjf/PocketNT/release
     [m addItemWithTitle:@"Enter Full Screen" action:@selector(toggleFullScreen:) keyEquivalent:@"f"].keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagControl;
     NSApp.windowsMenu = m;
     m = add(@"Help");
-    [m addItemWithTitle:@"PocketNT on a Mac" action:@selector(help:) keyEquivalent:@""].target = self;
+    [m addItemWithTitle:@"ForHerNT on a Mac" action:@selector(help:) keyEquivalent:@""].target = self;
     NSApp.mainMenu = bar;
 }
 - (BOOL)validateMenuItem:(NSMenuItem*)i {

@@ -27,8 +27,8 @@ top all of it. Dragged away, it has its size back.
 
 The **keyboard** appears when you tap where text goes, in Edge too, with a row for Esc, Tab, Ctrl, Alt and other keys above it.
 Android's Back closes it. Under *More* are two other ways to open it: *Keyboard button on the screen*, a button that can be drawn to where you like it, and
-*Android's Back opens the keyboard*. With the latter, Android's Home leaves PocketNT. If Back is a swipe on your phone, Android takes the first one to show its
-bars, and the second opens the keyboard. With a keyboard connected, Back leaves PocketNT as before.
+*Android's Back opens the keyboard*. With the latter, Android's Home leaves ForHerNT. If Back is a swipe on your phone, Android takes the first one to show its
+bars, and the second opens the keyboard. With a keyboard connected, Back leaves ForHerNT as before.
 
 *Keys on the screen*, also under *More*, puts single keys on the desktop, such as W, A, S and D for a game. Choose them, and *Put in place* shows them: drag
 each to where you want it, and tap it for another size. Then a key is down for as long as a finger is on it, and several work at once, also together with
@@ -74,7 +74,7 @@ for left-to-right. The current keyboard stays selected. One Hebrew keyboard is e
 To also cycle keyboards with Ctrl+Shift, turn on *Ctrl+Shift also switches keyboards within a language* in the same menu.
 This option is off by default because it can change the keyboard when you set paragraph direction. For example, with *Hebrew*
 and *Hebrew Standard* selected, **Alt+Shift** takes you to Hebrew and **Ctrl+Shift** cycles between the two keyboards.
-PocketNT shows the keyboard name after each switch.
+ForHerNT shows the keyboard name after each switch.
 
 *Mouse and trackpad for Windows only* is in the menu while one is connected. Android then keeps no gestures and no edges of the screen for
 itself, and the pointer is the one of the virtual mouse. Choose it again to go back. Games that keep the mouse in their window need this; a
@@ -83,7 +83,7 @@ finger can still tap outside of it.
 ## Game controllers
 
 A controller that is connected to the phone, by Bluetooth or USB, is an Xbox 360 controller to Windows: games find it by themselves, also
-when it is connected while they run. Up to four are. While the menu of PocketNT is open, the controller moves in that.
+when it is connected while they run. Up to four are. While the menu of ForHerNT is open, the controller moves in that.
 Shaking works where Android can make the controller shake. Older games that only know the keyboard need a program that turns the one into the other.
 
 ## Display
@@ -109,14 +109,14 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 - **Free up space** removes Windows' temporary files, what browsers keep of web pages, and what is left of programs that are gone. It says how
   much that is before it does so. Your files, programs and logins stay. Windows starts again for it.
 
-- **Keep the screen on** does so while PocketNT is in front. While a program plays a video the screen stays on by itself.
+- **Keep the screen on** does so while ForHerNT is in front. While a program plays a video the screen stays on by itself.
 - **Display** sets how large Windows draws, from 100 to 350 %, once Windows has started again. *How the desktop lies* keeps it in
   landscape or in portrait, or turns it with the phone.
 - **Window of its own** turns a program's window into an Android window, with its own card among the recent apps.
 - **Add to Home screen** makes an icon that starts the program that way.
-- **App language** is for PocketNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
+- **App language** is for ForHerNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
 - **Phone storage** asks Android for access and gives Windows the phone's files as drive D:. Without it, files can be opened in
-  PocketNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
+  ForHerNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
 - **Disc images** (`.iso`): open one in Explorer, and its files are in drive E:. It stays there until you choose *Eject* in the drive's menu or open
   another one. Leave the `.iso` where it is meanwhile. Protected video DVDs do not play.
 - **CD and DVD drives on USB** become drive E: with *USB optical drive* under *More* in the menu, which is there while one is connected. Windows
@@ -124,7 +124,7 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 - **Install Windows again** gives you a new Windows, in another language if you like. What is on the desktop and in Documents,
   Downloads, Pictures, Music and Videos stays; programs and settings go.
 - **Help and feedback** → *Report a problem* shows a report about the phone and the last start of Windows. *Save and open GitHub* puts
-  it into a text file in the phone's `Download/PocketNT` folder, together with the whole logs of the last three starts, to attach to an
+  it into a text file in the phone's `Download/ForHerNT` folder, together with the whole logs of the last three starts, to attach to an
   issue. It asks in a few words what goes wrong, which becomes the title, and fills in the version, the phone and the language of Windows; *Share* hands the file to another app. Names of your files and web addresses are taken out, and nothing is sent by itself.
 
 ## Programs
@@ -134,7 +134,7 @@ Download programs with Edge, or on the phone, and open them as on a PC. Take the
 
 ## Start, without the desktop
 
-Hold PocketNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,
+Hold ForHerNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,
 or goes back to the window it has; Windows starts for it if it does not run, and the desktop is not shown. A long press puts the
 program on the home screen. *Start on the Home screen*, in the menu below *More*, gives it an icon of its own; until 0.2.7 it had one from the beginning.
 *Start among Android's apps*, below it, shows it in the list of apps as well, as until then.
@@ -143,10 +143,10 @@ The list comes from Start: it is there after the desktop has started once.
 ## Files
 
 A double tap opens a file in the best program that is installed: videos and music in VLC, pages and PDFs in Chrome, text in Notepad++ or
-Notepad, pictures in PocketNT's own viewer. What nothing here opens goes to Android's apps. **Open with** in the menu of a file lists the
+Notepad, pictures in ForHerNT's own viewer. What nothing here opens goes to Android's apps. **Open with** in the menu of a file lists the
 programs, and *Always use it* keeps the choice for the type. An installer that registers its own program for a type is respected.
 
-Android's file manager shows Windows' files, too, also while Windows does not run: **PocketNT** is in its menu twice, once with the user's own
+Android's file manager shows Windows' files, too, also while Windows does not run: **ForHerNT** is in its menu twice, once with the user's own
 folders (`C:\Users\user`) and once with the whole drive C:. Copy, move, rename and delete there as anywhere else; other apps can open and
 save files there as well. What is in `C:\Windows` can only be read.
 
@@ -168,12 +168,12 @@ R, D, M, S, N, Tab and the arrows. Android may keep the Windows key for itself.
 ## When Android ends Windows
 
 Every Windows program is a process, and Android allows some 32 of them for all apps together, besides the apps' own. Browsers alone take ten
-or more. When there are too many, or when memory runs short, Android ends Windows without a warning. PocketNT says so afterwards; *What to do*
+or more. When there are too many, or when memory runs short, Android ends Windows without a warning. ForHerNT says so afterwards; *What to do*
 there, and *Help and feedback* → *When Android ends Windows*, open the right pages of Android's settings:
 
 1. **Android 14 and later**: *Disable child process restrictions* in the developer options takes the limit away. Those options are hidden until you tap the
    build number seven times. It is in *About phone*, on some phones in *Software information* or *Version* there.
-2. **Battery**: let PocketNT run in the background without restrictions. On Samsung's phones, also keep it out of the sleeping apps. Other makers call it
+2. **Battery**: let ForHerNT run in the background without restrictions. On Samsung's phones, also keep it out of the sleeping apps. Other makers call it
    *Autostart* or *Background activity*.
 3. **Memory**: close other apps, and open fewer programs and tabs at once.
 
@@ -191,25 +191,25 @@ adb shell device_config put activity_manager max_phantom_processes 2147483647
 
 ## When Google Play Protect warns
 
-Play Protect may say that it does not know the app, or even that it is harmful. PocketNT is not in Google Play, and what it does is unusual: it runs
+Play Protect may say that it does not know the app, or even that it is harmful. ForHerNT is not in Google Play, and what it does is unusual: it runs
 programs that were not made for Android. Its source is public, and every release is built from it.
 
-- Download PocketNT only from its [releases on GitHub](https://github.com/everettjf/PocketNT/releases). Copies from elsewhere may be changed.
+- Download ForHerNT only from its [releases on GitHub](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest). Copies from elsewhere may be changed.
 - Each release there names the SHA-256 of its APK. Android itself takes an update only if it is signed with the same key as the one you have.
 - Leave Play Protect turned on: it protects you from other apps. Where it lets you, *More details* → *Install anyway* is for this app alone.
-- If it blocks PocketNT, please [tell us](https://github.com/everettjf/PocketNT/issues) with a screenshot. We have such blocks looked at by Google.
+- If it blocks ForHerNT, please [tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) with a screenshot. We have such blocks looked at by Google.
 
 What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, and all files only if you choose *Phone storage*.
 Since 0.2.7 it cannot install other apps, not even its own updates.
 
 ## New versions
 
-Once a day the app asks GitHub whether there is a new PocketNT. GitHub sees that request like a visit to its website; nothing about you or
-the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About PocketNT*.
+Once a day the app asks GitHub whether there is a new ForHerNT. GitHub sees that request like a visit to its website; nothing about you or
+the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About ForHerNT*.
 *Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay.
 
 ## Security
 
-Programs run with the rights of the Android app that hosts them, and nothing more. Inside, PocketNT does not enforce Windows' own
+Programs run with the rights of the Android app that hosts them, and nothing more. Inside, ForHerNT does not enforce Windows' own
 boundaries: file permissions, restricted tokens and app containers are kept but not checked. A browser's sandbox starts, but protects
-less than it does on Windows. Do not use PocketNT to open what you do not trust.
+less than it does on Windows. Do not use ForHerNT to open what you do not trust.
