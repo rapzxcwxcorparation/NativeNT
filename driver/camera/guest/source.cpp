@@ -1,4 +1,4 @@
-// The media source Windows' camera frame server loads for the ForHerNT virtual camera. It reads
+// The media source Windows' camera frame server loads for the NativeNT virtual camera. It reads
 // NV12 frames from \Device\PntCamera (driver/common/camera.hpp), the device bridge to the phone's
 // camera, and hands them to Media Foundation as 720p video at 30 fps.
 //
@@ -30,7 +30,7 @@ void cam_log(const wchar_t* text, HRESULT hr = S_OK, bool with_hr = false) {
     wchar_t dir[MAX_PATH], path[MAX_PATH];
     DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
     if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
-    lstrcatW(dir, L"\\ForHerNT");
+    lstrcatW(dir, L"\\NativeNT");
     CreateDirectoryW(dir, nullptr);
     lstrcpynW(path, dir, MAX_PATH);
     lstrcatW(path, L"\\camera.log");

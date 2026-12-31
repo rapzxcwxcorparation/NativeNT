@@ -1,4 +1,4 @@
-// The first and only program of the small Linux in which ForHerNT runs on a Mac (docs/macos.md). It mounts what there is,
+// The first and only program of the small Linux in which NativeNT runs on a Mac (docs/macos.md). It mounts what there is,
 // then starts a program for each connection from the Mac and passes on its input, output and exit code (../protocol.h).
 // When nobody has asked for anything for a while, it turns the machine off.
 #define _GNU_SOURCE
@@ -195,7 +195,7 @@ _Noreturn static void run_program(const struct pnt_run* r, char* const* strings,
     if (chdir(strings[0]) != 0 && chdir("/") != 0) _exit(126);  // a directory that the Linux does not see
     umask(022);
     execv(args[0], (char* const*)args);
-    fprintf(stderr, "forhernt: cannot start %s: %s\n", args[0], strerror(errno));
+    fprintf(stderr, "nativent: cannot start %s: %s\n", args[0], strerror(errno));
     _exit(127);
 }
 

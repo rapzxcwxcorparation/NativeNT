@@ -422,7 +422,7 @@ final class SegmentedDownload {
                     stop.set(true);
                     active.closeAll();
                 }
-            }, "forhernt-download-" + number);
+            }, "nativent-download-" + number);
             threads[i].setDaemon(true);
             threads[i].start();
         }

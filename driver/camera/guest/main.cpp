@@ -1,6 +1,6 @@
-// pntcam.exe: registers the ForHerNT camera source with Windows and keeps the session's virtual
+// pntcam.exe: registers the NativeNT camera source with Windows and keeps the session's virtual
 // camera alive for as long as the shell runs. The frame server (FrameServer) loads pntcam.dll from
-// this class's registry entry when a program opens the "ForHerNT Camera" device.
+// this class's registry entry when a program opens the "NativeNT Camera" device.
 #include <windows.h>
 
 #include <objbase.h>
@@ -35,7 +35,7 @@ void open_log() {
     wchar_t dir[MAX_PATH], path[MAX_PATH];
     DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
     if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
-    lstrcatW(dir, L"\\ForHerNT");
+    lstrcatW(dir, L"\\NativeNT");
     CreateDirectoryW(dir, nullptr);
     lstrcpynW(path, dir, MAX_PATH);
     lstrcatW(path, L"\\camera.log");
@@ -54,7 +54,7 @@ bool register_class(const wchar_t* classes_root, const wchar_t* dll) {
     wsprintfW(clsid, L"%s\\CLSID\\%s", classes_root, PNT_CAMERA_CLSID_STRING);
     HKEY key = nullptr;
     if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, clsid, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr) != ERROR_SUCCESS) return false;
-    bool ok = set_string(key, nullptr, L"ForHerNT Camera Source");
+    bool ok = set_string(key, nullptr, L"NativeNT Camera Source");
     HKEY server_key = nullptr;
     if (RegCreateKeyExW(key, L"InprocServer32", 0, nullptr, 0, KEY_WRITE, nullptr, &server_key, nullptr) == ERROR_SUCCESS) {
         ok = set_string(server_key, nullptr, dll) && ok;
@@ -139,7 +139,7 @@ using CreateVirtualCameraFn = HRESULT(WINAPI*)(int type, int lifetime, int acces
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
-    HANDLE single = CreateMutexW(nullptr, TRUE, L"Local\\ForHerNT.Camera");
+    HANDLE single = CreateMutexW(nullptr, TRUE, L"Local\\NativeNT.Camera");
     if (single && GetLastError() == ERROR_ALREADY_EXISTS) return 0;
 
     open_log();
@@ -166,7 +166,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         }
         if (create) {
             HRESULT hr = create(0 /* SoftwareCameraSource */, 0 /* Session */, 0 /* CurrentUser */,
-                                L"ForHerNT Camera", PNT_CAMERA_CLSID_STRING, nullptr, 0, &camera);
+                                L"NativeNT Camera", PNT_CAMERA_CLSID_STRING, nullptr, 0, &camera);
             if (SUCCEEDED(hr) && camera) {
                 hr = camera->Start(nullptr);
                 if (SUCCEEDED(hr)) {

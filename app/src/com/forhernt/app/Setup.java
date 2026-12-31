@@ -42,9 +42,9 @@ import java.util.function.Consumer;
 
 /**
  * The first screens: the language, the license, the file with Windows, from Microsoft's server or from the user, and
- * then the work. libpntsetup.so (setup/ in the repository) reads the file and unpacks what ForHerNT uses.
+ * then the work. libpntsetup.so (setup/ in the repository) reads the file and unpacks what NativeNT uses.
  *
- * The work belongs to the app, not to a screen: it goes on while the user is in another app or has swiped ForHerNT
+ * The work belongs to the app, not to a screen: it goes on while the user is in another app or has swiped NativeNT
  * away, and a screen that comes back takes it over where it is. When it is done, Windows opens by itself.
  */
 final class Setup {
@@ -477,7 +477,7 @@ final class Setup {
 
     private void pick() {
         // Image files have no type of their own that every file manager knows. The chooser opens straight at the file
-        // in Download/ForHerNT when it is there, else at that folder, so nothing has to be looked for.
+        // in Download/NativeNT when it is there, else at that folder, so nothing has to be looked for.
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .putExtra(DocumentsContract.EXTRA_INITIAL_URI, image.pickStart())
                 .putExtra(Intent.EXTRA_LOCAL_ONLY, true);

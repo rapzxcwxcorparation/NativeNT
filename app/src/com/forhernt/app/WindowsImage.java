@@ -30,12 +30,12 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
 /**
- * The Windows images ForHerNT is made for: Microsoft's own, in one file for each language, and Tiny11 for Arm.
- * The app keeps its copy in the phone's Download/ForHerNT, where the user sees it and where it outlives the app.
+ * The Windows images NativeNT is made for: Microsoft's own, in one file for each language, and Tiny11 for Arm.
+ * The app keeps its copy in the phone's Download/NativeNT, where the user sees it and where it outlives the app.
  */
 final class WindowsImage {
     static final String VERSION = "26H2", EDITION = "Professional";
-    static final String FOLDER = Environment.DIRECTORY_DOWNLOADS + "/ForHerNT";
+    static final String FOLDER = Environment.DIRECTORY_DOWNLOADS + "/NativeNT";
     static final String STOCK = "stock", TINY = "tiny11";
     private static final String SERVER = "http://dl.delivery.mp.microsoft.com/filestreamingservice/files/",
             BUILD_26H2 = "26300.10251.261209-2346.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_A64FRE_";
@@ -155,16 +155,16 @@ final class WindowsImage {
     }
 
     /**
-     * In Download/ForHerNT under the name the app gives it. After the app was removed and put back, MediaStore no
+     * In Download/NativeNT under the name the app gives it. After the app was removed and put back, MediaStore no
      * longer lets it see the file it once wrote; where the phone lets the app read its files, this finds it again.
      */
     private File local() {
         File f = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "ForHerNT/" + stem + ext);
+                "NativeNT/" + stem + ext);
         return f.isFile() && f.length() == size ? f : null;
     }
 
-    /** Where the file chooser starts: at the file in Download/ForHerNT when it is there, else at that folder. */
+    /** Where the file chooser starts: at the file in Download/NativeNT when it is there, else at that folder. */
     Uri pickStart() {
         String id = "primary:" + FOLDER;
         if (local() != null) id += "/" + stem + ext;

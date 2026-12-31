@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the ForHerNT Android app without Gradle: aapt2, javac, d8, apksigner.
+# Builds the NativeNT Android app without Gradle: aapt2, javac, d8, apksigner.
 # Packages build/android/pocketnt as lib/arm64-v8a/libpocketnt.so and pntgpu, which draws for it
 # with Vulkan, as libpntgpu.so, and pntsound, which has Android's audio, as libpntsound.so,
 # pntcam, which has Android's camera, as libpntcam.so, and pntsetup, which unpacks the Windows
@@ -36,7 +36,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex" "$OUT/apk/lib/arm64-v8a" "$OUT/apk/assets"
 
 ID="${POCKETNT_APP_ID:-com.forhernt.app}"
-sed -E "s/com\.forhernt\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
+sed -E "s/com\.nativent\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res/compiled.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
   --manifest "$OUT/AndroidManifest.xml" --rename-manifest-package "$ID" --java "$OUT/gen" \
@@ -74,5 +74,5 @@ cp "$OUT/base.apk" "$OUT/unsigned.apk"
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 KS="${POCKETNT_KEYSTORE:-$HOME/.android/debug.keystore}"
 "$JAVA" -jar "$BT/lib/apksigner.jar" sign --ks "$KS" --ks-pass "pass:${POCKETNT_KS_PASS:-android}" \
-  --out "$OUT/ForHerNT.apk" "$OUT/aligned.apk"
-echo "[apk] $OUT/ForHerNT.apk"
+  --out "$OUT/NativeNT.apk" "$OUT/aligned.apk"
+echo "[apk] $OUT/NativeNT.apk"

@@ -1,4 +1,4 @@
-// Text for the few things that ForHerNT says itself: with a font of the system, or without one in SDL's own plain letters.
+// Text for the few things that NativeNT says itself: with a font of the system, or without one in SDL's own plain letters.
 #pragma once
 #include <SDL3/SDL.h>
 

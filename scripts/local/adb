@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stands in for adb where ForHerNT runs on this computer itself, an ARM64 one with Linux (scripts/test_local.sh).
+# Stands in for adb where NativeNT runs on this computer itself, an ARM64 one with Linux (scripts/test_local.sh).
 # It knows only what scripts/test_device.sh asks for.
 what=$1
 shift

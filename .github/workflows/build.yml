@@ -70,7 +70,7 @@ jobs:
         with:
           name: desktop-${{ matrix.cpu }}
           path: |
-            build/linux-${{ matrix.cpu }}/forhernt-desktop
+            build/linux-${{ matrix.cpu }}/nativent-desktop
             build/linux-${{ matrix.cpu }}/pntgpu
             build/linux-${{ matrix.cpu }}/pntvk
             build/linux-src/SDL3-*/LICENSE.txt
@@ -104,8 +104,8 @@ jobs:
         run: ./scripts/build_apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: ForHerNT-debug
-          path: build-apk/ForHerNT.apk
+          name: NativeNT-debug
+          path: build-apk/NativeNT.apk
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-arm64
@@ -128,12 +128,12 @@ jobs:
         run: ./scripts/pack_linux.sh && ./scripts/pack_linux.sh x64
       - uses: actions/upload-artifact@v4
         with:
-          name: ForHerNT-linux-x64
-          path: build/ForHerNT-*-linux-x64.tar.gz
+          name: NativeNT-linux-x64
+          path: build/NativeNT-*-linux-x64.tar.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: ForHerNT-linux-arm64
-          path: build/ForHerNT-*-linux-arm64.tar.gz
+          name: NativeNT-linux-arm64
+          path: build/NativeNT-*-linux-arm64.tar.gz
 
   site:
     needs: checks
@@ -183,7 +183,7 @@ jobs:
           uname -a
           lscpu | grep 'Model name'
           sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1
-          cp desktop/linux-${{ matrix.cpu }}/* pnt/ && cp pnt/pocketnt pnt/forhernt && ln -s forhernt-desktop pnt/pntsound && chmod +x pnt/*
+          cp desktop/linux-${{ matrix.cpu }}/* pnt/ && cp pnt/pocketnt pnt/nativent && ln -s nativent-desktop pnt/pntsound && chmod +x pnt/*
           POCKETNT_GPU=llvmpipe pnt/pntgpu --probe
           sudo sysctl kernel.yama.ptrace_scope=0  # Windows' processes read each other's memory
           sudo scripts/local/tzdata.py /system/usr/share/zoneinfo/tzdata
@@ -253,7 +253,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ForHerNT-linux-${{ matrix.cpu }}
+          name: NativeNT-linux-${{ matrix.cpu }}
       - name: What this computer is
         run: |
           uname -a; getconf PAGESIZE; id; ulimit -e
@@ -261,24 +261,24 @@ jobs:
           test ! -e /system
       - name: Unpack it
         run: |
-          tar -xzf ForHerNT-*-linux-${{ matrix.cpu }}.tar.gz
-          ls -l ForHerNT-linux-${{ matrix.cpu }}
-          ! find ForHerNT-linux-${{ matrix.cpu }} -iname '*.esd' -o -iname 'ntdll.dll' | grep .
+          tar -xzf NativeNT-*-linux-${{ matrix.cpu }}.tar.gz
+          ls -l NativeNT-linux-${{ matrix.cpu }}
+          ! find NativeNT-linux-${{ matrix.cpu }} -iname '*.esd' -o -iname 'ntdll.dll' | grep .
       - name: It says what is missing
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         run: |
-          code=0; ./forhernt cmd.exe /c ver 2> said || code=$?
+          code=0; ./nativent cmd.exe /c ver 2> said || code=$?
           cat said; [ $code = 2 ]; grep -q 'There is no Windows' said
           code=0; ./setup.sh < /dev/null 2> said || code=$?
           cat said; [ $code = 1 ]; grep -q -- --accept-license said
       - name: Install Windows
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         run: |
           ./setup.sh --accept-license
           test ! -e windows-en.esd
           du -sh rootfs
       - name: Programs run
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         run: |
           # is NAME EXPECTED-CODE EXPECTED-TEXT COMMAND...: what a command prints has the text (a regular expression), and its code is this.
           bad=0
@@ -290,38 +290,38 @@ jobs:
             if [ $got = $code ] && grep -qE -- "$text" <<< "$out"; then echo "ok    $name: $(head -c 200 <<< "$out" | tr '\n' ' ')"
             else echo "WRONG $name: code $got, not $code, or no \"$text\" in:"; echo "$out"; bad=1; fi
           }
-          is version 0 'Microsoft Windows \[Version 10\.0\.26300\.' ./forhernt cmd.exe /c ver
-          is PowerShell 0 '^42 Win32NT$' ./forhernt powershell.exe -NoProfile -Command '"$(6*7) $([Environment]::OSVersion.Platform)"'
-          is "a code" 7 '^$' ./forhernt cmd.exe /c exit 7
-          is "a code with 0 in its lowest bits" 1 '^$' ./forhernt cmd.exe /c exit 256
-          is "PowerShell's code" 3 '^$' ./forhernt powershell.exe -NoProfile -Command 'exit 3'
-          is "a program that fails" 1 'no-such-file' ./forhernt findstr.exe x no-such-file
-          is "a program that starts another" 5 '^inner$' ./forhernt cmd.exe /c 'cmd /c echo inner& cmd /c exit 5'
+          is version 0 'Microsoft Windows \[Version 10\.0\.26300\.' ./nativent cmd.exe /c ver
+          is PowerShell 0 '^42 Win32NT$' ./nativent powershell.exe -NoProfile -Command '"$(6*7) $([Environment]::OSVersion.Platform)"'
+          is "a code" 7 '^$' ./nativent cmd.exe /c exit 7
+          is "a code with 0 in its lowest bits" 1 '^$' ./nativent cmd.exe /c exit 256
+          is "PowerShell's code" 3 '^$' ./nativent powershell.exe -NoProfile -Command 'exit 3'
+          is "a program that fails" 1 'no-such-file' ./nativent findstr.exe x no-such-file
+          is "a program that starts another" 5 '^inner$' ./nativent cmd.exe /c 'cmd /c echo inner& cmd /c exit 5'
           mkdir -p "$RUNNER_TEMP/a folder"
           cp rootfs/Windows/System32/where.exe "$RUNNER_TEMP/a folder/mine.exe"
-          is "a program of Linux" 0 'cmd\.exe' ./forhernt "$RUNNER_TEMP/a folder/mine.exe" cmd.exe
-          is "a folder of Linux" 0 '^mine\.exe$' ./forhernt --cwd "Z:${RUNNER_TEMP//\//\\}\\a folder" cmd.exe /c dir /b
-          (cd / && is "from elsewhere" 0 '^there$' "$OLDPWD/forhernt" cmd.exe /c echo there; exit $bad) || bad=1
-          is "time zone" 0 '^W\. Europe Standard Time$' env TZ=Europe/Berlin ./forhernt tzutil.exe /g
-          is "names and certificates" 0 '^HTTP/.* 200' ./forhernt curl.exe -sSI https://github.com/
-          is "a name of /etc/hosts" 0 '127\.0\.0\.1|::1' ./forhernt powershell.exe -NoProfile -Command '[Net.Dns]::GetHostAddresses("localhost").IPAddressToString'
-          out=$(printf 'b\r\na\r\n' | timeout 60 ./forhernt sort.exe | tr -d '\r' | tr '\n' ' ')
+          is "a program of Linux" 0 'cmd\.exe' ./nativent "$RUNNER_TEMP/a folder/mine.exe" cmd.exe
+          is "a folder of Linux" 0 '^mine\.exe$' ./nativent --cwd "Z:${RUNNER_TEMP//\//\\}\\a folder" cmd.exe /c dir /b
+          (cd / && is "from elsewhere" 0 '^there$' "$OLDPWD/nativent" cmd.exe /c echo there; exit $bad) || bad=1
+          is "time zone" 0 '^W\. Europe Standard Time$' env TZ=Europe/Berlin ./nativent tzutil.exe /g
+          is "names and certificates" 0 '^HTTP/.* 200' ./nativent curl.exe -sSI https://github.com/
+          is "a name of /etc/hosts" 0 '127\.0\.0\.1|::1' ./nativent powershell.exe -NoProfile -Command '[Net.Dns]::GetHostAddresses("localhost").IPAddressToString'
+          out=$(printf 'b\r\na\r\n' | timeout 60 ./nativent sort.exe | tr -d '\r' | tr '\n' ' ')
           [ "$out" = "a b " ] && echo "ok    standard input" || { echo "WRONG standard input: $out"; bad=1; }
           sleep 5
-          if pgrep -a forhernt; then echo "WRONG something still runs"; bad=1; fi
+          if pgrep -a nativent; then echo "WRONG something still runs"; bad=1; fi
           exit $bad
       - uses: actions/checkout@v4  # only now: the steps before have what a new user has
         with: {path: source}
       - name: Ctrl+C, and an end from outside
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         run: |
-          python3 ../source/scripts/test_ctrl_c.py ./forhernt
-          ./forhernt ping.exe -n 50 127.0.0.1 > /dev/null & sleep 3
+          python3 ../source/scripts/test_ctrl_c.py ./nativent
+          ./nativent ping.exe -n 50 127.0.0.1 > /dev/null & sleep 3
           kill $!
           sleep 5
-          if pgrep -a forhernt; then echo "WRONG something still runs"; exit 1; fi
+          if pgrep -a nativent; then echo "WRONG something still runs"; exit 1; fi
       - name: The desktop
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         env: {KEEP: "${{ runner.temp }}/pictures"}
         run: |
           mkdir "$KEEP"
@@ -336,13 +336,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
       - name: On other distributions
-        working-directory: ForHerNT-linux-${{ matrix.cpu }}
+        working-directory: NativeNT-linux-${{ matrix.cpu }}
         run: |
           bad=0
           for image in debian:stable-slim fedora:latest alpine:latest; do
             got=0
             out=$(timeout 300 docker run --rm -e POCKETNT_NO_COUNTER --user "$(id -u):$(id -g)" -v "$PWD:/pnt" -w /pnt "$image" \
-              ./forhernt cmd.exe /c 'ver& exit 7' 2>&1 < /dev/null) || got=$?
+              ./nativent cmd.exe /c 'ver& exit 7' 2>&1 < /dev/null) || got=$?
             echo "$image: code $got: $out"
             [ $got = 7 ] && grep -q 'Microsoft Windows' <<< "$out" || bad=1
           done

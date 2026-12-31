@@ -73,7 +73,7 @@ std::vector<u8> smbios_table() {
     {
         Builder::Strings s;
         u16 vendor = s.add(sys.bios_vendor.empty() ? sys.manufacturer : sys.bios_vendor);
-        u16 version = s.add(sys.bios_version.empty() ? "ForHerNT" : sys.bios_version);
+        u16 version = s.add(sys.bios_version.empty() ? "NativeNT" : sys.bios_version);
         u16 date = s.add(sys.bios_date);
         std::vector<u8> b(0x14, 0);
         b[0] = static_cast<u8>(vendor);

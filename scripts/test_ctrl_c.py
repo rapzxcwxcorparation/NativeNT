@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ctrl+C on an ordinary Linux or a Mac, typed at a terminal: python3 scripts/test_ctrl_c.py path/to/forhernt"""
+"""Ctrl+C on an ordinary Linux or a Mac, typed at a terminal: python3 scripts/test_ctrl_c.py path/to/nativent"""
 import os
 import pty
 import select

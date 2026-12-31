@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(forhernt-desktop C CXX)
+project(nativent-desktop C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # SDL finds what the system has when it runs: X11 or Wayland, PipeWire or PulseAudio, an input method. Nothing of that is linked.
@@ -8,17 +8,17 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 add_subdirectory(${SDL_SOURCE} sdl EXCLUDE_FROM_ALL)
-add_executable(forhernt-desktop main.cpp setup.cpp text.cpp updates.cpp ../../driver/sound/main.cpp ../../driver/sound/sdl.cpp)
-target_include_directories(forhernt-desktop PRIVATE ${STB})
+add_executable(nativent-desktop main.cpp setup.cpp text.cpp updates.cpp ../../driver/sound/main.cpp ../../driver/sound/sdl.cpp)
+target_include_directories(nativent-desktop PRIVATE ${STB})
 # The version is that of the app for Android.
 set(MANIFEST ${CMAKE_CURRENT_SOURCE_DIR}/../../app/AndroidManifest.xml)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${MANIFEST})
 file(STRINGS ${MANIFEST} VERSION_LINE REGEX "versionName=")
 string(REGEX REPLACE ".*versionName=\"([^\"]*)\".*" "\\1" VERSION "${VERSION_LINE}")
-target_compile_definitions(forhernt-desktop PRIVATE FORHERNT_VERSION="${VERSION}")
-target_compile_options(forhernt-desktop PRIVATE -Wall -Wextra -Wno-unused-parameter)
-target_link_options(forhernt-desktop PRIVATE -static-libgcc -static-libstdc++ -s)
-target_link_libraries(forhernt-desktop PRIVATE SDL3::SDL3-static)
+target_compile_definitions(nativent-desktop PRIVATE NATIVENT_VERSION="${VERSION}")
+target_compile_options(nativent-desktop PRIVATE -Wall -Wextra -Wno-unused-parameter)
+target_link_options(nativent-desktop PRIVATE -static-libgcc -static-libstdc++ -s)
+target_link_libraries(nativent-desktop PRIVATE SDL3::SDL3-static)
 
 # The process with the computer's Vulkan driver, which every desktop has as libvulkan.so.1. Without that, or without a GPU, it does
 # not start, and Direct3D is drawn by the processor.

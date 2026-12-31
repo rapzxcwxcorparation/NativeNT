@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests ForHerNT on a Mac (docs/macos.md). GitHub does not: its Macs are virtual, and offer no virtual machines themselves.
+# Tests NativeNT on a Mac (docs/macos.md). GitHub does not: its Macs are virtual, and offer no virtual machines themselves.
 #
 #   scripts/test_macos.sh DIR [PART]               the command: DIR is the unpacked archive, after setup.sh
 #   BUSYBOX=FILE scripts/test_macos.sh DIR guest [tests]   the guest tests (scripts/test_device.sh); JOBS=4 machines
@@ -8,13 +8,13 @@
 # copies of the disk, which take no room and are deleted afterwards.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export MACOS_DIR=$(cd "${1:?the directory with forhernt and windows.img}" && pwd)
+export MACOS_DIR=$(cd "${1:?the directory with nativent and windows.img}" && pwd)
 shift
-here=$PWD pnt=$MACOS_DIR/forhernt
+here=$PWD pnt=$MACOS_DIR/nativent
 work=$(mktemp -d "$MACOS_DIR/test.XXXXXX")
 export POCKETNT_IDLE=20
 # Where the machine of a disk has its sockets and logs (find_machine in macos/host/pocketnt.c).
-folder_of() { echo "$(getconf DARWIN_USER_TEMP_DIR)forhernt-$(stat -f '%d %i' "$1" | awk '{printf "%x.%x", $1, $2}')"; }
+folder_of() { echo "$(getconf DARWIN_USER_TEMP_DIR)nativent-$(stat -f '%d %i' "$1" | awk '{printf "%x.%x", $1, $2}')"; }
 clean() {
     for d in "$work"/*.img; do
         [ -f "$d" ] || continue

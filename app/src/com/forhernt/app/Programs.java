@@ -40,6 +40,12 @@ final class Programs {
     private static final Program SEVEN_ZIP = new Program("7zip", "7-Zip", R.string.program_archives, SevenZip.FILE, SevenZip.EXE,
             2, 10, SevenZip.SHA256, SevenZip.ADDRESS);
 
+    /** Installer lives in ProgramData and runs inside Windows; not a download handled by get.cmd. */
+    private static final Program OFFICE = new Program("office", "Microsoft Office LTSC 2021", R.string.program_office,
+            "", "", 4500, 10000, null, "");
+
+    private static final Program[] COLLEGE = { OFFICE };
+
     private static final Program[] BASICS = {
         new Program("chrome", "Google Chrome", R.string.program_browser, "chrome.msi", "Google/Chrome/Application/chrome.exe",
                 171, 1500, null, "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi"),  // the newest: always another one
@@ -77,26 +83,69 @@ final class Programs {
     }
 
     private boolean has(Program p) {
+        if (p == OFFICE) {
+            for (String dir : new String[] {"Program Files", "Program Files (x86)"}) {
+                for (String folder : new String[] {"root/Office16", "Office16"}) {
+                    for (String exe : new String[] {"WINWORD.EXE", "EXCEL.EXE", "POWERPNT.EXE"}) {
+                        if (new File(root, dir + "/Microsoft Office/" + folder + "/" + exe).isFile()) return true;
+                    }
+                }
+            }
+            return false;
+        }
         return new File(root, "Program Files/" + p.exe).isFile();
     }
 
     private void show() {
         List<CharSequence> rows = new ArrayList<>();
         List<Program> of = new ArrayList<>();  // null for a heading
+        list(R.string.programs_college, COLLEGE, rows, of);
         list(R.string.programs_basics, BASICS, rows, of);
         list(R.string.programs_everyday, EVERYDAY, rows, of);
-        new AlertDialog.Builder(a).setTitle(R.string.bar_programs).setAdapter(new Rows(a, rows, of), (d, i) -> ask(of.get(i), null))
-                .setNegativeButton(R.string.close, null).show();
+        new AlertDialog.Builder(a).setTitle(R.string.bar_programs).setAdapter(new Rows(a, rows, of), (d, i) -> {
+            Program p = of.get(i);
+            if (p == OFFICE) askOffice();
+            else if (p != null) ask(p, null);
+        }).setNegativeButton(R.string.close, null).show();
     }
 
     private void list(int heading, Program[] programs, List<CharSequence> rows, List<Program> of) {
         rows.add(a.getString(heading));
         of.add(null);
         for (Program p : programs) {
-            rows.add(MainActivity.twoLines(a.getString(p.what),
-                    p.name + " \u00b7 " + (has(p) ? a.getString(R.string.program_there) : a.getString(R.string.program_size, p.mb))));
+            String status;
+            if (has(p)) status = a.getString(R.string.program_there);
+            else if (p == OFFICE) status = a.getString(R.string.program_office_size);
+            else status = a.getString(R.string.program_size, p.mb);
+            rows.add(MainActivity.twoLines(a.getString(p.what), p.name + " \u00b7 " + status));
             of.add(p);
         }
+    }
+
+    private void askOffice() {
+        boolean there = has(OFFICE);
+        AlertDialog.Builder b = new AlertDialog.Builder(a).setTitle(R.string.program_office_title)
+                .setMessage(R.string.program_office_about)
+                .setPositiveButton(there ? R.string.program_again : R.string.program_get, (d, w) -> openOffice())
+                .setNegativeButton(R.string.cancel, null);
+        if (Programs32.missing(a.session.kernel)) b.setNeutralButton(R.string.bar_32, (d, w) -> Programs32.show(a));
+        b.show();
+    }
+
+    private void openOffice() {
+        if (Programs32.missing(a.session.kernel)) {
+            new AlertDialog.Builder(a).setTitle(R.string.program_office_title).setMessage(R.string.program_office_32)
+                    .setPositiveButton(R.string.bar_32, (d, w) -> Programs32.show(a))
+                    .setNegativeButton(R.string.close, null).show();
+            return;
+        }
+        File script = new File(root, "ProgramData/NativeNT/Office/install.ps1");
+        if (!script.isFile()) a.session.kernel.updatePrograms();
+        if (!script.isFile()) {
+            fail(OFFICE, a.getString(R.string.program_office_missing));
+            return;
+        }
+        a.launch("C:\\Windows\\System32\\cmd.exe\t/c\tC:\\Users\\user\\Desktop\\Install Office.bat");
     }
 
     /** What can be chosen, below headings that cannot. */

@@ -2,7 +2,7 @@
 # Signs what build_apk.sh made with the key of the releases. It asks for the password, unless POCKETNT_KS_PASS has it.
 #
 #   POCKETNT_RELEASE=1 scripts/build_apk.sh
-#   scripts/sign_apk.sh ~/forhernt-release.jks
+#   scripts/sign_apk.sh ~/nativent-release.jks
 #
 # Android takes an update only with the key of the version before: whoever loses the key cannot update the app any more.
 set -euo pipefail
@@ -13,7 +13,7 @@ if [[ -z "${JAVA_HOME:-}" && -d "/Applications/Android Studio.app/Contents/jbr/C
   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 fi
 [[ $# = 1 && -f "$1" ]] || { echo "usage: scripts/sign_apk.sh KEYSTORE" >&2; exit 2; }
-IN="$ROOT/build-apk/aligned.apk" OUT="$ROOT/build-apk/ForHerNT-release.apk"
+IN="$ROOT/build-apk/aligned.apk" OUT="$ROOT/build-apk/NativeNT-release.apk"
 [[ -f "$IN" ]] || { echo "Run scripts/build_apk.sh first" >&2; exit 1; }
 if "$BT/aapt2" dump badging "$IN" | grep -q application-debuggable; then
   echo "This is a debug build. Build it with POCKETNT_RELEASE=1." >&2

@@ -187,7 +187,7 @@ bool install(SDL_Window* window, SDL_Renderer* to, const std::string& home, cons
         text::draw(to, left, y, 28 * k, kInk, "Install Windows"), y += 46 * k;
         char size[16];
         SDL_snprintf(size, sizeof size, "%.1f GB", all.empty() ? 0 : all[chosen].bytes / 1e9);
-        text::draw(to, left, y, 16 * k, kSoft, std::string("ForHerNT contains no Windows. It gets Windows 11 from Microsoft, ") + size +
+        text::draw(to, left, y, 16 * k, kSoft, std::string("NativeNT contains no Windows. It gets Windows 11 from Microsoft, ") + size +
             ", checks it and installs what is needed. About 16 GB have to be free meanwhile. Microsoft's license terms apply to Windows.", wide, &h);
         y += h + 14 * k;
         text::draw(to, left, y, 16 * k, kInk, "Language of Windows"), y += 26 * k;

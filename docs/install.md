@@ -1,6 +1,6 @@
 # Install
 
-This page is about phones and tablets, where ForHerNT needs nothing else: no computer, no adb, no root. For computers there are desktop builds,
+This page is about phones and tablets, where NativeNT needs nothing else: no computer, no adb, no root. For computers there are desktop builds,
 with pages of their own: [Linux](linux.md) and [the Mac](macos.md).
 
 ## What you need
@@ -11,7 +11,7 @@ with pages of their own: [Linux](linux.md) and [the Mac](macos.md).
 - A Vulkan GPU is recommended; without one Windows draws in software and feels slow.
 - A **license for Windows 11**.
 
-Before the setup starts, ForHerNT checks the phone: Android 10 or later, arm64, 4 KB memory pages, at least 3 GB of RAM and 11 GB free
+Before the setup starts, NativeNT checks the phone: Android 10 or later, arm64, 4 KB memory pages, at least 3 GB of RAM and 11 GB free
 space are required, 6 GB of RAM and 22 GB free space only give a warning, and a phone without a Vulkan GPU gets a warning too. Phones
 with memory pages of 16 KB cannot run Windows, and the check stops there. The graphics are drawn with the phone's GPU if it fits, and
 with the processor if not. The app finds out by itself.
@@ -20,7 +20,7 @@ The app contains no Windows files. It gets them from Microsoft.
 
 ## Step by step
 
-1. Download `ForHerNT.apk` from the [ForHerNT releases](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest) and open it on the phone.
+1. Download `NativeNT.apk` from the [NativeNT releases](https://github.com/rapzxcwxcorparation/NativeNT/releases/latest) and open it on the phone.
    Android asks first whether your browser may install apps.
 2. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
    The app checks the phone first, as above.
@@ -29,11 +29,11 @@ The app contains no Windows files. It gets them from Microsoft.
    where it stopped. When it finishes, the Windows desktop opens straight away.
 
 If you would rather download on a computer, *Copy link* has the address, and *Choose file* takes the file. The app also looks for the
-ISO in your phone's `Download/ForHerNT` folder: save it there under the name the app shows and it is picked up without a file picker.
+ISO in your phone's `Download/NativeNT` folder: save it there under the name the app shows and it is picked up without a file picker.
 [The Windows image](windows-image.md) has the details.
 
 Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part of Windows. The official Microsoft image can add it
-from the ForHerNT menu (*32-bit programs*); **Tiny11 does not include those files**, so Office setup cannot run there. LibreOffice
+from the NativeNT menu (*32-bit programs*); **Tiny11 does not include those files**, so Office setup cannot run there. LibreOffice
 (ARM64) installs on either.
 
 The first start of the desktop takes longer, since Windows creates its accounts then. Windows keeps running with the screen off, and
@@ -58,9 +58,9 @@ Three things that many reports turn out to be:
   the GPU lacks. That Task Manager shows no GPU does not mean that it is not used.
 - **Windows is gone after a while.** Android ended it to get memory back. Close other apps before a browser is opened, and see
   [When Android ends Windows](use.md#when-android-ends-windows).
-- **An installer fails.** Many installers are 32-bit programs, also those of 64-bit programs. They need ForHerNT 0.2.5 or later, and a Windows
+- **An installer fails.** Many installers are 32-bit programs, also those of 64-bit programs. They need NativeNT 0.2.5 or later, and a Windows
   that was installed with it.
 
-*Help and feedback* → *Report a problem* → *Save and open GitHub* puts a log into the phone's `Download/ForHerNT` folder and opens the page for
-a new [issue](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose): attach the file there. ForHerNT is developed on two phones, a Pixel 10 Pro and a Pixel 6, so reports from others help most.
+*Help and feedback* → *Report a problem* → *Save and open GitHub* puts a log into the phone's `Download/NativeNT` folder and opens the page for
+a new [issue](https://github.com/rapzxcwxcorparation/NativeNT/issues/new/choose): attach the file there. NativeNT is developed on two phones, a Pixel 10 Pro and a Pixel 6, so reports from others help most.
 Nothing is sent by itself.

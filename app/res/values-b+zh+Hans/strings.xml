@@ -13,7 +13,7 @@
     <string name="language_app">应用语言</string>
     <string name="language_phone">跟随手机</string>
 
-    <string name="language_title">欢迎使用 ForHerNT</string>
+    <string name="language_title">欢迎使用 NativeNT</string>
     <string name="language_about">在手机上运行 Windows on Arm 程序。您想用哪种语言的 Windows？</string>
     <string name="language_note">以后要更换语言，需要重新安装 Windows。</string>
     <string name="again_title">重新安装 Windows</string>
@@ -21,7 +21,7 @@
     <string name="again_back">返回 Windows</string>
 
     <string name="agree_title">开始之前</string>
-    <string name="agree_windows">ForHerNT 需要微软的 Windows 11，本应用不包含它。</string>
+    <string name="agree_windows">NativeNT 需要微软的 Windows 11，本应用不包含它。</string>
     <string name="agree_space">安装需要 %1$s 可用空间，您现在有 %2$s。</string>
     <string name="agree_lite">精简安装：文件资源管理器、命令提示符、PowerShell、任务管理器、注册表编辑器、控制面板和字符映射表。不包含 Microsoft Edge 和 32 位 (x86) 程序；32 位部分可稍后添加。</string>
     <string name="agree_box">我拥有 Windows 11 的许可，并接受微软的许可条款。</string>
@@ -29,7 +29,7 @@
     <string name="agree_read">查看条款</string>
 
     <string name="get_title">获取 Windows 11</string>
-    <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 ForHerNT 支持的版本。</string>
+    <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 NativeNT 支持的版本。</string>
     <string name="get_change">更改语言</string>
     <string name="get_download">从微软下载</string>
     <string name="get_download_about">%1$s，建议使用 Wi-Fi</string>
@@ -40,7 +40,7 @@
     <string name="get_here_about">%1$s，%2$s</string>
     <string name="get_here_button">安装</string>
     <string name="get_own">我有 ESD 文件</string>
-    <string name="get_own_about">打开 Download/ForHerNT；在那里或你保存文件的位置选择</string>
+    <string name="get_own_about">打开 Download/NativeNT；在那里或你保存文件的位置选择</string>
     <string name="get_own_link">复制链接</string>
     <string name="get_own_button">选择文件</string>
     <string name="get_tar">导入 rootfs.tar</string>
@@ -60,7 +60,7 @@
     <string name="work_amount">%1$s，共 %2$s</string>
     <string name="work_waiting">正在等待网络连接…</string>
     <string name="net_none">没有网络连接。网络恢复后会自动继续下载。</string>
-    <string name="net_silent">服务器没有响应，ForHerNT 正在不断重试。</string>
+    <string name="net_silent">服务器没有响应，NativeNT 正在不断重试。</string>
     <string name="net_weak">网络较差，下载会比较慢。即使中断，已下载的部分也会保留。</string>
     <string name="net_retry">重试</string>
     <string name="work_pause">暂停</string>
@@ -79,10 +79,10 @@
     <string name="ready_open">打开桌面</string>
 
     <string name="error_connection">无法连接微软的服务器。已下载的部分会保留。</string>
-    <string name="error_gone">微软不再提供这个文件。新版 ForHerNT 可能提供其他文件；如果您有这个 ESD 文件，也可以直接使用。</string>
+    <string name="error_gone">微软不再提供这个文件。新版 NativeNT 可能提供其他文件；如果您有这个 ESD 文件，也可以直接使用。</string>
     <string name="error_space">空间不足：需要 %1$s，可用 %2$s。</string>
     <string name="error_space_button">存储设置</string>
-    <string name="error_other_file">ForHerNT 不能使用这个文件。需要 Windows 11 %1$s（Arm）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
+    <string name="error_other_file">NativeNT 不能使用这个文件。需要 Windows 11 %1$s（Arm）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
     <string name="error_damaged">文件已损坏，请重新下载。</string>
     <string name="error_open">无法打开这个文件。</string>
     <string name="error_no_chooser">这台手机上没有可以选择文件的应用。</string>
@@ -94,11 +94,11 @@
     <string name="bar_hint">点这里打开菜单：键盘、程序等</string>
     <string name="bar_awake">保持屏幕常亮</string>
     <string name="x86_title">这是 32 位程序</string>
-    <string name="x86_about">%1$s 是 32 位（x86）程序，手机上还没有 Windows 运行这类程序所需的文件，可以添加。\n\n很多时候只有安装包是 32 位的，里面的程序不是。ForHerNT 也可以把程序提取出来并启动。</string>
+    <string name="x86_about">%1$s 是 32 位（x86）程序，手机上还没有 Windows 运行这类程序所需的文件，可以添加。\n\n很多时候只有安装包是 32 位的，里面的程序不是。NativeNT 也可以把程序提取出来并启动。</string>
     <string name="x86_unpack">提取里面的程序</string>
     <string name="missing_title">缺少文件</string>
     <string name="missing_about">%1$s 无法启动，因为它需要 %2$s，但找不到这个文件。\n\n如果程序是复制到手机上的，请复制它的整个文件夹。如果这个文件属于程序所需的其他软件，请先安装那个软件。</string>
-    <string name="awake_on">ForHerNT 打开时屏幕保持常亮。</string>
+    <string name="awake_on">NativeNT 打开时屏幕保持常亮。</string>
     <string name="awake_off">屏幕按 Android 的设置关闭；视频播放器等程序需要时仍保持常亮。</string>
     <string name="bar_keyboard">键盘</string>
     <string name="keyboard_layouts">更多 Windows 键盘</string>
@@ -107,7 +107,7 @@
     <string name="keyboard_only">这种语言只有“%1$s”这一个键盘。用 Alt+Shift 切换语言。</string>
     <string name="keyboard_button">屏幕上的键盘按钮</string>
     <string name="keyboard_back">用 Android 的返回键打开键盘</string>
-    <string name="keyboard_back_on">现在返回键用来打开键盘。离开 ForHerNT 请按主屏幕键。</string>
+    <string name="keyboard_back_on">现在返回键用来打开键盘。离开 NativeNT 请按主屏幕键。</string>
     <string name="controls_keyboard">键盘控制</string>
     <string name="controls_mouse">鼠标控制</string>
     <string name="screen_keys">屏幕上的按键</string>
@@ -173,18 +173,18 @@
     <string name="lost_title">Windows 已停止</string>
     <string name="lost_about">Windows 意外退出，反馈报告里有详细信息。</string>
     <string name="lost_killed">安卓结束了 Windows，原因是要释放内存，或者 Windows 的进程太多。关闭其他应用、少开几个程序，可能会好一些。如果经常这样，可以在安卓的开发者选项里打开“停止限制子进程”（部分手机有这一项）。</string>
-    <string name="lost_forbidden">这台手机的安卓系统禁止了 ForHerNT 需要的某个操作。请提交反馈，方便我们修复。</string>
-    <string name="lost_crashed">ForHerNT 崩溃了（信号 %1$d）。请提交反馈，方便我们修复。</string>
-    <string name="lost_fatal">ForHerNT 无法继续运行：%1$s</string>
+    <string name="lost_forbidden">这台手机的安卓系统禁止了 NativeNT 需要的某个操作。请提交反馈，方便我们修复。</string>
+    <string name="lost_crashed">NativeNT 崩溃了（信号 %1$d）。请提交反馈，方便我们修复。</string>
+    <string name="lost_fatal">NativeNT 无法继续运行：%1$s</string>
     <string name="lost_space">手机存储空间已满，Windows 运行时需要一些可用空间。</string>
-    <string name="unfit_pages">这台手机使用 %1$d KB 的内存页，而 Windows 需要 4 KB，所以无法运行 ForHerNT。</string>
+    <string name="unfit_pages">这台手机使用 %1$d KB 的内存页，而 Windows 需要 4 KB，所以无法运行 NativeNT。</string>
     <string name="slow_title">启动时间比平时长</string>
     <string name="slow_about">Windows 正在运行，但桌面还没有出现。在较慢的手机上，第一次启动可能需要多等一会儿。</string>
     <string name="slow_wait">继续等待</string>
     <string name="gpu_title">暂不支持这台手机的 GPU</string>
     <string name="gpu_about">桌面和普通程序可以正常使用。Edge、游戏等使用 Direct3D 的程序会比较慢，因为改由处理器绘制。\n\n提交反馈可以帮助我们支持这款 GPU。</string>
     <string name="lost_again">重新启动</string>
-    <string name="log_title">ForHerNT 日志</string>
+    <string name="log_title">NativeNT 日志</string>
     <string name="running">Windows 正在运行</string>
     <string name="turn_off">关闭</string>
     <string name="channel_setup">安装</string>
@@ -209,6 +209,8 @@
     <string name="gpu_on">重新用 GPU 绘图</string>
     <string name="gpu_next_start">下次启动 Windows 时生效</string>
     <string name="help_updates">检查新版本（当前 %1$s）</string>
+    <string name="help_touch">如何用触摸操作</string>
+    <string name="help_touch_body">像在 Windows 上一样触摸桌面：轻点即单击，长按或双指轻点为右键，长按后移动为拖动，双指滚动和缩放，三指切换窗口或显示桌面，四指贴靠或调整窗口大小。三指轻点打开开始菜单，四指轻点打开通知。\n\n轻点文本框会打开 NativeNT 内置的 PC 键盘；轻点 Ctrl、Shift 或 Alt 可锁定到下一个按键。拖动键盘顶栏可移动它，或选择 IME 使用 Android 键盘。菜单中的鼠标会把屏幕变成带大按钮的触控板。\n\n剪贴板与 Android 共享。大学学习时，可在菜单打开获取程序来安装 Microsoft Office；安装期间请让 NativeNT 保持在前台。</string>
     <string name="report_title">请先查看，再发送</string>
     <string name="report_github">保存并打开 GitHub</string>
     <string name="report_share">分享</string>
@@ -218,7 +220,7 @@
     <string name="report_attach">它是手机上的一个文本文件：\n\n%1$s\n\n请把它附到 GitHub 表单的最后一栏：点一下输入框，再点下方的“Paste, drop, or click to add files”。文件名和网址已经去掉；发送前您可以先打开看看。</string>
     <string name="report_open">打开 GitHub</string>
     <string name="report_copied">报告已复制，请粘贴到表单的最后一栏。</string>
-    <string name="update_title">ForHerNT %1$s 已发布</string>
+    <string name="update_title">NativeNT %1$s 已发布</string>
     <string name="update_about">您现在用的是 %1$s。更新后 Windows 和您的文件都会保留。</string>
     <string name="update_save">安装时 Windows 会关闭，请先保存其中的工作。</string>
     <string name="update_no_news">暂时读取不到更新内容，可以在下载页查看。</string>
@@ -228,19 +230,26 @@
     <string name="update_looking">正在检查新版本…</string>
     <string name="update_none">已是最新版本</string>
     <string name="update_unknown">无法连接 GitHub</string>
-    <string name="update_yours">当前版本是 ForHerNT %1$s。</string>
-    <string name="update_is_on">ForHerNT 每天检查一次新版本。</string>
-    <string name="update_is_off">ForHerNT 不会自动检查新版本。</string>
+    <string name="update_yours">当前版本是 NativeNT %1$s。</string>
+    <string name="update_is_on">NativeNT 每天检查一次新版本。</string>
+    <string name="update_is_off">NativeNT 不会自动检查新版本。</string>
     <string name="update_turn_off">关闭自动检查</string>
     <string name="update_turn_on">开启自动检查</string>
-    <string name="old_title">ForHerNT 需要 Android 10 或更高版本</string>
-    <string name="old_about">这台设备是 Android %1$s。升级到 Android 10 或更高版本后，就可以使用 ForHerNT。</string>
+    <string name="old_title">NativeNT 需要 Android 10 或更高版本</string>
+    <string name="old_about">这台设备是 Android %1$s。升级到 Android 10 或更高版本后，就可以使用 NativeNT。</string>
     <string name="bar_programs">获取程序</string>
     <string name="bar_features">Windows 功能</string>
     <string name="program_browser">浏览网页</string>
     <string name="program_video">播放视频和音乐</string>
     <string name="program_text">编辑文本</string>
     <string name="program_archives">打开 ZIP 等压缩文件</string>
+    <string name="programs_college">大学学习</string>
+    <string name="program_office">编写文档、电子表格和演示文稿</string>
+    <string name="program_office_title">Microsoft Office LTSC 2021</string>
+    <string name="program_office_size">约 4.5 GB 下载</string>
+    <string name="program_office_about">从微软服务器在 Windows 中安装 Word、Excel 和 PowerPoint 并激活。需要已添加 32 位程序支持的官方 Windows 11 镜像、C: 盘约 10 GB 可用空间，以及 15–20 分钟。运行期间请保持 NativeNT 在前台。</string>
+    <string name="program_office_32">Microsoft Office 需要此 Windows 支持 32 位程序。请先添加支持，然后重新运行 Office 安装程序。</string>
+    <string name="program_office_missing">缺少 Office 安装文件。请更新或重新安装 NativeNT，然后再试。</string>
     <string name="programs_basics">基本程序</string>
     <string name="programs_everyday">日常工具</string>
     <string name="program_find">按名称查找文件</string>
@@ -292,7 +301,7 @@
     <string name="add32_failed">32 位程序所需的文件没有添加成功：%1$s</string>
     <string name="add32_working">已完成 %1$d%%。</string>
     <string name="add32_stop">停止</string>
-    <string name="add32_again">当前的 Windows 不是 ForHerNT 现在安装的版本。请用“重新安装 Windows”换成能运行 32 位程序的版本。</string>
+    <string name="add32_again">当前的 Windows 不是 NativeNT 现在安装的版本。请用“重新安装 Windows”换成能运行 32 位程序的版本。</string>
     <string name="display_res_label">渲染分辨率：%1$d × %2$d</string>
     <string name="display_res_native">原生</string>
     <string name="display_res_custom">自定义</string>
@@ -301,7 +310,7 @@
     <string name="kept_phone">打开开发者选项</string>
     <string name="kept_phone_about">连续点按版本号七次。部分手机在“软件信息”里。</string>
     <string name="kept_developer_about">开发者选项里的一个开关。打开后，Windows 需要多少进程就可以有多少。</string>
-    <string name="kept_battery">允许 ForHerNT 在后台运行</string>
+    <string name="kept_battery">允许 NativeNT 在后台运行</string>
     <string name="kept_battery_about">在“电池”里选择无限制。</string>
     <string name="kept_more">了解更多</string>
     <string name="bar_clean">清理空间</string>
@@ -315,14 +324,14 @@
     <string name="kept_developer">停止限制子进程</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">喜欢 ForHerNT 吗？</string>
+    <string name="star_title">喜欢 NativeNT 吗？</string>
     <string name="star_why">它免费、开源。在 GitHub 上点个 Star，就是对开发者最好的鼓励。</string>
     <string name="star_give">给项目点个 Star</string>
     <string name="star_given">我已经点过了</string>
     <string name="star_asked">点过 Star 了吗？</string>
     <string name="star_not_yet">还没有</string>
     <string name="star_thanks">谢谢！这对我们很重要。</string>
-    <string name="about">关于 ForHerNT</string>
+    <string name="about">关于 NativeNT</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_updates">检查新版本</string>
     <string name="about_site">官方网站</string>
@@ -373,8 +382,8 @@
     <string name="link_copied_tiny">Tiny11 的链接已复制。</string>
     <string name="other_file_title_any">%1$s</string>
     <string name="error_connection_tiny">无法连接到 archive.org。已下载的内容会保留。</string>
-    <string name="error_gone_tiny">Tiny11 下载已不再提供。较新的 ForHerNT 可能会知道其他地址。如果你有 ISO 文件，可以直接使用。</string>
-    <string name="error_other_tiny">ForHerNT 无法使用此文件。它需要来自 archive.org 的面向 Arm 的 Tiny11 %1$s ISO；\"复制链接\"中有它的地址。</string>
+    <string name="error_gone_tiny">Tiny11 下载已不再提供。较新的 NativeNT 可能会知道其他地址。如果你有 ISO 文件，可以直接使用。</string>
+    <string name="error_other_tiny">NativeNT 无法使用此文件。它需要来自 archive.org 的面向 Arm 的 Tiny11 %1$s ISO；\"复制链接\"中有它的地址。</string>
 
     <!-- Windows 键盘 -->
     <string name="soft_full">完整</string>
@@ -391,7 +400,7 @@
 
     <!-- 安装前：这台手机能运行 Windows 吗？ -->
     <string name="req_title">这台手机能运行 Windows 吗？</string>
-    <string name="req_about">ForHerNT 在下载任何内容之前先检查你的手机。所有检查通过后即可开始安装。</string>
+    <string name="req_about">NativeNT 在下载任何内容之前先检查你的手机。所有检查通过后即可开始安装。</string>
     <string name="req_android">Android</string>
     <string name="req_android_ok">Android %1$s</string>
     <string name="req_android_bad">Android %1$s 太旧，需要 Android 10 或更新版本。</string>
@@ -415,7 +424,7 @@
     <string name="req_state_ok">通过</string>
     <string name="req_state_warn">注意</string>
     <string name="req_state_bad">未通过</string>
-    <string name="req_fail">这台手机暂时不能运行 ForHerNT。请解决标为未通过的项目，然后再次检查。</string>
+    <string name="req_fail">这台手机暂时不能运行 NativeNT。请解决标为未通过的项目，然后再次检查。</string>
     <string name="req_warn">Windows 可以运行。上面的注意事项可能会让它变慢。</string>
     <string name="req_ok">这台手机可以运行 Windows。</string>
     <string name="req_pass">继续</string>

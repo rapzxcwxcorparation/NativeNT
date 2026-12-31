@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(sed -nE 's/.*versionName="([^"]*)".*/\1/p' app/AndroidManifest.xml)
-app=build/ForHerNT.app zip=build/ForHerNT-$version-macos-arm64.zip
+app=build/NativeNT.app zip=build/NativeNT-$version-macos-arm64.zip
 : "${APPLE_ID:?}" "${APPLE_SPECIFIC_PASSWORD:?}" "${APPLE_TEAM_ID:?}"
 [[ $(codesign -d --verbose=2 "$app" 2>&1) == *"Authority=Developer ID Application"* ]] || { echo "$app is not signed with a Developer ID: SIGN_AS=... scripts/pack_macos.sh" >&2; exit 1; }
 answer=$(mktemp)

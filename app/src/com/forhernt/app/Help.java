@@ -31,6 +31,10 @@ final class Help {
         does.add(() -> Kept.show(a));
         names.add(a.getString(R.string.help_updates, Updates.version(a)));
         does.add(() -> Updates.lookNow(a));
+        names.add(a.getString(R.string.help_touch));
+        does.add(() -> new AlertDialog.Builder(a).setTitle(R.string.help_touch)
+                .setMessage(R.string.help_touch_body)
+                .setPositiveButton(R.string.close, null).show());
         names.add(a.getString(R.string.about));
         does.add(() -> About.show(a));
         new AlertDialog.Builder(a).setTitle(R.string.help)

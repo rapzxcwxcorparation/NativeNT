@@ -1,4 +1,4 @@
-// Whether there is a newer ForHerNT (docs/linux.md, "Update").
+// Whether there is a newer NativeNT (docs/linux.md, "Update").
 #pragma once
 #include <functional>
 #include <string>

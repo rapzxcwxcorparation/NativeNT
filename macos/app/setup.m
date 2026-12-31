@@ -66,7 +66,7 @@ bool update_drivers(NSString* home, NSString* disk) {
     NSTextField* title = [NSTextField labelWithString:@"Install Windows"];
     title.font = [NSFont systemFontOfSize:22 weight:NSFontWeightSemibold];
     NSTextField* text = [NSTextField wrappingLabelWithString:
-        @"ForHerNT contains no Windows. It gets Windows 11 for ARM64 from Microsoft, 6.4 GB, checks it and installs what is needed. "
+        @"NativeNT contains no Windows. It gets Windows 11 for ARM64 from Microsoft, 6.4 GB, checks it and installs what is needed. "
         @"About 16 GB have to be free meanwhile. Microsoft's license terms apply to Windows."];
     text.preferredMaxLayoutWidth = 440;
     _language = [NSPopUpButton new];
@@ -95,7 +95,7 @@ bool update_drivers(NSString* home, NSString* disk) {
     all.edgeInsets = NSEdgeInsetsMake(24, 28, 24, 28);
     [_bar.widthAnchor constraintEqualToConstant:440].active = YES;
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 496, 330) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    _window.releasedWhenClosed = NO, _window.title = @"ForHerNT", _window.delegate = self, _window.contentView = all;
+    _window.releasedWhenClosed = NO, _window.title = @"NativeNT", _window.delegate = self, _window.contentView = all;
     [_window center];
     if (getenv("POCKETNT_APP_TEST")) _window.ignoresMouseEvents = YES, [_window orderBack:nil];
     else [_window makeKeyAndOrderFront:nil];

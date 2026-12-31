@@ -34,7 +34,7 @@ static LSA_STRING ansi(const char *s) {
 
 static NTSTATUS log_on() {
     add_account();
-    LSA_STRING me = ansi("ForHerNT"), package = ansi("MICROSOFT_AUTHENTICATION_PACKAGE_V1_0");
+    LSA_STRING me = ansi("NativeNT"), package = ansi("MICROSOFT_AUTHENTICATION_PACKAGE_V1_0");
     HANDLE lsa;
     LSA_OPERATIONAL_MODE mode;
     ULONG id;

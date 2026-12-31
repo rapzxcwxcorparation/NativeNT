@@ -13,7 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 /**
- * What is seen while the app starts: ForHerNT's white heart with the prompt cut out of it on a black ground.
+ * What is seen while the app starts: NativeNT's white heart with the prompt cut out of it on a black ground.
  * It fades in once, rests without redrawing, and fades away when Windows is ready or the user touches it.
  *
  * The picture is a function of the time alone, in units of its own, the heart's middle at x = 200, y = 217.

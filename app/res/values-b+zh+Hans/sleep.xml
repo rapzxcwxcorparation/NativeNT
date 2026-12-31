@@ -7,7 +7,7 @@
     <string name="sleep_seconds">%d 秒后</string>
     <string name="sleep_minute">1 分钟后</string>
     <string name="sleep_minutes">%d 分钟后</string>
-    <string name="sleep_about">睡眠会暂停 Windows，保留内存。打开 ForHerNT 即可继续。若系统清理进程、关闭 Windows 或重启手机，未保存的内容会丢失。</string>
+    <string name="sleep_about">睡眠会暂停 Windows，保留内存。打开 NativeNT 即可继续。若系统清理进程、关闭 Windows 或重启手机，未保存的内容会丢失。</string>
     <string name="sleep_no_notification">通知已关闭，可从应用图标唤醒。</string>
     <string name="sleep_visible">请先收起其他 Windows 窗口或断开外接显示器。</string>
     <string name="sleep_failed">无法切换睡眠状态。</string>

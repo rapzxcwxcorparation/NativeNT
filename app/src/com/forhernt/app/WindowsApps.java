@@ -32,7 +32,7 @@ final class WindowsApps {
     }
 
     static File file(Context ctx) {
-        return new File(ctx.getFilesDir(), "rootfs/ProgramData/ForHerNT/programs.txt");
+        return new File(ctx.getFilesDir(), "rootfs/ProgramData/NativeNT/programs.txt");
     }
 
     /** Takes a moment, for the icons. Empty when there is no list yet, or one of another version. */

@@ -22,7 +22,7 @@ final class SevenZip {
 
     /** Where downloads for Windows go, with get.cmd, which installs them. */
     static File folder(Context ctx, File root) throws IOException {
-        File folder = new File(root, "ProgramData/ForHerNT");
+        File folder = new File(root, "ProgramData/NativeNT");
         folder.mkdirs();
         try (InputStream in = ctx.getResources().openRawResource(R.raw.get)) {
             Files.copy(in, new File(folder, "get.cmd").toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -41,6 +41,6 @@ final class SevenZip {
     }
 
     static String install(String name) {
-        return "C:\\ProgramData\\ForHerNT\\get.cmd " + name;
+        return "C:\\ProgramData\\NativeNT\\get.cmd " + name;
     }
 }

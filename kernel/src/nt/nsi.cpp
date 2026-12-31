@@ -184,7 +184,7 @@ std::vector<Interface> interfaces() {
 }
 
 std::u16string interface_description(const Interface& i) {
-    return i.type == 24 ? u"Software Loopback Interface 1" : u"ForHerNT network interface (" + widen(i.name) + u")";
+    return i.type == 24 ? u"Software Loopback Interface 1" : u"NativeNT network interface (" + widen(i.name) + u")";
 }
 
 // ---- tables -------------------------------------------------------------------------------

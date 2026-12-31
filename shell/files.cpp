@@ -240,7 +240,7 @@ static std::vector<Choice> choices(const wchar_t *file) {
 // This user's programs for the type from now on, also instead of one that an installer registered.
 static void always(const wchar_t *file, const Choice &c) {
     const wchar_t *ext = PathFindExtensionW(file);
-    const std::wstring id = std::wstring(L"ForHerNT") + ext, classes = L"Software\\Classes\\";
+    const std::wstring id = std::wstring(L"NativeNT") + ext, classes = L"Software\\Classes\\";
     const std::wstring command = c.program.empty() ? quoted(self().c_str()) + L" android open \"%1\"" : quoted(c.program.c_str()) + L" " + c.before + L"\"%1\"";
     auto set = [](const std::wstring &key, const std::wstring &text) {
         RegSetKeyValueW(HKEY_CURRENT_USER, key.c_str(), nullptr, REG_SZ, text.c_str(), static_cast<DWORD>((text.size() + 1) * 2));
@@ -953,7 +953,7 @@ int pick_candidate(const std::wstring &staging, const std::vector<Candidate> &fo
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
-    wc.lpszClassName = L"ForHerNTPickExe";
+    wc.lpszClassName = L"NativeNTPickExe";
     RegisterClassW(&wc);
 
     PickerState st;
@@ -1008,7 +1008,7 @@ int unpack(const wchar_t *installer) {
     SetProcessDPIAware();
     std::wstring app_name = clean_app_name(installer);
     const std::wstring low_app = match_app_name(installer);
-    const std::wstring staging = env_path(L"%TEMP%") + L"\\ForHerNT-Unpack\\" + app_name;
+    const std::wstring staging = env_path(L"%TEMP%") + L"\\NativeNT-Unpack\\" + app_name;
     const std::wstring low_staging = lower_copy(staging);
     remove_tree(staging);
 
@@ -1023,7 +1023,7 @@ int unpack(const wchar_t *installer) {
     std::wstring sevenz = find_7zip();
     if (sevenz.empty()) {
         // The app has downloaded it beside its other programs (Programs.java).
-        std::wstring get = env_path(L"%ProgramData%\\ForHerNT\\7zip.exe"), line = quoted(get.c_str()) + L" /S";
+        std::wstring get = env_path(L"%ProgramData%\\NativeNT\\7zip.exe"), line = quoted(get.c_str()) + L" /S";
         STARTUPINFOW si{};
         si.cb = sizeof si;
         PROCESS_INFORMATION pi{};

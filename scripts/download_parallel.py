@@ -292,7 +292,7 @@ def _run(out, state, final_url, progress_path, connections):
             stop.set()
 
     for n in range(min(connections, state.count - len(state.done))):
-        t = threading.Thread(target=worker, name="forhernt-download-%d" % (n + 1), daemon=True)
+        t = threading.Thread(target=worker, name="nativent-download-%d" % (n + 1), daemon=True)
         t.start()
         threads.append(t)
 

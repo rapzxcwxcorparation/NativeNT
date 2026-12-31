@@ -16,7 +16,7 @@
     <string name="language_phone">फ़ोन की भाषा</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">ForHerNT में आपका स्वागत है</string>
+    <string name="language_title">NativeNT में आपका स्वागत है</string>
     <string name="language_about">अपने फ़ोन पर Arm के लिए बने Windows प्रोग्राम चलाएं. Windows किस भाषा में होना चाहिए?</string>
     <string name="language_note">बाद में भाषा बदलने के लिए Windows को फिर से इंस्टॉल करना होगा.</string>
     <string name="again_title">Windows फिर से इंस्टॉल करें</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">शुरू करने से पहले</string>
-    <string name="agree_windows">ForHerNT को Microsoft का Windows 11 चाहिए. यह इस ऐप्लिकेशन का हिस्सा नहीं है.</string>
+    <string name="agree_windows">NativeNT को Microsoft का Windows 11 चाहिए. यह इस ऐप्लिकेशन का हिस्सा नहीं है.</string>
     <string name="agree_space">सेटअप के लिए %1$s खाली जगह चाहिए. आपके पास %2$s है.</string>
     <string name="agree_box">मेरे पास Windows 11 का लाइसेंस है और मुझे Microsoft की लाइसेंस शर्तें स्वीकार हैं.</string>
     <string name="agree_first">जारी रखने के लिए शर्तें स्वीकार करें.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Windows 11 पाएं</string>
-    <string name="get_about">Arm के लिए Windows 11 Pro %1$s, %2$s. ForHerNT इसी वर्शन के लिए बना है.</string>
+    <string name="get_about">Arm के लिए Windows 11 Pro %1$s, %2$s. NativeNT इसी वर्शन के लिए बना है.</string>
     <string name="get_change">भाषा बदलें</string>
     <string name="get_download">Microsoft से डाउनलोड करें</string>
     <string name="get_download_about">%1$s, वाई-फ़ाई बेहतर रहेगा</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%2$s में से %1$s</string>
     <string name="work_waiting">कनेक्शन का इंतज़ार है…</string>
     <string name="net_none">इंटरनेट कनेक्शन नहीं है. वापस आने पर डाउनलोड अपने आप आगे बढ़ेगा.</string>
-    <string name="net_silent">सर्वर जवाब नहीं दे रहा है. ForHerNT कोशिश कर रहा है.</string>
+    <string name="net_silent">सर्वर जवाब नहीं दे रहा है. NativeNT कोशिश कर रहा है.</string>
     <string name="net_weak">कनेक्शन कमज़ोर है, इसलिए समय लगेगा. कनेक्शन टूटने पर भी डाउनलोड किया हुआ हिस्सा बना रहेगा.</string>
     <string name="net_retry">फिर से कोशिश करें</string>
     <string name="work_pause">रोकें</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Microsoft के सर्वर से कनेक्शन नहीं है. जितना डाउनलोड हो चुका है, वह बना रहेगा.</string>
-    <string name="error_gone">Microsoft अब यह फ़ाइल नहीं देता. हो सकता है कि ForHerNT के नए वर्शन को दूसरी फ़ाइल का पता हो. अगर आपके पास ESD फ़ाइल है, तो उसे इस्तेमाल कर सकते हैं.</string>
+    <string name="error_gone">Microsoft अब यह फ़ाइल नहीं देता. हो सकता है कि NativeNT के नए वर्शन को दूसरी फ़ाइल का पता हो. अगर आपके पास ESD फ़ाइल है, तो उसे इस्तेमाल कर सकते हैं.</string>
     <string name="error_space">जगह काफ़ी नहीं है: %1$s चाहिए, %2$s खाली है.</string>
     <string name="error_space_button">स्टोरेज सेटिंग</string>
-    <string name="error_other_file">ForHerNT इस फ़ाइल का इस्तेमाल नहीं कर सकता. इसे Arm के लिए Windows 11 %1$s की ESD फ़ाइल चाहिए, जो यहां दी गई भाषाओं में से किसी एक में हो. उसका पता “लिंक कॉपी करें” से मिलेगा.</string>
+    <string name="error_other_file">NativeNT इस फ़ाइल का इस्तेमाल नहीं कर सकता. इसे Arm के लिए Windows 11 %1$s की ESD फ़ाइल चाहिए, जो यहां दी गई भाषाओं में से किसी एक में हो. उसका पता “लिंक कॉपी करें” से मिलेगा.</string>
     <string name="error_damaged">फ़ाइल खराब है. कृपया इसे फिर से डाउनलोड करें.</string>
     <string name="error_open">फ़ाइल नहीं खुल पा रही है.</string>
     <string name="error_no_chooser">इस फ़ोन पर फ़ाइलें चुनने वाला कोई ऐप्लिकेशन नहीं है.</string>
     <string name="error_no_browser">कोई ब्राउज़र नहीं है. पेज का पता: %1$s</string>
     <string name="error_setup">सेटअप रुक गया: %1$s</string>
-    <string name="setup_killed">Android ने “%1$s” चरण पर सेटअप बंद कर दिया, संभवतः मेमोरी खाली करने के लिए। दूसरे ऐप बंद करें, फ़ोन को चार्जर से जोड़ें, ForHerNT को सामने रखें और सेटअप फिर से शुरू करें। जो डाउनलोड हो चुका है वह बना रहेगा।</string>
+    <string name="setup_killed">Android ने “%1$s” चरण पर सेटअप बंद कर दिया, संभवतः मेमोरी खाली करने के लिए। दूसरे ऐप बंद करें, फ़ोन को चार्जर से जोड़ें, NativeNT को सामने रखें और सेटअप फिर से शुरू करें। जो डाउनलोड हो चुका है वह बना रहेगा।</string>
 
     <!-- The bar -->
     <string name="bar_handle">मेन्यू दिखाएं या छिपाएं</string>
     <string name="bar_hint">मेन्यू के लिए यहां टैप करें: कीबोर्ड, प्रोग्राम और बहुत कुछ</string>
     <string name="bar_awake">स्क्रीन चालू रखें</string>
     <string name="x86_title">32-बिट प्रोग्राम</string>
-    <string name="x86_about">%1$s एक 32-बिट प्रोग्राम (x86) है. ऐसे प्रोग्राम के लिए Windows को जो चाहिए, वह अभी इस फ़ोन पर नहीं है. उसे जोड़ा जा सकता है.\n\nअक्सर सिर्फ़ इंस्टॉलर 32-बिट होता है, उसके अंदर का प्रोग्राम नहीं. ForHerNT उस प्रोग्राम को बाहर निकालकर शुरू भी कर सकता है.</string>
+    <string name="x86_about">%1$s एक 32-बिट प्रोग्राम (x86) है. ऐसे प्रोग्राम के लिए Windows को जो चाहिए, वह अभी इस फ़ोन पर नहीं है. उसे जोड़ा जा सकता है.\n\nअक्सर सिर्फ़ इंस्टॉलर 32-बिट होता है, उसके अंदर का प्रोग्राम नहीं. NativeNT उस प्रोग्राम को बाहर निकालकर शुरू भी कर सकता है.</string>
     <string name="x86_unpack">प्रोग्राम बाहर निकालें</string>
     <string name="missing_title">एक फ़ाइल मौजूद नहीं है</string>
     <string name="missing_about">%1$s शुरू नहीं हो सकता, क्योंकि इसे %2$s चाहिए और यह फ़ाइल नहीं मिली.\n\nअगर आपने प्रोग्राम को फ़ोन पर कॉपी किया है, तो उसका पूरा फ़ोल्डर कॉपी करें. अगर यह फ़ाइल किसी दूसरे सॉफ़्टवेयर की है जिसकी प्रोग्राम को ज़रूरत है, तो पहले उसे इंस्टॉल करें.</string>
-    <string name="awake_on">जब तक ForHerNT खुला है, स्क्रीन चालू रहेगी.</string>
+    <string name="awake_on">जब तक NativeNT खुला है, स्क्रीन चालू रहेगी.</string>
     <string name="awake_off">स्क्रीन Android की सेटिंग के हिसाब से बंद होगी, लेकिन तब नहीं जब वीडियो प्लेयर जैसे किसी प्रोग्राम को इसकी ज़रूरत हो.</string>
     <string name="bar_keyboard">कीबोर्ड</string>
     <string name="keyboard_button">स्क्रीन पर कीबोर्ड बटन</string>
     <string name="keyboard_back">Android का Back कीबोर्ड खोलता है</string>
-    <string name="keyboard_back_on">अब Back कीबोर्ड खोलता है। ForHerNT से बाहर जाने के लिए Android का Home दबाएँ।</string>
+    <string name="keyboard_back_on">अब Back कीबोर्ड खोलता है। NativeNT से बाहर जाने के लिए Android का Home दबाएँ।</string>
     <string name="screen_keys">स्क्रीन पर कुंजियाँ</string>
     <string name="screen_keys_place">जगह तय करें</string>
     <string name="screen_keys_hide">छिपाएँ</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Windows बंद हो गया</string>
     <string name="lost_about">सेशन अचानक खत्म हो गया. पूरी जानकारी रिपोर्ट में है.</string>
     <string name="lost_killed">Android ने Windows को बंद कर दिया, ताकि मेमोरी खाली हो सके या इसलिए कि उसकी बहुत ज़्यादा प्रोसेस चल रही थीं. दूसरे ऐप्लिकेशन बंद करने और एक साथ कम प्रोग्राम खोलने से मदद मिल सकती है. अगर ऐसा अक्सर होता है, तो Android के डेवलपर के लिए सेटिंग और टूल में “चाइल्ड प्रोसेस से जुड़ी पाबंदियां हटाएं” (Disable child process restrictions) चालू करें, अगर आपके फ़ोन में यह विकल्प है.</string>
-    <string name="lost_forbidden">इस फ़ोन का Android ऐसी किसी चीज़ की अनुमति नहीं देता जिसकी ForHerNT को ज़रूरत है. कृपया इसकी शिकायत करें, ताकि इसे ठीक किया जा सके.</string>
-    <string name="lost_crashed">ForHerNT क्रैश हो गया (सिग्नल %1$d). कृपया इसकी शिकायत करें, ताकि इसे ठीक किया जा सके.</string>
-    <string name="lost_fatal">ForHerNT आगे नहीं चल सकता: %1$s</string>
+    <string name="lost_forbidden">इस फ़ोन का Android ऐसी किसी चीज़ की अनुमति नहीं देता जिसकी NativeNT को ज़रूरत है. कृपया इसकी शिकायत करें, ताकि इसे ठीक किया जा सके.</string>
+    <string name="lost_crashed">NativeNT क्रैश हो गया (सिग्नल %1$d). कृपया इसकी शिकायत करें, ताकि इसे ठीक किया जा सके.</string>
+    <string name="lost_fatal">NativeNT आगे नहीं चल सकता: %1$s</string>
     <string name="lost_space">फ़ोन का स्टोरेज भर गया है. Windows को चलने के लिए कुछ खाली जगह चाहिए.</string>
-    <string name="unfit_pages">यह फ़ोन %1$d KB के मेमोरी पेज इस्तेमाल करता है. Windows को 4 KB के पेज चाहिए, इसलिए ForHerNT यहां नहीं चल सकता.</string>
+    <string name="unfit_pages">यह फ़ोन %1$d KB के मेमोरी पेज इस्तेमाल करता है. Windows को 4 KB के पेज चाहिए, इसलिए NativeNT यहां नहीं चल सकता.</string>
     <string name="slow_title">इसमें सामान्य से ज़्यादा समय लग रहा है</string>
     <string name="slow_about">Windows चल रहा है, लेकिन उसका डेस्कटॉप अभी नहीं आया है. धीमे फ़ोन पर पहली बार शुरू होने में समय लग सकता है.</string>
     <string name="slow_wait">इंतज़ार करें</string>
-    <string name="gpu_title">ForHerNT में अभी इस फ़ोन का GPU काम नहीं करता</string>
+    <string name="gpu_title">NativeNT में अभी इस फ़ोन का GPU काम नहीं करता</string>
     <string name="gpu_about">डेस्कटॉप और सामान्य प्रोग्राम हमेशा की तरह चलते हैं. Edge और गेम जैसे Direct3D वाले प्रोग्राम धीमे चलेंगे, क्योंकि उनका ग्राफ़िक्स प्रोसेसर बनाता है.\n\nआपकी रिपोर्ट से हमें इस GPU के लिए सुविधा जोड़ने में मदद मिलेगी.</string>
     <string name="lost_again">फिर से शुरू करें</string>
-    <string name="log_title">ForHerNT का लॉग</string>
+    <string name="log_title">NativeNT का लॉग</string>
     <string name="running">Windows चल रहा है</string>
     <string name="turn_off">बंद करें</string>
     <string name="channel_setup">सेटअप</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">फिर से GPU इस्तेमाल करें</string>
     <string name="gpu_next_start">Windows के अगली बार शुरू होने से लागू</string>
 
-    <string name="old_title">ForHerNT के लिए Android 10 या उसके बाद का वर्शन चाहिए</string>
-    <string name="old_about">इस डिवाइस पर Android %1$s है. इसे Android 10 या उसके बाद के वर्शन पर अपडेट करने के बाद ForHerNT यहां चल सकेगा.</string>
+    <string name="old_title">NativeNT के लिए Android 10 या उसके बाद का वर्शन चाहिए</string>
+    <string name="old_about">इस डिवाइस पर Android %1$s है. इसे Android 10 या उसके बाद के वर्शन पर अपडेट करने के बाद NativeNT यहां चल सकेगा.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">नया वर्शन देखें (अभी %1$s है)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">यह आपके फ़ोन पर एक टेक्स्ट फ़ाइल है:\n\n%1$s\n\nकृपया इसे GitHub के फ़ॉर्म के आखिरी फ़ील्ड में अटैच करें: फ़ील्ड पर टैप करें, फिर “Paste, drop, or click to add files” पर. आपकी फ़ाइलों के नाम और वेब पते हटा दिए गए हैं; भेजने से पहले आप इसे खोलकर देख सकते हैं.</string>
     <string name="report_open">GitHub खोलें</string>
     <string name="report_copied">रिपोर्ट कॉपी हो गई. इसे फ़ॉर्म के आखिरी फ़ील्ड में चिपकाएं.</string>
-    <string name="update_title">ForHerNT %1$s आ गया है</string>
+    <string name="update_title">NativeNT %1$s आ गया है</string>
     <string name="update_about">आपके पास %1$s है. Windows और आपकी फ़ाइलें बनी रहेंगी.</string>
     <string name="update_save">इंस्टॉल करने पर Windows बंद हो जाएगा, इसलिए पहले वहां अपना काम सेव कर लें.</string>
     <string name="update_no_news">नए बदलावों की जानकारी नहीं मिल सकी. वह डाउनलोड पेज पर है.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">नया वर्शन खोजा जा रहा है…</string>
     <string name="update_none">आपके पास सबसे नया वर्शन है</string>
     <string name="update_unknown">GitHub से कनेक्ट नहीं हो सका</string>
-    <string name="update_yours">यह ForHerNT %1$s है.</string>
-    <string name="update_is_on">ForHerNT दिन में एक बार नया वर्शन खोजता है.</string>
-    <string name="update_is_off">ForHerNT अपने-आप नए वर्शन नहीं खोजता.</string>
+    <string name="update_yours">यह NativeNT %1$s है.</string>
+    <string name="update_is_on">NativeNT दिन में एक बार नया वर्शन खोजता है.</string>
+    <string name="update_is_off">NativeNT अपने-आप नए वर्शन नहीं खोजता.</string>
     <string name="update_turn_off">बंद करें</string>
     <string name="update_turn_on">चालू करें</string>
     <string name="bar_programs">प्रोग्राम पाएं</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">32-बिट प्रोग्राम वाला हिस्सा नहीं जोड़ा जा सका: %1$s</string>
     <string name="add32_working">%1$d %% पूरा हुआ.</string>
     <string name="add32_stop">रोकें</string>
-    <string name="add32_again">यह Windows उस वर्शन का नहीं है जिसे ForHerNT अब इंस्टॉल करता है. 32-बिट प्रोग्राम चलाने वाला Windows पाने के लिए “Windows फिर से इंस्टॉल करें” का इस्तेमाल करें.</string>
+    <string name="add32_again">यह Windows उस वर्शन का नहीं है जिसे NativeNT अब इंस्टॉल करता है. 32-बिट प्रोग्राम चलाने वाला Windows पाने के लिए “Windows फिर से इंस्टॉल करें” का इस्तेमाल करें.</string>
     <string name="display_res_label">रिज़ॉल्यूशन: %1$d × %2$d</string>
     <string name="display_res_native">मूल</string>
     <string name="display_res_custom">कस्टम</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">डेवलपर के लिए सेटिंग और टूल चालू करें</string>
     <string name="kept_phone_about">बिल्ड नंबर पर सात बार टैप करें। कुछ फ़ोन में यह \"सॉफ़्टवेयर जानकारी\" में होता है।</string>
     <string name="kept_developer_about">डेवलपर विकल्पों में एक स्विच। इसके बाद Windows जितनी ज़रूरत हो उतनी प्रोसेस रख सकता है।</string>
-    <string name="kept_battery">ForHerNT को बैकग्राउंड में चलने दें</string>
+    <string name="kept_battery">NativeNT को बैकग्राउंड में चलने दें</string>
     <string name="kept_battery_about">बैटरी में बिना पाबंदी वाली सेटिंग चुनें।</string>
     <string name="kept_more">और पढ़ें</string>
     <string name="bar_clean">जगह खाली करें</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">चाइल्ड प्रोसेस से जुड़ी पाबंदियां हटाएं</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">क्या आपको ForHerNT पसंद है?</string>
+    <string name="star_title">क्या आपको NativeNT पसंद है?</string>
     <string name="star_why">यह मुफ़्त और ओपन सोर्स है। GitHub पर एक स्टार हमें आगे बढ़ने का हौसला देता है।</string>
     <string name="star_give">प्रोजेक्ट को स्टार दें</string>
     <string name="star_given">मैं स्टार दे चुका/चुकी हूँ</string>
     <string name="star_asked">क्या आपने स्टार दिया?</string>
     <string name="star_not_yet">अभी नहीं</string>
     <string name="star_thanks">धन्यवाद! यह हमारे लिए बहुत मायने रखता है।</string>
-    <string name="about">ForHerNT के बारे में</string>
+    <string name="about">NativeNT के बारे में</string>
     <string name="about_version">संस्करण %1$s</string>
     <string name="about_updates">नया संस्करण देखें</string>
     <string name="about_site">वेबसाइट</string>

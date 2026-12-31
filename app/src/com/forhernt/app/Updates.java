@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Whether there is a newer ForHerNT. At most once a day the app asks GitHub for the address of the latest release, which
+ * Whether there is a newer NativeNT. At most once a day the app asks GitHub for the address of the latest release, which
  * ends in its version. If that is newer, it reads what has changed, and shows it. The browser gets the new version
  * when the user wants it, and Android installs it, which asks and takes only one with the same signature. It can be turned off.
  */
@@ -68,7 +68,7 @@ final class Updates {
     static void look(Activity a) {
         long now = System.currentTimeMillis(), last = prefs(a).getLong("looked for updates", 0);
         if (!on(a) || now >= last && now - last < DAY) return;
-        new File(a.getCacheDir(), "ForHerNT-update.apk").delete();
+        new File(a.getCacheDir(), "NativeNT-update.apk").delete();
         ask(a, (latest, news) -> {
             if (latest == null) return;  // another time
             prefs(a).edit().putLong("looked for updates", now).apply();

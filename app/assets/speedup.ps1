@@ -1,4 +1,4 @@
-# ForHerNT: makes Windows lighter and quicker on a phone: fewer animations,
+# NativeNT: makes Windows lighter and quicker on a phone: fewer animations,
 # no background apps, and the services that only cost memory are turned off.
 # Run through "Speed Up Windows.bat" on the desktop.
 
@@ -14,7 +14,7 @@ function Set-Value([string]$Path, [string]$Name, $Value, [string]$Type = 'DWord'
     } catch { }
 }
 
-Say 'ForHerNT - Speed up Windows' 'White'
+Say 'NativeNT - Speed up Windows' 'White'
 Say 'Turns off animations, background apps and services that Windows does not need here.'
 
 Step 'Visual effects'

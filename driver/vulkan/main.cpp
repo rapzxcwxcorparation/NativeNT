@@ -221,7 +221,7 @@ struct VulkanDaemon final : ControlHandler, Backend {
 
         VkApplicationInfo app{};
         app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-        app.pApplicationName = "ForHerNT pntvk";
+        app.pApplicationName = "NativeNT pntvk";
         app.apiVersion = api_version;
 
         VkInstanceCreateInfo ci{};

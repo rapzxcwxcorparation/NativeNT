@@ -344,7 +344,7 @@ int list_for_android() {
     }
     CoUninitialize();
     wchar_t dir[MAX_PATH];
-    if (!ExpandEnvironmentStringsW(L"%ProgramData%\\ForHerNT", dir, MAX_PATH)) return 1;
+    if (!ExpandEnvironmentStringsW(L"%ProgramData%\\NativeNT", dir, MAX_PATH)) return 1;
     CreateDirectoryW(dir, nullptr);
     const std::wstring to = std::wstring(dir) + L"\\programs.txt", part = to + L".new";
     HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);

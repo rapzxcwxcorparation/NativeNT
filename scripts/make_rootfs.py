@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds a ForHerNT root filesystem from a Windows 11 ARM64 install image.
+"""Builds a NativeNT root filesystem from a Windows 11 ARM64 install image.
 
 The image (an .esd or .wim from Microsoft) is not part of this repository; no Windows file
 is. This script extracts what PocketNT uses into a staging directory once, then makes the

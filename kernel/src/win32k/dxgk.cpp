@@ -71,7 +71,7 @@ bool is_luid(const u32* luid) { return luid[1] == kLuidHigh && (luid[0] == kLuid
 const std::u16string& adapter_name(bool gpu) {
     static const std::u16string gpu_name = [] {
         std::u16string n = host_gpu_name();
-        return n.empty() ? std::u16string(u"ForHerNT Graphics (Vulkan)") : n;
+        return n.empty() ? std::u16string(u"NativeNT Graphics (Vulkan)") : n;
     }();
     static const std::u16string soft_name = u"Microsoft Basic Render Driver";  // programs know it by that
     return gpu ? gpu_name : soft_name;
@@ -352,7 +352,7 @@ NTSYS(NtGdiDdDDIQueryAdapterInfo) {
             std::u16string driver_version = u"10." + widen(std::to_string(g_config.build)) + u".1.0";
             if (want == u"DRIVERDESC" || want == u"HARDWAREINFORMATION.ADAPTERSTRING" || want == u"HARDWAREINFORMATION.CHIPTYPE")
                 return answer(adapter_name(gpu));
-            if (want == u"PROVIDERNAME") return answer(u"ForHerNT");
+            if (want == u"PROVIDERNAME") return answer(u"NativeNT");
             if (want == u"DRIVERVERSION") return answer(driver_version);
             if (want == u"DRIVERDATE") return answer(u"1-1-2026");
             if (want == u"MATCHINGDEVICEID") {
@@ -368,8 +368,8 @@ NTSYS(NtGdiDdDDIQueryAdapterInfo) {
             if (want == u"HARDWAREINFORMATION.BIOSSTRING") {
                 const HostGpuInfo& hw = host_gpu_info();
                 if (gpu && hw.valid)
-                    return answer(u"ForHerNT Vulkan " + widen(hw.driver_name + (hw.driver_info.empty() ? "" : " " + hw.driver_info)));
-                return answer(u"ForHerNT");
+                    return answer(u"NativeNT Vulkan " + widen(hw.driver_name + (hw.driver_info.empty() ? "" : " " + hw.driver_info)));
+                return answer(u"NativeNT");
             }
             if (want == u"HARDWAREINFORMATION.DACTYPE") return answer(gpu ? u"Integrated" : u"Software");
         }
@@ -619,12 +619,12 @@ NTSYS(NtUserDisplayConfigGetDeviceInfo) {
         *gp<u32>(p + 0x14) = 5;  // the name and the numbers are the EDID's
         *gp<u32>(p + 0x18) = 0x80000000;
         gp<u16>(p + 0x1C)[0] = kMonitorMaker, gp<u16>(p + 0x1C)[1] = kMonitorProduct;
-        put(p + 0x24, u"ForHerNT");
+        put(p + 0x24, u"NativeNT");
         put(p + 0xA4, monitor_path());
         return st::SUCCESS;
     case 4:  // GET_ADAPTER_NAME
         if (size < 0x114) return st::INVALID_PARAMETER;
-        put(p + 0x14, gpu ? u"\\\\?\\ROOT#ForHerNT#0000" : u"\\\\?\\ROOT#BasicRender#0000");
+        put(p + 0x14, gpu ? u"\\\\?\\ROOT#NativeNT#0000" : u"\\\\?\\ROOT#BasicRender#0000");
         return st::SUCCESS;
     case 9:  // GET_ADVANCED_COLOR_INFO {flags, encoding: RGB, bits a channel}
         if (size < 0x20) return st::INVALID_PARAMETER;

@@ -16,7 +16,7 @@
     <string name="language_phone">Wie auf dem Smartphone</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Willkommen bei ForHerNT</string>
+    <string name="language_title">Willkommen bei NativeNT</string>
     <string name="language_about">Nutzen Sie Programme für Windows auf Arm auf Ihrem Smartphone. Welche Sprache soll Windows haben?</string>
     <string name="language_note">Um sie später zu ändern, muss Windows neu installiert werden.</string>
     <string name="again_title">Windows neu installieren</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Bevor es losgeht</string>
-    <string name="agree_windows">ForHerNT benötigt Windows 11 von Microsoft. Es ist nicht Teil dieser App.</string>
+    <string name="agree_windows">NativeNT benötigt Windows 11 von Microsoft. Es ist nicht Teil dieser App.</string>
     <string name="agree_space">Die Einrichtung benötigt %1$s freien Speicherplatz. Verfügbar sind %2$s.</string>
     <string name="agree_box">Ich habe eine Lizenz für Windows 11 und akzeptiere die Lizenzbedingungen von Microsoft.</string>
     <string name="agree_first">Akzeptieren Sie die Bedingungen, um fortzufahren.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Windows 11 holen</string>
-    <string name="get_about">Windows 11 Pro %1$s für Arm, %2$s. Für diese Version ist ForHerNT gemacht.</string>
+    <string name="get_about">Windows 11 Pro %1$s für Arm, %2$s. Für diese Version ist NativeNT gemacht.</string>
     <string name="get_change">Sprache ändern</string>
     <string name="get_download">Von Microsoft herunterladen</string>
     <string name="get_download_about">%1$s, WLAN empfohlen</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s von %2$s</string>
     <string name="work_waiting">Warten auf Verbindung…</string>
     <string name="net_none">Keine Internetverbindung. Der Download geht von selbst weiter, sobald sie wieder da ist.</string>
-    <string name="net_silent">Der Server antwortet nicht. ForHerNT versucht es weiter.</string>
+    <string name="net_silent">Der Server antwortet nicht. NativeNT versucht es weiter.</string>
     <string name="net_weak">Die Verbindung ist schwach, deshalb dauert es lange. Bricht sie ab, bleibt das Heruntergeladene erhalten.</string>
     <string name="net_retry">Erneut versuchen</string>
     <string name="work_pause">Pause</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Keine Verbindung zum Server von Microsoft. Was schon heruntergeladen ist, bleibt erhalten.</string>
-    <string name="error_gone">Microsoft bietet diese Datei nicht mehr an. Eine neuere Version von ForHerNT weiß vielleicht, wo es eine andere gibt. Wenn Sie die ESD-Datei haben, können Sie diese verwenden.</string>
+    <string name="error_gone">Microsoft bietet diese Datei nicht mehr an. Eine neuere Version von NativeNT weiß vielleicht, wo es eine andere gibt. Wenn Sie die ESD-Datei haben, können Sie diese verwenden.</string>
     <string name="error_space">Nicht genügend Speicherplatz: %1$s werden benötigt, %2$s sind frei.</string>
     <string name="error_space_button">Speichereinstellungen</string>
-    <string name="error_other_file">ForHerNT kann diese Datei nicht verwenden. Benötigt wird eine ESD-Datei von Windows 11 %1$s für Arm in einer der hier angebotenen Sprachen. Die Adresse erhalten Sie mit „Link kopieren“.</string>
+    <string name="error_other_file">NativeNT kann diese Datei nicht verwenden. Benötigt wird eine ESD-Datei von Windows 11 %1$s für Arm in einer der hier angebotenen Sprachen. Die Adresse erhalten Sie mit „Link kopieren“.</string>
     <string name="error_damaged">Die Datei ist beschädigt. Bitte laden Sie sie noch einmal herunter.</string>
     <string name="error_open">Die Datei kann nicht geöffnet werden.</string>
     <string name="error_no_chooser">Auf diesem Smartphone gibt es keine App zum Auswählen von Dateien.</string>
     <string name="error_no_browser">Es ist kein Browser vorhanden. Die Seite ist %1$s</string>
     <string name="error_setup">Die Einrichtung wurde abgebrochen: %1$s</string>
-    <string name="setup_killed">Android hat die Einrichtung beim Schritt „%1$s“ beendet, wahrscheinlich um Arbeitsspeicher freizugeben. Schließen Sie andere Apps, stecken Sie das Telefon ans Ladegerät, lassen Sie ForHerNT im Vordergrund und starten Sie die Einrichtung erneut. Was heruntergeladen wurde, bleibt erhalten.</string>
+    <string name="setup_killed">Android hat die Einrichtung beim Schritt „%1$s“ beendet, wahrscheinlich um Arbeitsspeicher freizugeben. Schließen Sie andere Apps, stecken Sie das Telefon ans Ladegerät, lassen Sie NativeNT im Vordergrund und starten Sie die Einrichtung erneut. Was heruntergeladen wurde, bleibt erhalten.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Menü ein- oder ausblenden</string>
     <string name="bar_hint">Hier tippen für das Menü: Tastatur, Programme und mehr</string>
     <string name="bar_awake">Bildschirm eingeschaltet lassen</string>
     <string name="x86_title">Ein 32-Bit-Programm</string>
-    <string name="x86_about">%1$s ist ein 32-Bit-Programm (x86). Was Windows dafür braucht, ist noch nicht auf diesem Smartphone. Es kann hinzugefügt werden.\n\nOft ist nur das Installationsprogramm 32-Bit, das Programm darin aber nicht. ForHerNT kann das Programm auch entpacken und starten.</string>
+    <string name="x86_about">%1$s ist ein 32-Bit-Programm (x86). Was Windows dafür braucht, ist noch nicht auf diesem Smartphone. Es kann hinzugefügt werden.\n\nOft ist nur das Installationsprogramm 32-Bit, das Programm darin aber nicht. NativeNT kann das Programm auch entpacken und starten.</string>
     <string name="x86_unpack">Programm entpacken</string>
     <string name="missing_title">Eine Datei fehlt</string>
     <string name="missing_about">%1$s kann nicht gestartet werden, weil %2$s benötigt wird und nicht gefunden wurde.\n\nWenn Sie das Programm auf das Smartphone kopiert haben, kopieren Sie den ganzen Ordner. Gehört die Datei zu anderer Software, die das Programm braucht, installieren Sie diese zuerst.</string>
-    <string name="awake_on">Der Bildschirm bleibt an, solange ForHerNT geöffnet ist.</string>
+    <string name="awake_on">Der Bildschirm bleibt an, solange NativeNT geöffnet ist.</string>
     <string name="awake_off">Der Bildschirm schaltet sich wie in Android eingestellt aus, aber nicht, solange ein Programm wie ein Videoplayer ihn braucht.</string>
     <string name="bar_keyboard">Tastatur</string>
     <string name="keyboard_button">Tastaturtaste auf dem Bildschirm</string>
     <string name="keyboard_back">Androids Zurück öffnet die Tastatur</string>
-    <string name="keyboard_back_on">Zurück öffnet jetzt die Tastatur. Mit Androids Startbildschirm-Taste verlassen Sie ForHerNT.</string>
+    <string name="keyboard_back_on">Zurück öffnet jetzt die Tastatur. Mit Androids Startbildschirm-Taste verlassen Sie NativeNT.</string>
     <string name="screen_keys">Tasten auf dem Bildschirm</string>
     <string name="screen_keys_place">Anordnen</string>
     <string name="screen_keys_hide">Ausblenden</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Windows wurde beendet</string>
     <string name="lost_about">Die Sitzung wurde unerwartet beendet. Einzelheiten stehen in einem Bericht.</string>
     <string name="lost_killed">Android hat Windows beendet, um Arbeitsspeicher freizugeben oder weil es zu viele Prozesse hatte. Es kann helfen, andere Apps zu schließen und weniger Programme gleichzeitig zu öffnen. Wenn es oft vorkommt, aktivieren Sie „Beschränkungen für Unterprozesse deaktivieren“ in den Entwickleroptionen von Android, falls Ihr Smartphone das anbietet.</string>
-    <string name="lost_forbidden">Android verbietet auf diesem Smartphone etwas, das ForHerNT benötigt. Bitte melden Sie es, damit es behoben werden kann.</string>
-    <string name="lost_crashed">ForHerNT ist abgestürzt (Signal %1$d). Bitte melden Sie es, damit es behoben werden kann.</string>
-    <string name="lost_fatal">ForHerNT kann nicht fortfahren: %1$s</string>
+    <string name="lost_forbidden">Android verbietet auf diesem Smartphone etwas, das NativeNT benötigt. Bitte melden Sie es, damit es behoben werden kann.</string>
+    <string name="lost_crashed">NativeNT ist abgestürzt (Signal %1$d). Bitte melden Sie es, damit es behoben werden kann.</string>
+    <string name="lost_fatal">NativeNT kann nicht fortfahren: %1$s</string>
     <string name="lost_space">Der Speicher des Smartphones ist voll. Windows braucht etwas freien Speicherplatz.</string>
-    <string name="unfit_pages">Dieses Smartphone verwendet Speicherseiten von %1$d KB. Windows braucht Seiten von 4 KB, deshalb kann ForHerNT hier nicht laufen.</string>
+    <string name="unfit_pages">Dieses Smartphone verwendet Speicherseiten von %1$d KB. Windows braucht Seiten von 4 KB, deshalb kann NativeNT hier nicht laufen.</string>
     <string name="slow_title">Das dauert länger als gewöhnlich</string>
     <string name="slow_about">Windows läuft, aber der Desktop ist noch nicht da. Auf einem langsameren Smartphone kann der erste Start eine Weile dauern.</string>
     <string name="slow_wait">Weiter warten</string>
     <string name="gpu_title">Die GPU dieses Smartphones wird noch nicht unterstützt</string>
     <string name="gpu_about">Der Desktop und gewöhnliche Programme funktionieren wie immer. Programme, die mit Direct3D zeichnen, etwa Edge und Spiele, sind langsamer, weil der Prozessor für sie zeichnet.\n\nEin Bericht hilft uns, diese GPU zu unterstützen.</string>
     <string name="lost_again">Neu starten</string>
-    <string name="log_title">Protokoll von ForHerNT</string>
+    <string name="log_title">Protokoll von NativeNT</string>
     <string name="running">Windows läuft</string>
     <string name="turn_off">Herunterfahren</string>
     <string name="channel_setup">Einrichtung</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">Wieder mit der GPU zeichnen</string>
     <string name="gpu_next_start">Gilt ab dem nächsten Start von Windows</string>
 
-    <string name="old_title">ForHerNT benötigt Android 10 oder höher</string>
-    <string name="old_about">Dieses Gerät hat Android %1$s. Nach einem Update auf Android 10 oder höher kann ForHerNT hier laufen.</string>
+    <string name="old_title">NativeNT benötigt Android 10 oder höher</string>
+    <string name="old_about">Dieses Gerät hat Android %1$s. Nach einem Update auf Android 10 oder höher kann NativeNT hier laufen.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Nach neuer Version suchen (dies ist %1$s)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">Es ist eine Textdatei auf Ihrem Smartphone:\n\n%1$s\n\nBitte hängen Sie sie im letzten Feld des Formulars auf GitHub an: Tippen Sie auf das Feld und dann auf „Paste, drop, or click to add files“. Die Namen Ihrer Dateien und Webadressen wurden entfernt. Sie können die Datei vor dem Senden öffnen.</string>
     <string name="report_open">GitHub öffnen</string>
     <string name="report_copied">Der Bericht wurde kopiert. Fügen Sie ihn in das letzte Feld des Formulars ein.</string>
-    <string name="update_title">ForHerNT %1$s ist da</string>
+    <string name="update_title">NativeNT %1$s ist da</string>
     <string name="update_about">Sie haben %1$s. Windows und Ihre Dateien bleiben erhalten.</string>
     <string name="update_save">Beim Installieren wird Windows beendet. Speichern Sie dort vorher Ihre Arbeit.</string>
     <string name="update_no_news">Die Neuerungen konnten nicht geladen werden. Sie stehen auf der Downloadseite.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">Suche nach einer neuen Version…</string>
     <string name="update_none">Sie haben die neueste Version</string>
     <string name="update_unknown">GitHub ist nicht erreichbar</string>
-    <string name="update_yours">Dies ist ForHerNT %1$s.</string>
-    <string name="update_is_on">ForHerNT sucht einmal am Tag nach einer neuen Version.</string>
-    <string name="update_is_off">ForHerNT sucht nicht von selbst nach neuen Versionen.</string>
+    <string name="update_yours">Dies ist NativeNT %1$s.</string>
+    <string name="update_is_on">NativeNT sucht einmal am Tag nach einer neuen Version.</string>
+    <string name="update_is_off">NativeNT sucht nicht von selbst nach neuen Versionen.</string>
     <string name="update_turn_off">Ausschalten</string>
     <string name="update_turn_on">Einschalten</string>
     <string name="bar_programs">Programme holen</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">Der Teil für 32-Bit-Programme wurde nicht hinzugefügt: %1$s</string>
     <string name="add32_working">%1$d %% sind fertig.</string>
     <string name="add32_stop">Abbrechen</string>
-    <string name="add32_again">Dieses Windows hat nicht die Version, die ForHerNT jetzt installiert. Mit „Windows neu installieren“ erhalten Sie eines, das 32-Bit-Programme ausführt.</string>
+    <string name="add32_again">Dieses Windows hat nicht die Version, die NativeNT jetzt installiert. Mit „Windows neu installieren“ erhalten Sie eines, das 32-Bit-Programme ausführt.</string>
     <string name="display_res_label">Auflösung: %1$d × %2$d</string>
     <string name="display_res_native">Nativ</string>
     <string name="display_res_custom">Eigene</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">Entwickleroptionen freischalten</string>
     <string name="kept_phone_about">Tippen Sie siebenmal auf die Build-Nummer. Bei manchen Smartphones steht sie unter „Softwareinformationen“.</string>
     <string name="kept_developer_about">Ein Schalter in den Entwickleroptionen. Windows darf dann so viele Prozesse haben, wie es braucht.</string>
-    <string name="kept_battery">ForHerNT im Hintergrund laufen lassen</string>
+    <string name="kept_battery">NativeNT im Hintergrund laufen lassen</string>
     <string name="kept_battery_about">Wählen Sie unter „Akku“ die Einstellung ohne Einschränkungen.</string>
     <string name="kept_more">Mehr dazu</string>
     <string name="bar_clean">Speicherplatz freigeben</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">Beschränkungen für Unterprozesse deaktivieren</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">Gefällt Ihnen ForHerNT?</string>
+    <string name="star_title">Gefällt Ihnen NativeNT?</string>
     <string name="star_why">Es ist kostenlos und quelloffen. Ein Stern auf GitHub ermutigt uns weiterzumachen.</string>
     <string name="star_give">Dem Projekt einen Stern geben</string>
     <string name="star_given">Ich habe schon einen gegeben</string>
     <string name="star_asked">Haben Sie einen Stern gegeben?</string>
     <string name="star_not_yet">Noch nicht</string>
     <string name="star_thanks">Danke! Das bedeutet uns viel.</string>
-    <string name="about">Über ForHerNT</string>
+    <string name="about">Über NativeNT</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_updates">Nach neuer Version suchen</string>
     <string name="about_site">Website</string>

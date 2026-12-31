@@ -20,13 +20,14 @@ This page is about phones and tablets. The keys, the clipboard and the files on 
 | tap with four fingers | the notification area |
 
 Three and four fingers work while the picture is not zoomed, and only where Android does not take them for itself: many phones
-make a screenshot with three. Their settings can turn that off.
+make a screenshot with three. Their settings can turn that off. The same short list is always available in **Help and feedback**
+→ **How to use it by touch**, along with the keyboard, clipboard and Office notes for studying on a phone.
 
 A window that you drag by its title bar to the left or right edge of the screen gets that half of it, unless the screen is upright, and at the
 top all of it. Dragged away, it has its size back.
 
 When you tap where text goes, in Edge too, the **built-in Windows keyboard** comes up instead of Android's. It is a 75% PC
-keyboard of 84 keys drawn by ForHerNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
+keyboard of 84 keys drawn by NativeNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
 navigation cluster. It floats over the desktop: drag its header to move it anywhere. The *Full / Split* chip switches between one
 board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 35% to 100% of the screen width so
 you can choose how large the floating keyboard is — below half the screen it shrinks its keys and labels to match; the minus chip
@@ -37,10 +38,10 @@ finger rests on them and latch for the next key when tapped. Its colours follow 
 *Built-in Windows keyboard for typing* in the menu turns the automatic switch to the built-in keyboard on or off; off brings back
 Android's keyboard when you tap a text field. Android's Back closes either keyboard. Under *More* are two other ways to open the
 Android keyboard: *Keyboard button on the screen*, a button that can be drawn to where you like it, and *Android's Back opens the
-keyboard*. With the latter, Android's Home leaves ForHerNT. If Back is a swipe on your phone, Android takes the first one to show its
-bars, and the second opens the keyboard. With a keyboard connected, Back leaves ForHerNT as before.
+keyboard*. With the latter, Android's Home leaves NativeNT. If Back is a swipe on your phone, Android takes the first one to show its
+bars, and the second opens the keyboard. With a keyboard connected, Back leaves NativeNT as before.
 
-**Keyboard controls** and **Mouse controls** in the menu switch ForHerNT's touch keyboard and touch mouse on and off; both are on
+**Keyboard controls** and **Mouse controls** in the menu switch NativeNT's touch keyboard and touch mouse on and off; both are on
 by default and remembered between sessions. A physical keyboard or mouse always works.
 
 *Keys on the screen*, also under *More*, puts single keys on the desktop, such as W, A, S and D for a game. Choose them, and *Put in place* shows them: drag
@@ -87,7 +88,7 @@ for left-to-right. The current keyboard stays selected. One Hebrew keyboard is e
 To also cycle keyboards with Ctrl+Shift, turn on *Ctrl+Shift also switches keyboards within a language* in the same menu.
 This option is off by default because it can change the keyboard when you set paragraph direction. For example, with *Hebrew*
 and *Hebrew Standard* selected, **Alt+Shift** takes you to Hebrew and **Ctrl+Shift** cycles between the two keyboards.
-ForHerNT shows the keyboard name after each switch.
+NativeNT shows the keyboard name after each switch.
 
 *Mouse and trackpad for Windows only* is in the menu while one is connected. Android then keeps no gestures and no edges of the screen for
 itself, and the pointer is the one of the virtual mouse. Choose it again to go back. Games that keep the mouse in their window need this; a
@@ -96,7 +97,7 @@ finger can still tap outside of it.
 ## Game controllers
 
 A controller that is connected to the phone, by Bluetooth or USB, is an Xbox 360 controller to Windows: games find it by themselves, also
-when it is connected while they run. Up to four are. While the menu of ForHerNT is open, the controller moves in that.
+when it is connected while they run. Up to four are. While the menu of NativeNT is open, the controller moves in that.
 Shaking works where Android can make the controller shake. Older games that only know the keyboard need a program that turns the one into the other.
 
 ## Display
@@ -130,23 +131,23 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 - **Free up space** removes Windows' temporary files, what browsers keep of web pages, and what is left of programs that are gone. It says how
   much that is before it does so. Your files, programs and logins stay. Windows starts again for it.
 
-- **Keep the screen on** does so while ForHerNT is in front. While a program plays a video the screen stays on by itself.
+- **Keep the screen on** does so while NativeNT is in front. While a program plays a video the screen stays on by itself.
 - **Display** sets how large Windows draws, from 100 to 350 %, once Windows has started again. *How the desktop lies* keeps it in
   landscape or in portrait, or turns it with the phone.
 - **Window of its own** turns a program's window into an Android window, with its own card among the recent apps.
 - **Add to Home screen** makes an icon that starts the program that way.
-- **App language** is for ForHerNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
+- **App language** is for NativeNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
 - **Phone storage** asks Android for access and gives Windows the phone's files as drive D:. Without it, files can be opened in
-  ForHerNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
+  NativeNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
 - **Disc images** (`.iso`): open one in Explorer, and its files are in drive E:. It stays there until you choose *Eject* in the drive's menu or open
   another one. Leave the `.iso` where it is meanwhile. Protected video DVDs do not play.
 - **CD and DVD drives on USB** become drive E: with *USB optical drive* under *More* in the menu, which is there while one is connected. Windows
   starts again for it. Nobody has tried this with a real drive yet.
 - **Install Windows again** gives you a new Windows, in another language if you like. What is on the desktop and in Documents,
   Downloads, Pictures, Music and Videos stays; programs installed in Program Files, Program Files (x86) and ProgramData stay too,
-  and ForHerNT puts its own files and the Office and speed-up scripts back. Windows' own settings start fresh.
+  and NativeNT puts its own files and the Office and speed-up scripts back. Windows' own settings start fresh.
 - **Help and feedback** → *Report a problem* shows a report about the phone and the last start of Windows. *Save and open GitHub* puts
-  it into a text file in the phone's `Download/ForHerNT` folder, together with the whole logs of the last three starts, to attach to an
+  it into a text file in the phone's `Download/NativeNT` folder, together with the whole logs of the last three starts, to attach to an
   issue. It asks in a few words what goes wrong, which becomes the title, and fills in the version, the phone and the language of Windows; *Share* hands the file to another app. Names of your files and web addresses are taken out, and nothing is sent by itself.
 
 ## Programs
@@ -154,11 +155,14 @@ tiles: programs to install, the keyboard, the mouse, the display, keeping the sc
 Download programs with Edge, or on the phone, and open them as on a PC. Take the ARM64 version where there is one, else the one for x64.
 32-bit programs run too, since 0.2.5. [Programs that work](programs.md) says what to get.
 
-On the desktop, **Install Office.bat** installs Microsoft Office LTSC 2021 Professional Plus — Word, Excel and PowerPoint —
-and activates it through Microsoft's `ospp.vbs` against KMS servers. It needs about 10 GB free and, on the official Windows 11
-image, the **32-bit programs** add-on (about 1.3 GB); Tiny11 does not have those files, and the installer says so. The
-settings, setup files and logs are in `C:\ProgramData\ForHerNT\Office`. Running it again only repeats the activation or
-puts the shortcuts back. See [Microsoft Office](programs.md#microsoft-office).
+The menu's **Get programs** button has a *For college* section with **Microsoft Office LTSC 2021** at the top. Tapping it
+explains what it needs, offers **32-bit programs** if that add-on is still missing, and starts the installer inside Windows;
+once Word, Excel or PowerPoint is found the row says *installed*. On the desktop, **Install Office.bat** does the same.
+Either way it installs Microsoft Office LTSC 2021 Professional Plus — Word, Excel and PowerPoint — and activates it through
+Microsoft's `ospp.vbs` against KMS servers. It needs about 10 GB free and, on the official Windows 11 image, the **32-bit
+programs** add-on (about 1.3 GB); Tiny11 does not have those files, and the installer says so. The settings, setup files and
+logs are in `C:\ProgramData\NativeNT\Office`. Running it again only repeats the activation or puts the shortcuts back. See
+[Microsoft Office](programs.md#microsoft-office).
 
 **Speed Up Windows.bat** on the desktop turns off animations, transparency, background apps, game recording and a few
 services that only cost memory on a phone. It does not touch files, programs or logins.
@@ -166,17 +170,17 @@ services that only cost memory on a phone. It does not touch files, programs or 
 ## Camera
 
 Since 0.5.5 the phone's front camera is a camera to Windows programs. A Windows program that looks for cameras — the
-Camera app, a browser's video call page, Zoom or Teams — finds **ForHerNT Camera** beside any other camera and gets 720p
+Camera app, a browser's video call page, Zoom or Teams — finds **NativeNT Camera** beside any other camera and gets 720p
 video (the phone's camera falls back to 480p if 720p cannot be opened, and Windows still sees 720p). The first time a
 program asks for it, Android asks for camera permission; until you allow it the program gets a black picture. Only one
 program has the camera at a time. The picture comes out upright for phone cameras mounted at 0, 90, 180 or 270 degrees, and the
-front camera is mirrored as a webcam is. The Windows helper `C:\ProgramData\ForHerNT\camera.log` records whether the virtual camera
-registered and what the camera frame server asked of it when a program opens it. The phone camera is in the picture, so ForHerNT
+front camera is mirrored as a webcam is. The Windows helper `C:\ProgramData\NativeNT\camera.log` records whether the virtual camera
+registered and what the camera frame server asked of it when a program opens it. The phone camera is in the picture, so NativeNT
 cannot promise every Android device or every program works yet.
 
 ## Start, without the desktop
 
-Hold ForHerNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,
+Hold NativeNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,
 or goes back to the window it has; Windows starts for it if it does not run, and the desktop is not shown. A long press puts the
 program on the home screen. *Start on the Home screen*, in the menu below *More*, gives it an icon of its own; until 0.2.7 it had one from the beginning.
 *Start among Android's apps*, below it, shows it in the list of apps as well, as until then.
@@ -185,10 +189,10 @@ The list comes from Start: it is there after the desktop has started once.
 ## Files
 
 A double tap opens a file in the best program that is installed: videos and music in VLC, pages and PDFs in Chrome, text in Notepad++ or
-Notepad, pictures in ForHerNT's own viewer. What nothing here opens goes to Android's apps. **Open with** in the menu of a file lists the
+Notepad, pictures in NativeNT's own viewer. What nothing here opens goes to Android's apps. **Open with** in the menu of a file lists the
 programs, and *Always use it* keeps the choice for the type. An installer that registers its own program for a type is respected.
 
-Android's file manager shows Windows' files, too, also while Windows does not run: **ForHerNT** is in its menu with the user's own
+Android's file manager shows Windows' files, too, also while Windows does not run: **NativeNT** is in its menu with the user's own
 folders (`C:\Users\user`), the **Shared** folder and the whole drive C:. Copy, move, rename and delete there as anywhere else; other apps can open and
 save files there as well. What is in `C:\Windows` can only be read.
 
@@ -214,12 +218,12 @@ R, D, M, S, N, Tab and the arrows. Android may keep the Windows key for itself.
 ## When Android ends Windows
 
 Every Windows program is a process, and Android allows some 32 of them for all apps together, besides the apps' own. Browsers alone take ten
-or more. When there are too many, or when memory runs short, Android ends Windows without a warning. ForHerNT says so afterwards; *What to do*
+or more. When there are too many, or when memory runs short, Android ends Windows without a warning. NativeNT says so afterwards; *What to do*
 there, and *Help and feedback* → *When Android ends Windows*, open the right pages of Android's settings:
 
 1. **Android 14 and later**: *Disable child process restrictions* in the developer options takes the limit away. Those options are hidden until you tap the
    build number seven times. It is in *About phone*, on some phones in *Software information* or *Version* there.
-2. **Battery**: let ForHerNT run in the background without restrictions. On Samsung's phones, also keep it out of the sleeping apps. Other makers call it
+2. **Battery**: let NativeNT run in the background without restrictions. On Samsung's phones, also keep it out of the sleeping apps. Other makers call it
    *Autostart* or *Background activity*.
 3. **Memory**: close other apps, and open fewer programs and tabs at once.
 
@@ -237,25 +241,25 @@ adb shell device_config put activity_manager max_phantom_processes 2147483647
 
 ## When Google Play Protect warns
 
-Play Protect may say that it does not know the app, or even that it is harmful. ForHerNT is not in Google Play, and what it does is unusual: it runs
+Play Protect may say that it does not know the app, or even that it is harmful. NativeNT is not in Google Play, and what it does is unusual: it runs
 programs that were not made for Android. Its source is public, and every release is built from it.
 
-- Download ForHerNT only from its [releases on GitHub](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest). Copies from elsewhere may be changed.
+- Download NativeNT only from its [releases on GitHub](https://github.com/rapzxcwxcorparation/NativeNT/releases/latest). Copies from elsewhere may be changed.
 - Each release there names the SHA-256 of its APK. Android itself takes an update only if it is signed with the same key as the one you have.
 - Leave Play Protect turned on: it protects you from other apps. Where it lets you, *More details* → *Install anyway* is for this app alone.
-- If it blocks ForHerNT, please [tell us](https://github.com/rapzxcwxcorparation/ForHerNT/issues/new/choose) with a screenshot. We have such blocks looked at by Google.
+- If it blocks NativeNT, please [tell us](https://github.com/rapzxcwxcorparation/NativeNT/issues/new/choose) with a screenshot. We have such blocks looked at by Google.
 
 What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, the camera when a Windows program opens the phone camera, and all files only if you choose *Phone storage*.
 Since 0.2.7 it cannot install other apps, not even its own updates.
 
 ## New versions
 
-Once a day the app asks GitHub whether there is a new ForHerNT. GitHub sees that request like a visit to its website; nothing about you or
-the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About ForHerNT*.
-*Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and ForHerNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
+Once a day the app asks GitHub whether there is a new NativeNT. GitHub sees that request like a visit to its website; nothing about you or
+the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About NativeNT*.
+*Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and NativeNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
 
 ## Security
 
-Programs run with the rights of the Android app that hosts them, and nothing more. Inside, ForHerNT does not enforce Windows' own
+Programs run with the rights of the Android app that hosts them, and nothing more. Inside, NativeNT does not enforce Windows' own
 boundaries: file permissions, restricted tokens and app containers are kept but not checked. A browser's sandbox starts, but protects
-less than it does on Windows. Do not use ForHerNT to open what you do not trust.
+less than it does on Windows. Do not use NativeNT to open what you do not trust.

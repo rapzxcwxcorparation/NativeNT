@@ -13,7 +13,7 @@
 namespace updates {
 namespace {
 
-constexpr const char* kPage = "https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest";
+constexpr const char* kPage = "https://github.com/rapzxcwxcorparation/NativeNT/releases/latest";
 constexpr const char* kTag = "/releases/tag/v";
 constexpr long long kDay = 24 * 3600;
 
@@ -43,7 +43,7 @@ std::string latest() {
 
 }  // namespace
 
-std::string mine() { return FORHERNT_VERSION; }
+std::string mine() { return NATIVENT_VERSION; }
 
 void look(const std::string& folder, std::function<void(const std::string&)> found) {
     const long long now = std::time(nullptr), last = std::atoll(read(folder + "/looked-for-updates").c_str());
@@ -52,16 +52,16 @@ void look(const std::string& folder, std::function<void(const std::string&)> fou
         const std::string v = latest();
         if (v.empty()) return;  // another time
         write(folder + "/looked-for-updates", std::to_string(now));
-        if (strverscmp(v.c_str(), FORHERNT_VERSION) > 0 && v != read(folder + "/skipped-update")) found(v);
+        if (strverscmp(v.c_str(), NATIVENT_VERSION) > 0 && v != read(folder + "/skipped-update")) found(v);
     }).detach();
 }
 
 void offer(SDL_Window* window, const std::string& folder, const std::string& version) {
     const SDL_MessageBoxButtonData buttons[] = {
         {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Later"}, {0, 1, "Skip This Version"}, {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 2, "Open Download Page"}};
-    const std::string title = "ForHerNT " + version + " is out",
+    const std::string title = "NativeNT " + version + " is out",
         text = "You have " + mine() + ". Unpack the new version over this folder: Windows, your programs and files stay.\n\n"
-               "forhernt-desktop --no-updates turns this question off.";
+               "nativent-desktop --no-updates turns this question off.";
     const SDL_MessageBoxData box{SDL_MESSAGEBOX_INFORMATION, window, title.c_str(), text.c_str(), SDL_arraysize(buttons), buttons, nullptr};
     int chosen = 0;
     if (!SDL_ShowMessageBox(&box, &chosen)) return;
@@ -73,7 +73,7 @@ void turn(const std::string& folder, bool on) {
     const std::string file = folder + "/no-updates";
     if (on) unlink(file.c_str());
     else write(file, "");
-    std::printf("ForHerNT %s for new versions.\n", on ? "looks once a day" : "does not look");
+    std::printf("NativeNT %s for new versions.\n", on ? "looks once a day" : "does not look");
 }
 
 }  // namespace updates

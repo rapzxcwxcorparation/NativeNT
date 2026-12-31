@@ -16,5 +16,5 @@
   <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
   <Property Name="AUTOACTIVATE" Value="0" />
   <Display Level="None" AcceptEULA="TRUE" />
-  <Logging Level="Standard" Path="C:\ProgramData\ForHerNT\Office\logs" />
+  <Logging Level="Standard" Path="C:\ProgramData\NativeNT\Office\logs" />
 </Configuration>

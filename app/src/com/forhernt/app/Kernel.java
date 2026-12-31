@@ -26,7 +26,7 @@ import java.util.List;
  * abstract socket that {@link Link} connects to and starts programs through.
  */
 final class Kernel {
-    static final String TAG = "ForHerNT";
+    static final String TAG = "NativeNT";
 
     private final Context ctx;
     private Process proc;
@@ -161,6 +161,7 @@ final class Kernel {
     void updatePrograms() {
         // The folder Android and Windows share, which C:/Users/user/Shared and the Start menu shortcut lead to.
         if (installed()) new File(root(), "Users/user/Shared").mkdirs();
+        migrateOldData();
         // Paths are below the root (drive C:), where the kernel looks for them.
         String[][] ours = {
             {"pntshell.exe", "Windows/System32/pntshell.exe"}, {"pntd3d.dll", "Windows/System32/pntd3d.dll"}, {"pntaudio.dll", "Windows/System32/pntaudio.dll"},
@@ -175,15 +176,15 @@ final class Kernel {
             {"pntsxs32.dll", "Windows/SysWOW64/pntsxs.dll"}, {"pntui32.dll", "Windows/SysWOW64/pntui.dll"}, {"pntgl32.dll", "Windows/SysWOW64/pntgl.dll"},
             {"pntcam32.dll", "Windows/SysWOW64/pntcam.dll"},
             // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
-            {"forhernt-wallpaper.jpg", "Windows/Web/Wallpaper/Windows/img0.jpg"},
+            {"nativent-wallpaper.jpg", "Windows/Web/Wallpaper/Windows/img0.jpg"},
             // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.
             {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
-            {"office-install.ps1", "ProgramData/ForHerNT/Office/install.ps1"},
-            {"office-default.xml", "ProgramData/ForHerNT/Office/office-default.xml"},
+            {"office-install.ps1", "ProgramData/NativeNT/Office/install.ps1"},
+            {"office-default.xml", "ProgramData/NativeNT/Office/office-default.xml"},
             {"speedup.bat", "Users/user/Desktop/Speed Up Windows.bat"},
-            {"speedup.ps1", "ProgramData/ForHerNT/speedup.ps1"},
+            {"speedup.ps1", "ProgramData/NativeNT/speedup.ps1"},
         };
-        File stamp = new File(root(), ".forhernt-assets");
+        File stamp = new File(root(), ".nativent-assets");
         String version = "";
         try {
             android.content.pm.PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
@@ -222,13 +223,16 @@ final class Kernel {
         }
         if (complete) {
             // Older versions left a Customize Office.bat and its script; Office LTSC 2021 needs neither.
-            for (String left : new String[] {"Users/user/Desktop/Customize Office.bat", "ProgramData/ForHerNT/Office/customize.ps1",
+            for (String left : new String[] {"Users/user/Desktop/Customize Office.bat", "ProgramData/NativeNT/Office/customize.ps1",
                     // 0.5.6 and earlier put the Office and speed-up files under Windows\Users and Windows\ProgramData,
                     // where Windows never saw them; take the stray copies away.
                     "Windows/Users/user/Desktop/Install Office.bat", "Windows/Users/user/Desktop/Customize Office.bat",
-                    "Windows/Users/user/Desktop/Speed Up Windows.bat", "Windows/ProgramData/ForHerNT/Office/install.ps1",
-                    "Windows/ProgramData/ForHerNT/Office/office-default.xml", "Windows/ProgramData/ForHerNT/Office/customize.ps1",
-                    "Windows/ProgramData/ForHerNT/speedup.ps1"}) new File(root(), left).delete();
+                    "Windows/Users/user/Desktop/Speed Up Windows.bat",
+                    // 0.5.7 and earlier wrote them under ForHerNT; 0.5.8 uses NativeNT. Delete both stray trees.
+                    "Windows/ProgramData/ForHerNT/Office/install.ps1", "Windows/ProgramData/ForHerNT/Office/office-default.xml",
+                    "Windows/ProgramData/ForHerNT/Office/customize.ps1", "Windows/ProgramData/ForHerNT/speedup.ps1",
+                    "Windows/ProgramData/NativeNT/Office/install.ps1", "Windows/ProgramData/NativeNT/Office/office-default.xml",
+                    "Windows/ProgramData/NativeNT/Office/customize.ps1", "Windows/ProgramData/NativeNT/speedup.ps1"}) new File(root(), left).delete();
             try {
                 File next = new File(stamp.getPath() + ".new");
                 Files.write(next.toPath(), version.getBytes(StandardCharsets.UTF_8));
@@ -239,9 +243,16 @@ final class Kernel {
         }
     }
 
+    /** Moves 0.5.7's ProgramData/ForHerNT files (7-Zip, Office logs and scripts) to ProgramData/NativeNT. */
+    private void migrateOldData() {
+        File old = new File(root(), "ProgramData/ForHerNT");
+        if (!old.isDirectory()) return;
+        if (carry(old, new File(root(), "ProgramData/NativeNT"))) deleteTree(old);
+    }
+
     /** Assets whose folder the app makes itself: the wallpaper, the Office files and the speed-up script. */
     private static boolean creates(String name) {
-        return name.equals("forhernt-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.");
+        return name.equals("nativent-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.");
     }
 
     /** Whether this file belongs in the root: its folder exists, or it is one whose folder can be made. */

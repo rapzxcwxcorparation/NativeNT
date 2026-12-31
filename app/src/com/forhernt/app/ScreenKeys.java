@@ -80,7 +80,7 @@ final class ScreenKeys {
         read();
     }
 
-    /** From what was kept: also another window of ForHerNT may have changed it. */
+    /** From what was kept: also another window of NativeNT may have changed it. */
     void read() {
         release();
         for (Key k : keys) frame.removeView(k);

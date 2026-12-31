@@ -74,7 +74,7 @@ bool gpu_begin(const char* at, const char* program, const char* shared) {
     g_program = strdup(program), g_shared = strdup(shared);
     // What the driver has made of the programs' shaders, for the next time.
     char cache[1024];
-    snprintf(cache, sizeof cache, "%s/Library/Caches/ForHerNT", getenv("HOME") ?: "/tmp");
+    snprintf(cache, sizeof cache, "%s/Library/Caches/NativeNT", getenv("HOME") ?: "/tmp");
     mkdir(cache, 0700);
     strlcat(cache, "/gpu.cache", sizeof cache);
     setenv("POCKETNT_GPU_CACHE", cache, 0);

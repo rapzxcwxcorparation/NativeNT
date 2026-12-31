@@ -78,10 +78,10 @@ const GLubyte* APIENTRY GetString(GLenum what) {
     static const std::string all = [] { std::string s; for (auto e : extensions) s += s.empty() ? "" : " ", s += e; return s; }();
     const char* s = nullptr;
     switch (what) {
-    case GL_VENDOR: s = "ForHerNT"; break;
+    case GL_VENDOR: s = "NativeNT"; break;
     case GL_RENDERER: s = name.c_str(); break;
-    case GL_VERSION: s = "3.3.0 ForHerNT"; break;
-    case GL_SHADING_LANGUAGE_VERSION: s = "3.30 ForHerNT"; break;
+    case GL_VERSION: s = "3.3.0 NativeNT"; break;
+    case GL_SHADING_LANGUAGE_VERSION: s = "3.30 NativeNT"; break;
     case GL_EXTENSIONS: if (c->core) c->fail(GL_INVALID_ENUM); else s = all.c_str(); break;
     default: c->fail(GL_INVALID_ENUM);
     }

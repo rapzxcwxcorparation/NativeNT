@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/images/banner.svg" alt="ForHerNT banner" width="100%">
+  <img src="docs/images/banner.svg" alt="NativeNT banner" width="100%">
 
   <h3>Run genuine Windows 11 on Android, Linux and Mac.</h3>
 
@@ -7,11 +7,11 @@
   and Apple-silicon Macs. One user-mode NT kernel, three platforms.</p>
 
   <p>
-    <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest/download/ForHerNT.apk">
-      <img src="https://img.shields.io/badge/Download-ForHerNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download ForHerNT.apk">
+    <a href="https://github.com/rapzxcwxcorparation/NativeNT/releases/latest/download/NativeNT.apk">
+      <img src="https://img.shields.io/badge/Download-NativeNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download NativeNT.apk">
     </a>
-    <a href="https://github.com/rapzxcwxcorparation/ForHerNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.7-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+    <a href="https://github.com/rapzxcwxcorparation/NativeNT/releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.8-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,15 +26,15 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.7-111111?style=flat-square" alt="Version 0.5.7">
+    <img src="https://img.shields.io/badge/version-0.5.8-111111?style=flat-square" alt="Version 0.5.8">
   </p>
 </div>
 
 ## Overview
 
-ForHerNT runs unmodified Windows 11 and Windows programs with a user-mode NT kernel. On Android and Linux the kernel and
+NativeNT runs unmodified Windows 11 and Windows programs with a user-mode NT kernel. On Android and Linux the kernel and
 programs are ordinary processes of the system; on an Apple-silicon Mac they run in a tiny Linux virtual machine that
-ForHerNT brings along. Microsoft's own DLLs do the Windows work while ForHerNT answers their system calls.
+NativeNT brings along. Microsoft's own DLLs do the Windows work while NativeNT answers their system calls.
 
 - **Real Windows, not an emulator.** Code runs on the processor: ARM64 natively, x64 and 32-bit natively on x64
   Linux, and everything else through Windows 11 for Arm's Prism translation layer.
@@ -42,14 +42,14 @@ ForHerNT brings along. Microsoft's own DLLs do the Windows work while ForHerNT a
   for the kernel layer; no Windows VM and no root anywhere.
 - **Stock or Tiny11 on Android.** Pick Microsoft's official Windows 11 Pro for Arm image or NTDEV's lightweight
   Tiny11 25H2 Arm64.
-- **Desktop builds.** A Linux window app and command for ARM64/x64, and `ForHerNT.app` plus command for Apple-silicon
+- **Desktop builds.** A Linux window app and command for ARM64/x64, and `NativeNT.app` plus command for Apple-silicon
   Macs, sharing one Windows installation per computer.
 - **Built for touch.** On-screen keyboard, virtual mouse, gestures, display scaling and persistent input switches.
 - **Background and lock-screen ready.** Setup and Windows keep running when you leave the app, turn the screen off or
   lock the phone; the desktop is shown over the lock screen when the screen wakes.
 - **One identity.** Monochrome launcher icon, loading screen, notification icon, shell accent and branded wallpaper.
 
-ForHerNT is an independent fork of [PocketNT](https://github.com/everettjf/PocketNT) with its own name, package
+NativeNT is an independent fork of [PocketNT](https://github.com/everettjf/PocketNT) with its own name, package
 (`com.forhernt.app`), icons, visual identity and setup experience. It is not PocketNT and is not endorsed by or
 affiliated with the upstream project.
 
@@ -57,10 +57,10 @@ affiliated with the upstream project.
 
 | Step | Action |
 | :---: | --- |
-| **1** | [Download `ForHerNT.apk`](https://github.com/rapzxcwxcorparation/ForHerNT/releases/latest/download/ForHerNT.apk) and open it on the phone. Allow installation from the browser or file manager if Android asks. |
+| **1** | [Download `NativeNT.apk`](https://github.com/rapzxcwxcorparation/NativeNT/releases/latest/download/NativeNT.apk) and open it on the phone. Allow installation from the browser or file manager if Android asks. |
 | **2** | Choose **Windows 11** (official Microsoft image) or **Tiny11** (English-only community image). |
-| **3** | **Can this phone run Windows?** checks Android version, ARM64, 4 KB pages, memory, free storage and GPU before anything is downloaded. Then accept the license and tap **Download and install** — or tap **I have the ISO file** to use a `.iso` already in `Download/ForHerNT`; the picker opens there and selects it. |
-| **4** | Wait for download, verification and installation. You can switch apps, lock the phone or swipe ForHerNT away; setup continues and opens the desktop automatically when it finishes. |
+| **3** | **Can this phone run Windows?** checks Android version, ARM64, 4 KB pages, memory, free storage and GPU before anything is downloaded. Then accept the license and tap **Download and install** — or tap **I have the ISO file** to use a `.iso` already in `Download/NativeNT`; the picker opens there and selects it. |
+| **4** | Wait for download, verification and installation. You can switch apps, lock the phone or swipe NativeNT away; setup continues and opens the desktop automatically when it finishes. |
 
 > **First desktop start:** Windows creates its user profile on first launch, so the first boot takes a little longer.
 
@@ -68,18 +68,18 @@ affiliated with the upstream project.
 
 | Platform | Download and run | Needs |
 | --- | --- | --- |
-| **Linux ARM64** | `ForHerNT-0.5.3-linux-arm64.tar.gz` → unpack → `./forhernt-desktop` | ARM64 Linux, 4 KB memory pages, glibc 2.35+, X11 or Wayland |
-| **Linux x64** | `ForHerNT-0.5.3-linux-x64.tar.gz` → unpack → `./forhernt-desktop` | x64 Linux, 4 KB pages, glibc 2.35+, X11 or Wayland |
-| **macOS** | `ForHerNT-0.5.3-macos-arm64.zip` → unpack → move `ForHerNT.app` to Applications → open | Apple-silicon Mac, macOS 14 or newer |
+| **Linux ARM64** | `NativeNT-0.5.3-linux-arm64.tar.gz` → unpack → `./nativent-desktop` | ARM64 Linux, 4 KB memory pages, glibc 2.35+, X11 or Wayland |
+| **Linux x64** | `NativeNT-0.5.3-linux-x64.tar.gz` → unpack → `./nativent-desktop` | x64 Linux, 4 KB pages, glibc 2.35+, X11 or Wayland |
+| **macOS** | `NativeNT-0.5.3-macos-arm64.zip` → unpack → move `NativeNT.app` to Applications → open | Apple-silicon Mac, macOS 14 or newer |
 
-All three archives are on the [releases page](https://github.com/rapzxcwxcorparation/ForHerNT/releases). The first
+All three archives are on the [releases page](https://github.com/rapzxcwxcorparation/NativeNT/releases). The first
 launch asks for the Windows language and Microsoft's terms, then downloads and installs Microsoft's official Windows 11
 Pro for Arm image. Tiny11 is currently selectable in the Android app only.
 
-- **Linux:** `./forhernt-desktop --menu` adds ForHerNT to the application menu; `./forhernt cmd.exe /c ver` runs
+- **Linux:** `./nativent-desktop --menu` adds NativeNT to the application menu; `./nativent cmd.exe /c ver` runs
   console programs from a terminal. Full guide: [Linux](docs/linux.md).
-- **macOS:** the app and the bundled `forhernt` command share
-  `~/Library/Application Support/ForHerNT/windows.img`. Full guide: [macOS](docs/macos.md).
+- **macOS:** the app and the bundled `nativent` command share
+  `~/Library/Application Support/NativeNT/windows.img`. Full guide: [macOS](docs/macos.md).
 - **Space:** about 14 GB free on Linux, 16 GB on macOS, while Windows is installed.
 
 ## Choose your Windows image
@@ -97,11 +97,11 @@ Pro for Arm image. Tiny11 is currently selectable in the Android app only.
 | **Office LTSC 2021** | Yes, with the 32-bit add-on | No (its setup is a 32-bit program) |
 | **Included apps** | Full Windows | No Edge, no OneDrive setup, fewer built-in apps |
 
-In the Android app, both options install into `storage/Download/ForHerNT/`. ForHerNT verifies the exact size and
+In the Android app, both options install into `storage/Download/NativeNT/`. NativeNT verifies the exact size and
 checksum before installing anything. Other images are rejected by the stock app; the native `pntsetup` tool can unpack
 other ARM64 Windows 11 Pro images from a shell. The Linux and macOS betas currently use Microsoft's official image only.
 
-> Tiny11 is a community project by NTDEV and is not affiliated with or endorsed by Microsoft or ForHerNT. A valid
+> Tiny11 is a community project by NTDEV and is not affiliated with or endorsed by Microsoft or NativeNT. A valid
 > Windows 11 license is required in both cases. All official links and hashes are listed in
 > [The Windows image](docs/windows-image.md).
 
@@ -132,12 +132,17 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
 - Sound playback and recording through Android's audio system, with a **Volume** tile (0–200 %, default 100 % already boosted)
   and a soft limiter so Windows programs sound louder without cracking.
-- **Phone camera in Windows programs:** the phone's front camera appears to Windows as a virtual camera ("ForHerNT Camera")
+- **Phone camera in Windows programs:** the phone's front camera appears to Windows as a virtual camera ("NativeNT Camera")
   at 720p, readable by Camera, browsers, Zoom, Teams and other Media Foundation programs. It asks Android for camera permission
   the first time a program opens it; the picture is upright for any sensor orientation and mirrored like a webcam, and
-  `C:\ProgramData\ForHerNT\camera.log` records registration and frame-server requests.
+  `C:\ProgramData\NativeNT\camera.log` records registration and frame-server requests.
 - **Updates keep your Windows:** installed programs in Program Files, Program Files (x86), ProgramData and user data survive app
-  updates and reinstalling Windows, and ForHerNT's own files plus the desktop's Office and speed-up `.bat` files are restored if missing.
+  updates and reinstalling Windows, and NativeNT's own files plus the desktop's Office and speed-up `.bat` files are restored if missing.
+- **One-tap Office for college:** **Get programs** lists Microsoft Office LTSC 2021 (Word, Excel, PowerPoint) first under *For college*;
+  it checks for 32-bit program support, offers to add it, and starts the Office installer inside Windows. It shows *installed* once
+  Word, Excel or PowerPoint is found.
+- **New monochrome desktop:** flowing graphite contour wallpaper with the NativeNT heart-prompt mark and wordmark; the old wallpaper is
+  replaced on update.
 - **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
   There is a *Shared* shortcut in the Start menu.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
@@ -157,17 +162,18 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - Exact size and hash checks: SHA-256 for Microsoft images, SHA-1 + MD5 for Tiny11.
 - Lite root by default — File Explorer, Command Prompt, PowerShell, Task Manager, Registry Editor, Control Panel
   and Character Map, without Edge or the 32-bit part.
-- Local image picker that opens `Download/ForHerNT` and selects the ISO or ESD already there; copied official link and
+- Local image picker that opens `Download/NativeNT` and selects the ISO or ESD already there; copied official link and
   `rootfs.tar` import for advanced testing.
 
 **Desktop (beta)**
 
-- **Linux ARM64 and x64:** native `forhernt` command and `forhernt-desktop` window app with clipboard, input methods,
+- **Linux ARM64 and x64:** native `nativent` command and `nativent-desktop` window app with clipboard, input methods,
   PipeWire/PulseAudio/ALSA sound, and Direct3D 11, OpenGL 3.3 and optional Vulkan through the system GPU.
-- **macOS on Apple silicon:** `ForHerNT.app` (`com.forhernt.mac`) and a bundled `forhernt` command share one Windows
+- **macOS on Apple silicon:** `NativeNT.app` (`com.forhernt.mac`) and a bundled `nativent` command share one Windows
   disk, with a tiny libkrun Linux VM, Metal-backed graphics and updater built in.
-- **ForHerNT naming throughout:** `ForHerNT.app`, `forhernt`, `forhernt-desktop`, `~/.local/state/forhernt` on Linux,
-  and `ForHerNT` folders under `~/Library` on macOS. Internal `POCKETNT_*` variables remain for compatibility.
+- **NativeNT naming throughout:** `NativeNT.app`, `nativent`, `nativent-desktop`, `~/.local/state/nativent` on Linux,
+  and `NativeNT` folders under `~/Library` on macOS. Internal `POCKETNT_*` variables, the Android package `com.forhernt.app`
+  and existing data folders migrate to `ProgramData/NativeNT` so installed updates and programs keep working.
 
 **Phone experience**
 
@@ -182,7 +188,7 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - Programs as Android windows or on the full desktop, with home-screen shortcuts.
 - Phone storage as drive D:, USB optical drives as drive E:, and shared clipboard.
 
-## Using ForHerNT
+## Using NativeNT
 
 On Android, the gestures below drive Windows.
 
@@ -201,7 +207,7 @@ More guides: [Linux](docs/linux.md) · [macOS](docs/macos.md) · [Android instal
 
 ## How it works
 
-![ForHerNT architecture](docs/images/architecture.svg)
+![NativeNT architecture](docs/images/architecture.svg)
 
 1. **Load:** `ntdll.dll` and the program are mapped as Windows would map them; Microsoft's own loader does the rest.
 2. **Translate:** x64 Windows DLLs use a second view for x64 callers, still ARM64 code; only the program's own code
@@ -209,7 +215,7 @@ More guides: [Linux](docs/linux.md) · [macOS](docs/macos.md) · [Android instal
 3. **System calls:** each call raises a signal; the kernel serves it using call numbers read from the DLLs at startup.
 4. **Processes:** every Windows process is an Android process; registry, window state and shared kernel objects
    live in memory mapped by all of them, and common DLLs are mapped once.
-5. **Desktop and graphics:** Microsoft's folder windows and icons are Microsoft code; ForHerNT provides Start, the
+5. **Desktop and graphics:** Microsoft's folder windows and icons are Microsoft code; NativeNT provides Start, the
    taskbar and notifications. Direct3D loads the display driver, which draws with Vulkan.
 
 See [Architecture](docs/architecture.md) for the detailed design. Those documents originate from upstream PocketNT;
@@ -219,10 +225,10 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.7` (versionCode `61`) |
+| **Version** | `0.5.8` (versionCode `62`) |
 | **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
 | **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
-| **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the ForHerNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
+| **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
 | **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
@@ -248,7 +254,7 @@ export PATH="/path/to/zig:$PATH"
 ./scripts/build_driver.sh                # Direct3D, audio, SxS, UI, GL, Vulkan and camera DLLs (arm64 / x64 / x86) + pntcam.exe
 
 # Build everything and package the APK
-./scripts/build_apk.sh                   # -> build-apk/ForHerNT.apk
+./scripts/build_apk.sh                   # -> build-apk/NativeNT.apk
 ```
 
 | Variable | Purpose |
@@ -265,13 +271,13 @@ On Windows, run the scripts from Git Bash and point paths at directories mounted
 
 ```bash
 # Linux, on Linux with Docker (kernel, drivers and shell built first)
-./linux/build_desktop.sh arm64 && ./scripts/pack_linux.sh arm64   # -> build/ForHerNT-*-linux-arm64.tar.gz
+./linux/build_desktop.sh arm64 && ./scripts/pack_linux.sh arm64   # -> build/NativeNT-*-linux-arm64.tar.gz
 CPU=x64 ./scripts/build_kernel.sh
-./linux/build_desktop.sh x64 && ./scripts/pack_linux.sh x64       # -> build/ForHerNT-*-linux-x64.tar.gz
+./linux/build_desktop.sh x64 && ./scripts/pack_linux.sh x64       # -> build/NativeNT-*-linux-x64.tar.gz
 
 # macOS, on an Apple-silicon Mac with Docker, Rust and Go
 ./macos/build_linux.sh && ./macos/build_guest.sh && ./macos/build_host.sh
-./scripts/pack_macos.sh                                            # -> build/ForHerNT.app, build/ForHerNT-*-macos-arm64.zip
+./scripts/pack_macos.sh                                            # -> build/NativeNT.app, build/NativeNT-*-macos-arm64.zip
 ```
 
 ```bash
@@ -330,23 +336,23 @@ pntsetup verify  IMAGE EDITION DIR
   pieces bundled with the macOS desktop build.
 - **Google** and the **Android Open Source Project** for the platform, NDK and tooling.
 - **Zig**, **CMake**, **Ninja** and the open-source tools used to build the native components.
-- Everyone who tests ForHerNT on real devices, reports issues and sends logs.
+- Everyone who tests NativeNT on real devices, reports issues and sends logs.
 
 ## Contributing
 
-Issues and pull requests are welcome on the [ForHerNT repository](https://github.com/rapzxcwxcorparation/ForHerNT).
+Issues and pull requests are welcome on the [NativeNT repository](https://github.com/rapzxcwxcorparation/NativeNT).
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) first. When reporting a problem, use
 the app's *Help and feedback → Report a problem* menu and attach the generated log.
 
 ## License
 
-ForHerNT is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)), with the upstream
-[additional terms](ADDITIONAL-TERMS.md) for the PocketNT name and icon. ForHerNT is the changed version those terms
+NativeNT is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)), with the upstream
+[additional terms](ADDITIONAL-TERMS.md) for the PocketNT name and icon. NativeNT is the changed version those terms
 ask for: a different name, a different icon and application IDs under `com.forhernt` (`com.forhernt.app` on Android,
 `com.forhernt.linux` on Linux, `com.forhernt.mac` on macOS).
 
 The license covers this repository's source code only. Windows and third-party programs have their own licenses; a
 valid Windows 11 license is required. Tiny11 is distributed by its author on archive.org under the terms of its
-upload. ForHerNT is not affiliated with or endorsed by Microsoft, Google, Apple, Canonical, the PocketNT authors or
+upload. NativeNT is not affiliated with or endorsed by Microsoft, Google, Apple, Canonical, the PocketNT authors or
 the Tiny11 author. Windows is a trademark of Microsoft, Android of Google, Mac and macOS of Apple, Ubuntu of
 Canonical, and Linux of Linus Torvalds.

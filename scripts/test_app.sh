@@ -14,7 +14,7 @@ MAIN=$ID/com.forhernt.app.MainActivity
 
 if [ "${NO_BUILD:-0}" != 1 ]; then
     POCKETNT_APP_ID=$ID ./scripts/build_apk.sh >/dev/null || exit 1
-    adb install -r build-apk/ForHerNT.apk >/dev/null || exit 1
+    adb install -r build-apk/NativeNT.apk >/dev/null || exit 1
 fi
 if ! adb shell "run-as $ID ls files/rootfs/Windows/System32/ntdll.dll" >/dev/null 2>&1; then
     echo "Windows is not installed in $ID: open it and do that first"
@@ -22,7 +22,7 @@ if ! adb shell "run-as $ID ls files/rootfs/Windows/System32/ntdll.dll" >/dev/nul
 fi
 
 pass=0 fail=0
-said() { adb logcat -d -s ForHerNT:I | grep -a '\[test\]'; }
+said() { adb logcat -d -s NativeNT:I | grep -a '\[test\]'; }
 result() {  # name, what is wrong
     if [ -z "$2" ]; then
         echo "ok   $1"
@@ -140,7 +140,7 @@ if command -v zig >/dev/null; then
     wait_for 'shell$' 40
     more "--es run 'pntshell.exe	run	C:\Windows\Temp\x86.exe'"
     for ((i = 0; i < 20; i++)); do
-        adb logcat -d -s ForHerNT:I | grep 'to Android: x86' >/dev/null && break
+        adb logcat -d -s NativeNT:I | grep 'to Android: x86' >/dev/null && break
         adb shell "run-as $ID grep -aE '\[boot\] C:.Windows.Temp.x86.exe' files/pocketnt.log" 2>/dev/null | grep . >/dev/null && break
         sleep 1
     done

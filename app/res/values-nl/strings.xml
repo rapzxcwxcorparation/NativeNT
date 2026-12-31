@@ -16,7 +16,7 @@
     <string name="language_phone">Zoals op de telefoon</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Welkom bij ForHerNT</string>
+    <string name="language_title">Welkom bij NativeNT</string>
     <string name="language_about">Gebruik programma\'s voor Windows op Arm op je telefoon. Welke taal moet Windows hebben?</string>
     <string name="language_note">Als je de taal later wilt wijzigen, moet Windows opnieuw worden geïnstalleerd.</string>
     <string name="again_title">Windows opnieuw installeren</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Voordat je begint</string>
-    <string name="agree_windows">ForHerNT heeft Windows 11 van Microsoft nodig. Dat is geen onderdeel van deze app.</string>
+    <string name="agree_windows">NativeNT heeft Windows 11 van Microsoft nodig. Dat is geen onderdeel van deze app.</string>
     <string name="agree_space">Voor de installatie is %1$s vrije ruimte nodig. Je hebt %2$s.</string>
     <string name="agree_box">Ik heb een licentie voor Windows 11 en ga akkoord met de licentievoorwaarden van Microsoft.</string>
     <string name="agree_first">Ga akkoord met de voorwaarden om door te gaan.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Windows 11 ophalen</string>
-    <string name="get_about">Windows 11 Pro %1$s voor Arm, %2$s. Voor deze versie is ForHerNT gemaakt.</string>
+    <string name="get_about">Windows 11 Pro %1$s voor Arm, %2$s. Voor deze versie is NativeNT gemaakt.</string>
     <string name="get_change">Taal wijzigen</string>
     <string name="get_download">Downloaden van Microsoft</string>
     <string name="get_download_about">%1$s, wifi aanbevolen</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s van %2$s</string>
     <string name="work_waiting">Wachten op verbinding…</string>
     <string name="net_none">Geen internetverbinding. De download gaat vanzelf verder zodra die terug is.</string>
-    <string name="net_silent">De server antwoordt niet. ForHerNT blijft het proberen.</string>
+    <string name="net_silent">De server antwoordt niet. NativeNT blijft het proberen.</string>
     <string name="net_weak">De verbinding is zwak, dus dit duurt lang. Valt ze weg, dan blijft bewaard wat al is gedownload.</string>
     <string name="net_retry">Opnieuw proberen</string>
     <string name="work_pause">Pauzeren</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Er is geen verbinding met de server van Microsoft. Wat al is gedownload, blijft bewaard.</string>
-    <string name="error_gone">Microsoft biedt dit bestand niet meer aan. Een nieuwere versie van ForHerNT weet misschien waar een ander bestand te vinden is. Als je het ESD-bestand hebt, kun je dat gebruiken.</string>
+    <string name="error_gone">Microsoft biedt dit bestand niet meer aan. Een nieuwere versie van NativeNT weet misschien waar een ander bestand te vinden is. Als je het ESD-bestand hebt, kun je dat gebruiken.</string>
     <string name="error_space">Er is niet genoeg ruimte: %1$s nodig, %2$s vrij.</string>
     <string name="error_space_button">Opslaginstellingen</string>
-    <string name="error_other_file">ForHerNT kan dit bestand niet gebruiken. Er is een ESD-bestand nodig van Windows 11 %1$s voor Arm, in een van de talen die hier worden aangeboden. Met ‘Link kopiëren’ krijg je het adres.</string>
+    <string name="error_other_file">NativeNT kan dit bestand niet gebruiken. Er is een ESD-bestand nodig van Windows 11 %1$s voor Arm, in een van de talen die hier worden aangeboden. Met ‘Link kopiëren’ krijg je het adres.</string>
     <string name="error_damaged">Het bestand is beschadigd. Download het opnieuw.</string>
     <string name="error_open">Het bestand kan niet worden geopend.</string>
     <string name="error_no_chooser">Deze telefoon heeft geen app om bestanden mee te kiezen.</string>
     <string name="error_no_browser">Er is geen browser. De pagina is %1$s</string>
     <string name="error_setup">De installatie is gestopt: %1$s</string>
-    <string name="setup_killed">Android heeft de installatie bij de stap ‘%1$s’ beëindigd, waarschijnlijk om geheugen vrij te maken. Sluit andere apps, sluit de telefoon aan op de lader, houd ForHerNT op de voorgrond en start de installatie opnieuw. Wat gedownload is, blijft bewaard.</string>
+    <string name="setup_killed">Android heeft de installatie bij de stap ‘%1$s’ beëindigd, waarschijnlijk om geheugen vrij te maken. Sluit andere apps, sluit de telefoon aan op de lader, houd NativeNT op de voorgrond en start de installatie opnieuw. Wat gedownload is, blijft bewaard.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Menu tonen of verbergen</string>
     <string name="bar_hint">Tik hier voor het menu: toetsenbord, programma\'s en meer</string>
     <string name="bar_awake">Scherm aan houden</string>
     <string name="x86_title">Een 32-bits programma</string>
-    <string name="x86_about">%1$s is een 32-bits programma (x86). Wat Windows daarvoor nodig heeft, staat nog niet op deze telefoon. Het kan worden toegevoegd.\n\nVaak is alleen het installatieprogramma 32-bits en het programma erin niet. ForHerNT kan het programma er ook uithalen en starten.</string>
+    <string name="x86_about">%1$s is een 32-bits programma (x86). Wat Windows daarvoor nodig heeft, staat nog niet op deze telefoon. Het kan worden toegevoegd.\n\nVaak is alleen het installatieprogramma 32-bits en het programma erin niet. NativeNT kan het programma er ook uithalen en starten.</string>
     <string name="x86_unpack">Programma uitpakken</string>
     <string name="missing_title">Er ontbreekt een bestand</string>
     <string name="missing_about">%1$s kan niet starten, omdat het %2$s nodig heeft en dat bestand niet is gevonden.\n\nAls je het programma naar de telefoon hebt gekopieerd, kopieer dan de hele map. Hoort het bestand bij andere software die het programma nodig heeft, installeer die dan eerst.</string>
-    <string name="awake_on">Het scherm blijft aan zolang ForHerNT open is.</string>
+    <string name="awake_on">Het scherm blijft aan zolang NativeNT open is.</string>
     <string name="awake_off">Het scherm gaat uit zoals ingesteld in Android, maar niet zolang een programma, zoals een videospeler, het nodig heeft.</string>
     <string name="bar_keyboard">Toetsenbord</string>
     <string name="keyboard_button">Toetsenbordknop op het scherm</string>
     <string name="keyboard_back">Terug van Android opent het toetsenbord</string>
-    <string name="keyboard_back_on">Terug opent nu het toetsenbord. Met Home van Android verlaat u ForHerNT.</string>
+    <string name="keyboard_back_on">Terug opent nu het toetsenbord. Met Home van Android verlaat u NativeNT.</string>
     <string name="screen_keys">Toetsen op het scherm</string>
     <string name="screen_keys_place">Plaatsen</string>
     <string name="screen_keys_hide">Verbergen</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Windows is gestopt</string>
     <string name="lost_about">De sessie is onverwacht beëindigd. De details staan in een rapport.</string>
     <string name="lost_killed">Android heeft Windows afgesloten om geheugen vrij te maken of omdat er te veel processen waren. Het kan helpen om andere apps te sluiten en minder programma\'s tegelijk te openen. Gebeurt het vaak, zet dan ‘Beperkingen voor onderliggende processen uitzetten’ aan in de ontwikkelaarsopties van Android, als je telefoon die optie heeft.</string>
-    <string name="lost_forbidden">Android staat op deze telefoon iets niet toe dat ForHerNT nodig heeft. Meld het, zodat het kan worden opgelost.</string>
-    <string name="lost_crashed">ForHerNT is gecrasht (signaal %1$d). Meld het, zodat het kan worden opgelost.</string>
-    <string name="lost_fatal">ForHerNT kan niet doorgaan: %1$s</string>
+    <string name="lost_forbidden">Android staat op deze telefoon iets niet toe dat NativeNT nodig heeft. Meld het, zodat het kan worden opgelost.</string>
+    <string name="lost_crashed">NativeNT is gecrasht (signaal %1$d). Meld het, zodat het kan worden opgelost.</string>
+    <string name="lost_fatal">NativeNT kan niet doorgaan: %1$s</string>
     <string name="lost_space">De opslag van de telefoon is vol. Windows heeft wat vrije ruimte nodig om te werken.</string>
-    <string name="unfit_pages">Deze telefoon gebruikt geheugenpagina\'s van %1$d KB. Windows heeft pagina\'s van 4 KB nodig, dus ForHerNT werkt hier niet.</string>
+    <string name="unfit_pages">Deze telefoon gebruikt geheugenpagina\'s van %1$d KB. Windows heeft pagina\'s van 4 KB nodig, dus NativeNT werkt hier niet.</string>
     <string name="slow_title">Dit duurt langer dan normaal</string>
     <string name="slow_about">Windows is actief, maar het bureaublad is er nog niet. Op een tragere telefoon kan de eerste keer starten even duren.</string>
     <string name="slow_wait">Blijven wachten</string>
     <string name="gpu_title">De GPU van deze telefoon wordt nog niet ondersteund</string>
     <string name="gpu_about">Het bureaublad en gewone programma\'s werken zoals altijd. Programma\'s die met Direct3D tekenen, zoals Edge en games, zijn trager, omdat de processor voor ze tekent.\n\nEen rapport helpt ons om deze GPU te ondersteunen.</string>
     <string name="lost_again">Opnieuw starten</string>
-    <string name="log_title">Logboek van ForHerNT</string>
+    <string name="log_title">Logboek van NativeNT</string>
     <string name="running">Windows is actief</string>
     <string name="turn_off">Afsluiten</string>
     <string name="channel_setup">Installatie</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">Weer tekenen met de GPU</string>
     <string name="gpu_next_start">Vanaf de volgende start van Windows</string>
 
-    <string name="old_title">ForHerNT vereist Android 10 of hoger</string>
-    <string name="old_about">Dit apparaat heeft Android %1$s. Na een update naar Android 10 of hoger werkt ForHerNT hier wel.</string>
+    <string name="old_title">NativeNT vereist Android 10 of hoger</string>
+    <string name="old_about">Dit apparaat heeft Android %1$s. Na een update naar Android 10 of hoger werkt NativeNT hier wel.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Zoeken naar een nieuwe versie (dit is %1$s)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">Het is een tekstbestand op je telefoon:\n\n%1$s\n\nVoeg het toe aan het laatste veld van het formulier op GitHub: tik op het veld en dan op ‘Paste, drop, or click to add files’. Namen van je bestanden en webadressen zijn eruit gehaald. Je kunt het bestand openen voordat je het verstuurt.</string>
     <string name="report_open">GitHub openen</string>
     <string name="report_copied">Het rapport is gekopieerd. Plak het in het laatste veld van het formulier.</string>
-    <string name="update_title">ForHerNT %1$s is uit</string>
+    <string name="update_title">NativeNT %1$s is uit</string>
     <string name="update_about">Je hebt %1$s. Windows en je bestanden blijven bewaard.</string>
     <string name="update_save">Bij het installeren wordt Windows afgesloten. Sla je werk daar dus eerst op.</string>
     <string name="update_no_news">Het overzicht van wat er nieuw is, kan niet worden geladen. Het staat op de downloadpagina.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">Zoeken naar een nieuwe versie…</string>
     <string name="update_none">Je hebt de nieuwste versie</string>
     <string name="update_unknown">GitHub is niet bereikbaar</string>
-    <string name="update_yours">Dit is ForHerNT %1$s.</string>
-    <string name="update_is_on">ForHerNT zoekt één keer per dag naar een nieuwe versie.</string>
-    <string name="update_is_off">ForHerNT zoekt niet vanzelf naar nieuwe versies.</string>
+    <string name="update_yours">Dit is NativeNT %1$s.</string>
+    <string name="update_is_on">NativeNT zoekt één keer per dag naar een nieuwe versie.</string>
+    <string name="update_is_off">NativeNT zoekt niet vanzelf naar nieuwe versies.</string>
     <string name="update_turn_off">Uitzetten</string>
     <string name="update_turn_on">Aanzetten</string>
     <string name="bar_programs">Programma\'s ophalen</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">Het onderdeel voor 32-bits programma\'s is niet toegevoegd: %1$s</string>
     <string name="add32_working">%1$d%% is klaar.</string>
     <string name="add32_stop">Stoppen</string>
-    <string name="add32_again">Deze Windows-installatie is niet de versie die ForHerNT nu installeert. Kies ‘Windows opnieuw installeren’ voor een versie die 32-bits programma\'s uitvoert.</string>
+    <string name="add32_again">Deze Windows-installatie is niet de versie die NativeNT nu installeert. Kies ‘Windows opnieuw installeren’ voor een versie die 32-bits programma\'s uitvoert.</string>
     <string name="display_res_label">Resolutie: %1$d × %2$d</string>
     <string name="display_res_native">Eigen</string>
     <string name="display_res_custom">Aangepast</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">Ontwikkelaarsopties ontgrendelen</string>
     <string name="kept_phone_about">Tik zeven keer op het buildnummer. Op sommige telefoons staat het onder \"Software-informatie\".</string>
     <string name="kept_developer_about">Een schakelaar in de ontwikkelaarsopties. Windows mag dan zoveel processen hebben als nodig is.</string>
-    <string name="kept_battery">ForHerNT op de achtergrond laten werken</string>
+    <string name="kept_battery">NativeNT op de achtergrond laten werken</string>
     <string name="kept_battery_about">Kies onder Batterij de instelling zonder beperkingen.</string>
     <string name="kept_more">Meer lezen</string>
     <string name="bar_clean">Ruimte vrijmaken</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">Beperkingen voor onderliggende processen uitzetten</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">Vind je ForHerNT leuk?</string>
+    <string name="star_title">Vind je NativeNT leuk?</string>
     <string name="star_why">Het is gratis en open source. Een ster op GitHub moedigt ons aan om door te gaan.</string>
     <string name="star_give">Geef het project een ster</string>
     <string name="star_given">Ik heb er al een gegeven</string>
     <string name="star_asked">Heb je een ster gegeven?</string>
     <string name="star_not_yet">Nog niet</string>
     <string name="star_thanks">Bedankt! Dat betekent veel voor ons.</string>
-    <string name="about">Over ForHerNT</string>
+    <string name="about">Over NativeNT</string>
     <string name="about_version">Versie %1$s</string>
     <string name="about_updates">Zoeken naar een nieuwe versie</string>
     <string name="about_site">Website</string>

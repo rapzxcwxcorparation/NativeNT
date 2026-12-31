@@ -44,7 +44,7 @@ struct pnt_run {
     uint32_t version;    // PNT_VERSION: a machine that another version has started is no use
     uint32_t uid, gid;   // of the user on the Mac, whom the files there belong to
     uint8_t terminal[3];  // whether 0, 1 and 2 are the terminal
-    uint8_t plain;       // the program is one of the Linux, not for the kernel of ForHerNT. 2: it has the connection for itself after PNT_READY
+    uint8_t plain;       // the program is one of the Linux, not for the kernel of NativeNT. 2: it has the connection for itself after PNT_READY
     struct pnt_size size;
     uint32_t arguments, variables;  // the strings: the directory, the arguments, NAME=VALUE
     uint64_t time;       // as PNT_TIME

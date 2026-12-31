@@ -1,10 +1,10 @@
 param(
-    [string]$OfficeDir = (Join-Path $env:ProgramData 'ForHerNT\Office'),
+    [string]$OfficeDir = (Join-Path $env:ProgramData 'NativeNT\Office'),
     [switch]$DryRun,
     [switch]$NoActivate
 )
 
-# Microsoft Office LTSC 2021 Professional Plus for ForHerNT: downloads Microsoft's
+# Microsoft Office LTSC 2021 Professional Plus for NativeNT: downloads Microsoft's
 # Office Deployment Tool, installs only Word, Excel and PowerPoint over the
 # PerpetualVL2021 channel, then activates with the volume licence key through
 # ospp.vbs. Run through "Install Office.bat" on the desktop.
@@ -257,14 +257,14 @@ function Activate-Office([string]$Root) {
     return $false
 }
 
-Say 'ForHerNT - Microsoft Office LTSC 2021 installer' 'White'
+Say 'NativeNT - Microsoft Office LTSC 2021 installer' 'White'
 Say 'Installs Office LTSC 2021 Professional Plus: Word, Excel and PowerPoint only, then activates it.'
 Say 'Needs about 10 GB free and the official Windows 11 image with the 32-bit add-on.'
 
 if (-not (Test-Path -LiteralPath $OfficeDir)) {
     New-Item -ItemType Directory -Path $OfficeDir -Force | Out-Null
 }
-if (-not (Test-Path -LiteralPath $DefaultConfig)) { Fail 'The Office configuration is missing. Update or reinstall ForHerNT.' }
+if (-not (Test-Path -LiteralPath $DefaultConfig)) { Fail 'The Office configuration is missing. Update or reinstall NativeNT.' }
 # The configuration is ours alone: always written fresh, so an old package choice cannot stay behind.
 Copy-Item -LiteralPath $DefaultConfig -Destination $Config -Force
 Say ('Office configuration: Office LTSC 2021 Professional Plus, Word, Excel, PowerPoint (' + $Config + ')') 'DarkGray'
@@ -287,7 +287,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'SysWOW64\ntdll.dll'
     Say ''
     Say '32-bit (x86) program support is not installed in this Windows yet.' 'Yellow'
     Say 'Microsoft''s Office Deployment Tool is a 32-bit program and needs it.' 'Yellow'
-    Say 'On the official Windows 11 image, open the ForHerNT menu, choose "32-bit programs" and add it.' 'Yellow'
+    Say 'On the official Windows 11 image, open the NativeNT menu, choose "32-bit programs" and add it.' 'Yellow'
     Say 'Then run Install Office.bat again. Tiny11 does not include the 32-bit files.' 'Yellow'
     exit 2
 }
@@ -330,7 +330,7 @@ New-Item -ItemType Directory -Path (Join-Path $OfficeDir 'logs') -Force | Out-Nu
 
 Step 'Installing Office LTSC 2021 Professional Plus'
 Say 'Microsoft''s installer runs without a window. This can take about 20 minutes.'
-Say 'Keep ForHerNT on the screen: Android stops the network when it is not.' 'Yellow'
+Say 'Keep NativeNT on the screen: Android stops the network when it is not.' 'Yellow'
 try {
     $p = Start-Process -FilePath $SetupExe -ArgumentList ('/configure "' + $Config + '"') -Wait -PassThru
     $code = $p.ExitCode

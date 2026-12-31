@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes what the Linux of the Mac's virtual machine starts with, in build/macos: linux.files, its four programs, which are
-# guest/init.c the kernel, the setup and the sound of ForHerNT (scripts/build_kernel.sh comes first), and an empty disk.
+# guest/init.c the kernel, the setup and the sound of NativeNT (scripts/build_kernel.sh comes first), and an empty disk.
 # Needs the NDK, as they do, and mke2fs (on a Mac: brew install e2fsprogs).
 set -euo pipefail
 cd "$(dirname "$0")/.."

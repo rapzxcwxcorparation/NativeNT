@@ -1,4 +1,4 @@
-// pntsetup makes a ForHerNT root filesystem from an image of Windows 11, for ARM64 or x64: an ISO, .esd or .wim file. The app runs
+// pntsetup makes a NativeNT root filesystem from an image of Windows 11, for ARM64 or x64: an ISO, .esd or .wim file. The app runs
 // it on the phone; it works on a computer just as well.
 //
 //   pntsetup list IMAGE                                  the editions, one a line, separated by tabs
@@ -179,7 +179,7 @@ void choose_x86(Entry& root, const Node& image, const std::string& lang) {
 }
 
 // Lite unless edge or x86 is asked for: the root keeps the shell, .NET, PowerShell, Task Manager, regedit and the rest of
-// what ForHerNT needs, and leaves out the two biggest optional parts.
+// what NativeNT needs, and leaves out the two biggest optional parts.
 Entry choose(const Node& image, const std::string& lang, const std::string& cpu, bool edge, bool x86) {
     Entry root;
     const Node* system = at(image, "Windows/System32");
@@ -292,9 +292,9 @@ const Wim::Edition& edition(const Wim& wim, const char* index) {
         if (e.index == std::atoi(index)) {
             // The kernel runs the Windows of its own processor. On a computer of another kind this makes roots for both.
 #if defined(__linux__) && defined(__aarch64__)
-            if (e.architecture != 12) fail("This edition is not for ARM64. ForHerNT needs Windows 11 for Arm.");
+            if (e.architecture != 12) fail("This edition is not for ARM64. NativeNT needs Windows 11 for Arm.");
 #elif defined(__linux__) && defined(__x86_64__)
-            if (e.architecture != 9) fail("This edition is not for x64. ForHerNT needs Windows 11 for x64.");
+            if (e.architecture != 9) fail("This edition is not for x64. NativeNT needs Windows 11 for x64.");
 #endif
             if (e.architecture != 12 && e.architecture != 9) fail("This edition is neither for ARM64 nor for x64.");
             return e;

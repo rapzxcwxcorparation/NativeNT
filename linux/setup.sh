@@ -1,13 +1,13 @@
 #!/bin/sh
-# Installs Windows for ForHerNT on a computer with Linux or a Mac: gets the image from Microsoft, checks it and
+# Installs Windows for NativeNT on a computer with Linux or a Mac: gets the image from Microsoft, checks it and
 # unpacks what is needed. No root. docs/linux.md and docs/macos.md (README.md in the archive) describe it.
 #
-# On Linux, Windows is a directory. On a Mac it is a file, the disk of the Linux in which ForHerNT runs there.
+# On Linux, Windows is a directory. On a Mac it is a file, the disk of the Linux in which NativeNT runs there.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 system=$(uname -s)
 if [ "$system" = Darwin ]; then place=--disk usual=$here/windows.img; else place=--root usual=$here/rootfs; fi
-case $here in *.app/Contents/Resources/forhernt) usual="$HOME/Library/Application Support/ForHerNT/windows.img" ;; esac  # that of the app
+case $here in *.app/Contents/Resources/nativent) usual="$HOME/Library/Application Support/NativeNT/windows.img" ;; esac  # that of the app
 
 usage() {
     cat <<EOF
@@ -56,7 +56,7 @@ done
 case $(uname -m) in
     aarch64 | arm64) cpu=12 for=ARM64 ;;
     x86_64) cpu=9 for=x64 ;;
-    *) fail "this computer is $(uname -m). ForHerNT needs an ARM64 or an x64 one." ;;
+    *) fail "this computer is $(uname -m). NativeNT needs an ARM64 or an x64 one." ;;
 esac
 grep -q "$([ $for = x64 ] && echo _x64FRE_ || echo _A64FRE_)" "$here/windows-images.txt" ||
     fail "this archive is for another processor. This computer needs the one for linux-$(echo $for | tr ARM arm)."
@@ -69,7 +69,7 @@ case $system in
         sha256() { sha256sum; }
         tools="awk sha256sum" needs=pntsetup ;;
     Darwin)
-        [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "ForHerNT needs macOS 14 or newer."
+        [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "NativeNT needs macOS 14 or newer."
         [ "$(sysctl -n kern.hv_support 2>/dev/null || echo 0)" = 1 ] || fail "this Mac offers no virtual machines (kern.hv_support), as in most that are virtual themselves."
         sha256() { shasum -a 256; }
         tools="awk shasum" needs=lib/empty.img.gz ;;
@@ -94,8 +94,8 @@ fi
 
 # windows/ goes into the Windows of a disk, and windows32/ into its part for 32-bit programs, which its Linux does.
 drivers_to() {
-    "$here/forhernt" --disk "$1" --linux /init copy "$here/windows" /data/rootfs/Windows/System32 &&
-        "$here/forhernt" --disk "$1" --linux /init copy "$here/windows32" /data/rootfs/Windows/SysWOW64 && "$here/forhernt" --disk "$1" --stop
+    "$here/nativent" --disk "$1" --linux /init copy "$here/windows" /data/rootfs/Windows/System32 &&
+        "$here/nativent" --disk "$1" --linux /init copy "$here/windows32" /data/rootfs/Windows/SysWOW64 && "$here/nativent" --disk "$1" --stop
 }
 drivers_into() {  # Windows, and the name it has or gets: the window's program looks there for whether they are those of this archive
     cp "$here"/windows/* "$1/Windows/System32/"
@@ -105,7 +105,7 @@ drivers_into() {  # Windows, and the name it has or gets: the window's program l
 if [ $update = 1 ]; then
     [ -e "$root" ] || fail "there is no Windows in $root."
     if [ "$system" = Darwin ]; then
-        "$here/forhernt" --disk "$root" --stop && drivers_to "$root" || fail "the drivers were not updated."
+        "$here/nativent" --disk "$root" --stop && drivers_to "$root" || fail "the drivers were not updated."
     else
         drivers_into "$root" "$root"
     fi
@@ -116,7 +116,7 @@ fi
 
 if [ $accepted = 0 ]; then
     [ -t 0 ] || fail "Windows is Microsoft's. If you have a license for Windows 11 and accept Microsoft's license terms, add --accept-license."
-    echo "ForHerNT contains no Windows. This gets it from Microsoft, whose license terms apply to it."
+    echo "NativeNT contains no Windows. This gets it from Microsoft, whose license terms apply to it."
     printf "I have a license for Windows 11 and accept Microsoft's license terms (yes/no): "
     read -r answer
     [ "$answer" = yes ] || fail "nothing was installed."
@@ -130,7 +130,7 @@ if [ -n "$image" ]; then
     image=$(cd "$(dirname "$image")" && pwd)/$(basename "$image")
     sum=$(sha256 <"$image" | cut -d' ' -f1)
     cut -f4 "$here/windows-images.txt" | grep -qx "$sum" ||
-        fail "$image is not one of the images ForHerNT is made for (docs/windows-image.md), or it is damaged."
+        fail "$image is not one of the images NativeNT is made for (docs/windows-image.md), or it is damaged."
     keep=1
 else
     line=$(awk -F'\t' -v l="$language" '$1 == l' "$here/windows-images.txt")
@@ -170,7 +170,7 @@ part=$root.part
 if [ "$system" = Darwin ]; then
     # An empty file system. The Linux gives it all the room of the file, which takes no more of the Mac's than is in it.
     windows=/data/rootfs
-    on_disk() { POCKETNT_IDLE=5 "$here/forhernt" --disk "$part" "$@"; }
+    on_disk() { POCKETNT_IDLE=5 "$here/nativent" --disk "$part" "$@"; }
     unpacker() { on_disk --linux /pntsetup "$@"; }
     clear_part() {
         [ ! -f "$part" ] || on_disk --stop 2>/dev/null || true
@@ -219,4 +219,4 @@ trap - INT TERM
 [ $keep = 1 ] || rm -f "$image" "$image.progress"
 
 echo "Windows is in $root. Try it:"
-if [ "$root" = "$usual" ]; then echo "    $here/forhernt cmd.exe /c ver"; else echo "    $here/forhernt $place $root cmd.exe /c ver"; fi
+if [ "$root" = "$usual" ]; then echo "    $here/nativent cmd.exe /c ver"; else echo "    $here/nativent $place $root cmd.exe /c ver"; fi

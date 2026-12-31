@@ -16,7 +16,7 @@
     <string name="language_phone">Ikut bahasa telefon</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Selamat datang ke ForHerNT</string>
+    <string name="language_title">Selamat datang ke NativeNT</string>
     <string name="language_about">Jalankan program Windows untuk Arm pada telefon anda. Windows patut menggunakan bahasa apa?</string>
     <string name="language_note">Untuk menukarnya kemudian, Windows perlu dipasang semula.</string>
     <string name="again_title">Pasang semula Windows</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Sebelum anda bermula</string>
-    <string name="agree_windows">ForHerNT memerlukan Windows 11 daripada Microsoft. Windows bukan sebahagian daripada apl ini.</string>
+    <string name="agree_windows">NativeNT memerlukan Windows 11 daripada Microsoft. Windows bukan sebahagian daripada apl ini.</string>
     <string name="agree_space">Persediaan memerlukan %1$s ruang kosong. Anda ada %2$s.</string>
     <string name="agree_box">Saya mempunyai lesen Windows 11 dan menerima terma lesen Microsoft.</string>
     <string name="agree_first">Terima terma untuk meneruskan.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Dapatkan Windows 11</string>
-    <string name="get_about">Windows 11 Pro %1$s untuk Arm, %2$s. ForHerNT dibuat untuk versi ini.</string>
+    <string name="get_about">Windows 11 Pro %1$s untuk Arm, %2$s. NativeNT dibuat untuk versi ini.</string>
     <string name="get_change">Tukar bahasa</string>
     <string name="get_download">Muat turun daripada Microsoft</string>
     <string name="get_download_about">%1$s, Wi-Fi disyorkan</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s daripada %2$s</string>
     <string name="work_waiting">Menunggu sambungan…</string>
     <string name="net_none">Tiada sambungan internet. Muat turun akan bersambung sendiri apabila ia kembali.</string>
-    <string name="net_silent">Pelayan tidak menjawab. ForHerNT terus mencuba.</string>
+    <string name="net_silent">Pelayan tidak menjawab. NativeNT terus mencuba.</string>
     <string name="net_weak">Sambungan lemah, jadi ini mengambil masa. Jika terputus, bahagian yang sudah dimuat turun disimpan.</string>
     <string name="net_retry">Cuba lagi</string>
     <string name="work_pause">Jeda</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Tiada sambungan ke pelayan Microsoft. Bahagian yang sudah dimuat turun disimpan.</string>
-    <string name="error_gone">Microsoft tidak lagi menawarkan fail ini. ForHerNT yang lebih baharu mungkin tahu tempat untuk mendapatkan fail lain. Jika anda ada fail ESD, anda boleh menggunakannya.</string>
+    <string name="error_gone">Microsoft tidak lagi menawarkan fail ini. NativeNT yang lebih baharu mungkin tahu tempat untuk mendapatkan fail lain. Jika anda ada fail ESD, anda boleh menggunakannya.</string>
     <string name="error_space">Ruang tidak mencukupi: %1$s diperlukan, %2$s kosong.</string>
     <string name="error_space_button">Tetapan storan</string>
-    <string name="error_other_file">ForHerNT tidak dapat menggunakan fail ini. Fail yang diperlukan ialah fail ESD Windows 11 %1$s untuk Arm dalam salah satu bahasa yang ditawarkan di sini; “Salin pautan” memberikan alamatnya.</string>
+    <string name="error_other_file">NativeNT tidak dapat menggunakan fail ini. Fail yang diperlukan ialah fail ESD Windows 11 %1$s untuk Arm dalam salah satu bahasa yang ditawarkan di sini; “Salin pautan” memberikan alamatnya.</string>
     <string name="error_damaged">Fail ini rosak. Sila muat turun semula.</string>
     <string name="error_open">Fail tidak dapat dibuka.</string>
     <string name="error_no_chooser">Telefon ini tiada apl untuk memilih fail.</string>
     <string name="error_no_browser">Tiada penyemak imbas. Alamat halaman itu ialah %1$s</string>
     <string name="error_setup">Persediaan terhenti: %1$s</string>
-    <string name="setup_killed">Android menamatkan persediaan pada langkah “%1$s”, kemungkinan besar untuk mengosongkan memori. Tutup apl lain, sambungkan telefon ke pengecas, kekalkan ForHerNT di hadapan dan mulakan semula. Apa yang telah dimuat turun masih disimpan.</string>
+    <string name="setup_killed">Android menamatkan persediaan pada langkah “%1$s”, kemungkinan besar untuk mengosongkan memori. Tutup apl lain, sambungkan telefon ke pengecas, kekalkan NativeNT di hadapan dan mulakan semula. Apa yang telah dimuat turun masih disimpan.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Tunjukkan atau sembunyikan menu</string>
     <string name="bar_hint">Ketik di sini untuk menu: papan kekunci, program dan banyak lagi</string>
     <string name="bar_awake">Biarkan skrin hidup</string>
     <string name="x86_title">Program 32-bit</string>
-    <string name="x86_about">%1$s ialah program 32-bit (x86). Komponen yang diperlukan oleh Windows untuk program seperti ini belum ada pada telefon ini. Komponen itu boleh ditambah.\n\nSelalunya hanya pemasang yang 32-bit, bukan program di dalamnya. ForHerNT juga boleh mengeluarkan program itu dan memulakannya.</string>
+    <string name="x86_about">%1$s ialah program 32-bit (x86). Komponen yang diperlukan oleh Windows untuk program seperti ini belum ada pada telefon ini. Komponen itu boleh ditambah.\n\nSelalunya hanya pemasang yang 32-bit, bukan program di dalamnya. NativeNT juga boleh mengeluarkan program itu dan memulakannya.</string>
     <string name="x86_unpack">Keluarkan program</string>
     <string name="missing_title">Satu fail tiada</string>
     <string name="missing_about">%1$s tidak dapat dimulakan kerana memerlukan %2$s, dan fail ini tidak ditemukan.\n\nJika anda menyalin program itu ke telefon, salin seluruh foldernya. Jika fail itu milik perisian lain yang diperlukan oleh program tersebut, pasang perisian itu dahulu.</string>
-    <string name="awake_on">Skrin kekal hidup selagi ForHerNT dibuka.</string>
+    <string name="awake_on">Skrin kekal hidup selagi NativeNT dibuka.</string>
     <string name="awake_off">Skrin akan mati mengikut tetapan Android, tetapi tidak semasa program seperti pemain video memerlukannya.</string>
     <string name="bar_keyboard">Papan kekunci</string>
     <string name="keyboard_button">Butang papan kekunci pada skrin</string>
     <string name="keyboard_back">Kembali Android membuka papan kekunci</string>
-    <string name="keyboard_back_on">Kini Kembali membuka papan kekunci. Untuk keluar daripada ForHerNT, gunakan Laman Utama Android.</string>
+    <string name="keyboard_back_on">Kini Kembali membuka papan kekunci. Untuk keluar daripada NativeNT, gunakan Laman Utama Android.</string>
     <string name="screen_keys">Kekunci pada skrin</string>
     <string name="screen_keys_place">Susun</string>
     <string name="screen_keys_hide">Sembunyikan</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Windows terhenti</string>
     <string name="lost_about">Sesi tamat secara tidak dijangka. Butirannya ada dalam laporan.</string>
     <string name="lost_killed">Android menamatkan Windows untuk mengosongkan memori atau kerana prosesnya terlalu banyak. Menutup apl lain dan membuka lebih sedikit program serentak mungkin membantu. Jika ini kerap berlaku, hidupkan “Lumpuhkan sekatan proses anak” (Disable child process restrictions) dalam pilihan pembangun Android, jika ada pada telefon anda.</string>
-    <string name="lost_forbidden">Android pada telefon ini melarang sesuatu yang diperlukan oleh ForHerNT. Sila laporkan supaya perkara ini dapat dibaiki.</string>
-    <string name="lost_crashed">ForHerNT ranap (isyarat %1$d). Sila laporkan supaya perkara ini dapat dibaiki.</string>
-    <string name="lost_fatal">ForHerNT tidak dapat diteruskan: %1$s</string>
+    <string name="lost_forbidden">Android pada telefon ini melarang sesuatu yang diperlukan oleh NativeNT. Sila laporkan supaya perkara ini dapat dibaiki.</string>
+    <string name="lost_crashed">NativeNT ranap (isyarat %1$d). Sila laporkan supaya perkara ini dapat dibaiki.</string>
+    <string name="lost_fatal">NativeNT tidak dapat diteruskan: %1$s</string>
     <string name="lost_space">Storan telefon sudah penuh. Windows memerlukan sedikit ruang kosong untuk berjalan.</string>
-    <string name="unfit_pages">Telefon ini menggunakan halaman memori %1$d KB. Windows memerlukan halaman 4 KB, jadi ForHerNT tidak dapat berjalan di sini.</string>
+    <string name="unfit_pages">Telefon ini menggunakan halaman memori %1$d KB. Windows memerlukan halaman 4 KB, jadi NativeNT tidak dapat berjalan di sini.</string>
     <string name="slow_title">Ini mengambil masa lebih lama daripada biasa</string>
     <string name="slow_about">Windows sedang berjalan, tetapi desktopnya belum muncul. Permulaan kali pertama boleh mengambil masa pada telefon yang lebih perlahan.</string>
     <string name="slow_wait">Terus tunggu</string>
     <string name="gpu_title">GPU telefon ini belum disokong</string>
     <string name="gpu_about">Desktop dan program biasa berfungsi seperti biasa. Program yang menggunakan Direct3D, seperti Edge dan permainan, lebih perlahan kerana grafiknya dilukis oleh pemproses.\n\nLaporan anda membantu kami menyokong GPU ini.</string>
     <string name="lost_again">Mulakan semula</string>
-    <string name="log_title">Log ForHerNT</string>
+    <string name="log_title">Log NativeNT</string>
     <string name="running">Windows sedang berjalan</string>
     <string name="turn_off">Matikan</string>
     <string name="channel_setup">Persediaan</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">Lukis dengan GPU semula</string>
     <string name="gpu_next_start">Mulai permulaan Windows yang seterusnya</string>
 
-    <string name="old_title">ForHerNT memerlukan Android 10 atau lebih baharu</string>
-    <string name="old_about">Peranti ini menggunakan Android %1$s. Selepas dikemas kini kepada Android 10 atau lebih baharu, ForHerNT boleh berjalan di sini.</string>
+    <string name="old_title">NativeNT memerlukan Android 10 atau lebih baharu</string>
+    <string name="old_about">Peranti ini menggunakan Android %1$s. Selepas dikemas kini kepada Android 10 atau lebih baharu, NativeNT boleh berjalan di sini.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Semak versi baharu (ini %1$s)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">Ini ialah fail teks pada telefon anda:\n\n%1$s\n\nSila lampirkan fail ini pada medan terakhir borang di GitHub: ketik medan itu, kemudian “Paste, drop, or click to add files”. Nama fail anda dan alamat web telah dibuang; anda boleh membukanya sebelum menghantarnya.</string>
     <string name="report_open">Buka GitHub</string>
     <string name="report_copied">Laporan telah disalin. Tampalkannya dalam medan terakhir borang.</string>
-    <string name="update_title">ForHerNT %1$s sudah keluar</string>
+    <string name="update_title">NativeNT %1$s sudah keluar</string>
     <string name="update_about">Anda ada %1$s. Windows dan fail anda dikekalkan.</string>
     <string name="update_save">Pemasangan akan menamatkan Windows, jadi simpan kerja anda di sana dahulu.</string>
     <string name="update_no_news">Maklumat tentang perkara baharu tidak dapat dibaca. Maklumat itu ada di halaman muat turun.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">Mencari versi baharu…</string>
     <string name="update_none">Anda sudah ada versi terbaharu</string>
     <string name="update_unknown">GitHub tidak dapat dihubungi</string>
-    <string name="update_yours">Ini ForHerNT %1$s.</string>
-    <string name="update_is_on">ForHerNT mencari versi baharu sekali sehari.</string>
-    <string name="update_is_off">ForHerNT tidak mencari versi baharu secara automatik.</string>
+    <string name="update_yours">Ini NativeNT %1$s.</string>
+    <string name="update_is_on">NativeNT mencari versi baharu sekali sehari.</string>
+    <string name="update_is_off">NativeNT tidak mencari versi baharu secara automatik.</string>
     <string name="update_turn_off">Matikan</string>
     <string name="update_turn_on">Hidupkan</string>
     <string name="bar_programs">Dapatkan program</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">Komponen untuk program 32-bit tidak ditambah: %1$s</string>
     <string name="add32_working">%1$d %% selesai.</string>
     <string name="add32_stop">Hentikan</string>
-    <string name="add32_again">Windows ini bukan versi yang kini dipasang oleh ForHerNT. Gunakan “Pasang semula Windows” untuk mendapatkan Windows yang boleh menjalankan program 32-bit.</string>
+    <string name="add32_again">Windows ini bukan versi yang kini dipasang oleh NativeNT. Gunakan “Pasang semula Windows” untuk mendapatkan Windows yang boleh menjalankan program 32-bit.</string>
     <string name="display_res_label">Resolusi: %1$d × %2$d</string>
     <string name="display_res_native">Asli</string>
     <string name="display_res_custom">Tersuai</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">Buka pilihan pembangun</string>
     <string name="kept_phone_about">Ketik nombor binaan tujuh kali. Pada sesetengah telefon, ia berada di \"Maklumat perisian\".</string>
     <string name="kept_developer_about">Suis dalam pilihan pembangun. Selepas itu Windows boleh mempunyai seberapa banyak proses yang diperlukan.</string>
-    <string name="kept_battery">Benarkan ForHerNT berjalan di latar belakang</string>
+    <string name="kept_battery">Benarkan NativeNT berjalan di latar belakang</string>
     <string name="kept_battery_about">Di bawah Bateri, pilih tetapan tanpa sekatan.</string>
     <string name="kept_more">Baca lagi</string>
     <string name="bar_clean">Kosongkan ruang</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">Lumpuhkan sekatan proses anak</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">Suka ForHerNT?</string>
+    <string name="star_title">Suka NativeNT?</string>
     <string name="star_why">Ia percuma dan bersumber terbuka. Satu bintang di GitHub menggalakkan kami untuk terus maju.</string>
     <string name="star_give">Beri projek ini bintang</string>
     <string name="star_given">Saya sudah memberikannya</string>
     <string name="star_asked">Sudahkah anda memberi bintang?</string>
     <string name="star_not_yet">Belum lagi</string>
     <string name="star_thanks">Terima kasih! Ia amat bermakna bagi kami.</string>
-    <string name="about">Perihal ForHerNT</string>
+    <string name="about">Perihal NativeNT</string>
     <string name="about_version">Versi %1$s</string>
     <string name="about_updates">Semak versi baharu</string>
     <string name="about_site">Laman web</string>
