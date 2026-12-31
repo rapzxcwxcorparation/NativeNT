@@ -730,7 +730,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
         addKeyboardButton(frame);
 
-        MouseDock dock = new MouseDock(this, panel);
+        MouseDock dock = new MouseDock(this, panel, this::mouseDockKeyboard);
         mouseDock = dock;
         frame.addView(dock, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP));
         frame.addOnLayoutChangeListener((v, l, t, right, b, ol, ot, oldRight, ob) -> {
@@ -935,6 +935,13 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     private boolean softShown() {
         return soft != null && soft.getVisibility() == View.VISIBLE;
+    }
+
+    /** The keyboard button of the mouse dock: the Windows keyboard on the desktop, or Android's in touchpad mode. */
+    private void mouseDockKeyboard() {
+        if (panel == null) return;
+        if (panel.isExternalTouchpad()) panel.toggleKeyboard();
+        else if (soft != null) soft.toggle();
     }
 
     void keyboardColors() {
@@ -1529,6 +1536,21 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     void askForMicrophone() {
         if (!isDestroyed() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, 1);
+    }
+
+    void askForCamera() {
+        if (!isDestroyed() && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[] {Manifest.permission.CAMERA}, 2);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != 2) return;
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        SessionService s = SessionService.instance();
+        if (s != null) s.cameraAsked();
+        if (!granted) Toast.makeText(this, R.string.camera_denied, Toast.LENGTH_LONG).show();
     }
 
     // ---- Small view helpers ----

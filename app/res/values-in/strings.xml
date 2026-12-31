@@ -35,7 +35,7 @@
     <string name="get_here_about">%1$s, %2$s</string>
     <string name="get_here_button">Instal</string>
     <string name="get_own">Saya punya file ESD</string>
-    <string name="get_own_about">Misalnya, yang didownload di komputer</string>
+    <string name="get_own_about">Membuka Download/ForHerNT; pilih filenya di situ, atau di tempat kamu menyimpannya</string>
     <string name="get_own_link">Salin link</string>
     <string name="get_own_button">Pilih file</string>
     <string name="get_tar">Impor rootfs.tar</string>
@@ -312,4 +312,46 @@
     <string name="external_return_short">Ponsel</string>
     <string name="external_touchpad_title">Mode touchpad</string>
     <string name="external_touchpad_hint">1 jari: gerakkan · Ketuk: klik · 2 jari: gulir / klik kanan · Tahan: seret</string>
+
+    <!-- Keyboard Windows -->
+    <string name="soft_full">Penuh</string>
+    <string name="soft_split">Terpisah</string>
+    <string name="soft_ime">IME</string>
+
+    <!-- Sebelum pemasangan: bisakah ponsel ini menjalankan Windows? -->
+    <string name="req_title">Bisakah ponsel ini menjalankan Windows?</string>
+    <string name="req_about">ForHerNT memeriksa ponsel Anda sebelum ada yang diunduh. Jika semua pemeriksaan lolos, pemasangan bisa dimulai.</string>
+    <string name="req_android">Android</string>
+    <string name="req_android_ok">Android %1$s</string>
+    <string name="req_android_bad">Android %1$s terlalu lama. Diperlukan Android 10 atau lebih baru.</string>
+    <string name="req_cpu">Prosesor</string>
+    <string name="req_cpu_ok">ARM64 (%1$s)</string>
+    <string name="req_cpu_bad">Ponsel ini bukan ARM64.</string>
+    <string name="req_pages">Halaman memori</string>
+    <string name="req_pages_ok">4 KB</string>
+    <string name="req_pages_bad">%1$d KB. Windows membutuhkan halaman memori 4 KB.</string>
+    <string name="req_ram">Memori</string>
+    <string name="req_ram_ok">%1$s GB</string>
+    <string name="req_ram_warn">%1$s GB cukup untuk menjalankan Windows, tetapi 6 GB atau lebih lebih baik untuk menjelajah web dan Office.</string>
+    <string name="req_ram_bad">%1$s GB terlalu kecil. Windows membutuhkan setidaknya 3 GB.</string>
+    <string name="req_space">Penyimpanan kosong</string>
+    <string name="req_space_ok">%1$s GB</string>
+    <string name="req_space_warn">%1$s GB kosong. Sisakan sekitar 22 GB untuk memasang Windows dan Office.</string>
+    <string name="req_space_bad">%1$s GB kosong. Pemasangan Windows membutuhkan sekitar 11 GB ruang kosong.</string>
+    <string name="req_gpu">Grafis</string>
+    <string name="req_gpu_ok">%1$s</string>
+    <string name="req_gpu_warn">%1$s belum didukung; program Direct3D seperti peramban berjalan di prosesor dan lebih lambat.</string>
+    <string name="req_state_ok">OK</string>
+    <string name="req_state_warn">Catatan</string>
+    <string name="req_state_bad">Belum terpenuhi</string>
+    <string name="req_fail">Ponsel ini belum bisa menjalankan ForHerNT. Perbaiki pemeriksaan yang bertanda Belum terpenuhi, lalu periksa lagi.</string>
+    <string name="req_warn">Windows bisa berjalan. Catatan di atas mungkin membuatnya lebih lambat.</string>
+    <string name="req_ok">Ponsel ini bisa menjalankan Windows.</string>
+    <string name="req_pass">Lanjutkan</string>
+    <string name="req_again">Periksa lagi</string>
+
+    <!-- Kamera dan folder bersama. -->
+    <string name="camera_denied">Akses kamera tidak diizinkan, jadi program Windows tidak bisa memakai kamera ponsel.</string>
+    <string name="shared_folder">Bersama</string>
+    <string name="shared_folder_summary">Folder bersama antara Android dan Windows</string>
 </resources>

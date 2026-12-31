@@ -1,43 +1,160 @@
 package com.forhernt.app;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.util.SparseArray;
+import android.util.TypedValue;
 import android.view.MotionEvent;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
-import android.widget.Toast;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.WindowInsets;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 
-/** The Oh My Term keyboard runs offline. Only key strokes and committed text go to Windows. */
-final class SoftKeys extends FrameLayout {
-    private static final String SOURCE = "https://github.com/oh-my-term/oh-my-term";
-    private static final String THEME = "keyboard theme";
+/**
+ * The Windows keyboard on the phone's screen: the 75% layout of a PC in native code, no WebView.
+ * Esc and F1 to F12, the number row, QWERTY and the modifiers with the arrow keys that a 75% board has.
+ * It lies over the desktop, can be drawn up or down by its header, and has two modes: one piece, or
+ * split in two halves for two thumbs (also upright). Modifiers latch for the next key when tapped and
+ * are held while a finger stays on them; a latched Win key opens Start on a second tap. Keys repeat while held.
+ */
+final class SoftKeys extends View {
     static final String CAST_SAFE_LEFT = "external keyboard safe left";
+    static final String THEME = "keyboard theme";
+    static final String MODE = "keyboard mode";
+    private static final String LIFT = "keyboard lift";
     private static final String AUTO = "portrait soft keyboard";
     private static final String PREFERRED = "prefer built in keyboard";
-    private final ClipboardManager clipboard;
-    private final ClipboardManager.OnPrimaryClipChangedListener changed = this::refreshClipboard;
+
+    private static final int NORMAL = 0, MOD = 1, WIN = 2, CAPS = 3, SPACE = 4, SPACE_R = 5;
+    private static final int CHIP_NONE = 0, CHIP_MODE = 1, CHIP_IME = 2, CHIP_HIDE = 3;
+    private static final float LEFT_MIN = 0f, LEFT_MAX = 8.25f, RIGHT_MIN = 7.5f, RIGHT_MAX = 16f;
+    private static final float SPACE_FULL = 5.25f;
+
+    private static final class Key {
+        final String label, shifted;
+        final int vk, kind;
+        final float x, y, w;
+        final boolean special;
+
+        Key(String label, String shifted, int vk, float x, float y, float w, int kind) {
+            this.label = label;
+            this.shifted = shifted != null ? shifted : label;
+            this.vk = vk;
+            this.x = x;
+            this.y = y;
+            this.w = w;
+            this.kind = kind;
+            boolean letter = kind == NORMAL && label.length() == 1 && !label.equals(" ") && !Character.isDigit(label.charAt(0));
+            this.special = kind != NORMAL && kind != SPACE && kind != SPACE_R || kind == NORMAL && !letter && label.length() > 1;
+        }
+    }
+
+    private static final ArrayList<Key> keys = new ArrayList<>();
+
+    private static void key(String label, String shifted, int vk, float x, float y, float w, int kind) {
+        keys.add(new Key(label, shifted, vk, x, y, w, kind));
+    }
+
+    static {
+        int i;
+        // Row 0: Esc, F1 to F12, PrtSc, Del.
+        key("Esc", null, 0x1B, 0, 0, 1, NORMAL);
+        for (i = 0; i < 6; i++) key("F" + (i + 1), null, 0x70 + i, 1.25f + i, 0, 1, NORMAL);
+        for (i = 0; i < 6; i++) key("F" + (i + 7), null, 0x76 + i, 8 + i, 0, 1, NORMAL);
+        key("PrtSc", null, 0x2C, 14, 0, 1, NORMAL);
+        key("Del", null, 0x2E, 15, 0, 1, NORMAL);
+
+        // Row 1: number row, Bksp, Home.
+        key("`", "~", 0xC0, 0, 1, 1, NORMAL);
+        String numbers = "1234567890";
+        String symbols = "!@#$%^&*()";
+        for (i = 0; i < 10; i++) key(String.valueOf(numbers.charAt(i)), String.valueOf(symbols.charAt(i)), 0x31 + i, 1 + i, 1, 1, NORMAL);
+        key("-", "_", 0xBD, 11, 1, 1, NORMAL);
+        key("=", "+", 0xBB, 12, 1, 1, NORMAL);
+        key("Bksp", null, 0x08, 13, 1, 2, NORMAL);
+        key("Home", null, 0x24, 15, 1, 1, NORMAL);
+
+        // Row 2: Tab, QWERTY row, brackets, PgUp.
+        key("Tab", null, 0x09, 0, 2, 1.5f, NORMAL);
+        letters("QWERTYUIOP", 1.5f, 2);
+        key("[", "{", 0xDB, 11.5f, 2, 1, NORMAL);
+        key("]", "}", 0xDD, 12.5f, 2, 1, NORMAL);
+        key("\\", "|", 0xDC, 13.5f, 2, 1.5f, NORMAL);
+        key("PgUp", null, 0x21, 15, 2, 1, NORMAL);
+
+        // Row 3: Caps, home row, Enter, PgDn.
+        key("Caps", null, 0x14, 0, 3, 1.75f, CAPS);
+        letters("ASDFGHJKL", 1.75f, 3);
+        key(";", ":", 0xBA, 10.75f, 3, 1, NORMAL);
+        key("'", "\"", 0xDE, 11.75f, 3, 1, NORMAL);
+        key("Enter", null, 0x0D, 12.75f, 3, 2.25f, NORMAL);
+        key("PgDn", null, 0x22, 15, 3, 1, NORMAL);
+
+        // Row 4: Shift, ZXCV row, Shift, Up, End.
+        key("Shift", null, 0xA0, 0, 4, 2.25f, MOD);
+        letters("ZXCVBNM", 2.25f, 4);
+        key(",", "<", 0xBC, 9.25f, 4, 1, NORMAL);
+        key(".", ">", 0xBE, 10.25f, 4, 1, NORMAL);
+        key("/", "?", 0xBF, 11.25f, 4, 1, NORMAL);
+        key("Shift", null, 0xA1, 12.25f, 4, 1.75f, MOD);
+        key("\u2191", null, 0x26, 14, 4, 1, NORMAL);
+        key("End", null, 0x23, 15, 4, 1, NORMAL);
+
+        // Row 5: Ctrl, Win, Alt, Space, Alt, Win, Menu, Ctrl, arrows.
+        key("Ctrl", null, 0xA2, 0, 5, 1.25f, MOD);
+        key("Win", null, 0x5B, 1.25f, 5, 1.25f, WIN);
+        key("Alt", null, 0xA4, 2.5f, 5, 1.25f, MOD);
+        key("", null, 0x20, 3.75f, 5, 4.25f, SPACE);
+        key("", null, 0x20, 8, 5, 1, SPACE_R);
+        key("Alt", null, 0xA5, 9, 5, 1, MOD);
+        key("Win", null, 0x5C, 10, 5, 1, WIN);
+        key("Menu", null, 0x5D, 11, 5, 1, NORMAL);
+        key("Ctrl", null, 0xA3, 12, 5, 1, MOD);
+        key("\u2190", null, 0x25, 13, 5, 1, NORMAL);
+        key("\u2193", null, 0x28, 14, 5, 1, NORMAL);
+        key("\u2192", null, 0x27, 15, 5, 1, NORMAL);
+    }
+
+    private static void letters(String row, float x, int y) {
+        for (int i = 0; i < row.length(); i++) {
+            String upper = String.valueOf(row.charAt(i));
+            key(upper.toLowerCase(java.util.Locale.ROOT), upper, upper.charAt(0), x + i, y, 1, NORMAL);
+        }
+    }
+
+    private static final int COUNT = keys.size();
+
     private final PanelActivity host;
     private final PanelView panel;
     private final SharedPreferences prefs;
-    private final RectF keys = new RectF();
-    private WebView web;
-    private boolean portrait;
+    private final float density;
+    private final int touchSlop;
     private final boolean embedded;
+    private final RectF win = new RectF(), header = new RectF(), modeRect = new RectF(), imeRect = new RectF(), hideRect = new RectF();
+    private final RectF[] cells = new RectF[COUNT];
+    private final float[] fontPx = new float[COUNT];
+    private final SparseArray<Press> presses = new SparseArray<>();
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint title = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint measure = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF capRect = new RectF();
+    private final Runnable repeat = this::repeatTick;
+
+    private int windowColor, keyColor, specialColor, lineColor, ink, faint, downBg, downInk, latchedBg, latchedInk;
+    private float rowPx, unit;
+    private float headerH, lift, liftFrac, maxLift, navBottom;
+    private boolean portrait, caps;
+    private float dragStartRaw, dragStartLift;
+    private String fullLabel, splitLabel, imeLabel;
 
     SoftKeys(PanelActivity host, PanelView panel) {
         this(host, panel, false);
@@ -45,16 +162,37 @@ final class SoftKeys extends FrameLayout {
 
     SoftKeys(PanelActivity host, PanelView panel, boolean embedded) {
         super(host);
-        this.embedded = embedded;
         this.host = host;
-        clipboard = host.getSystemService(ClipboardManager.class);
         this.panel = panel;
+        this.embedded = embedded;
         prefs = host.getSharedPreferences("app", Context.MODE_PRIVATE);
+        density = getResources().getDisplayMetrics().density;
+        touchSlop = ViewConfiguration.get(host).getScaledTouchSlop();
+        liftFrac = prefs.getFloat(LIFT, 0f);
+        fullLabel = host.getString(R.string.soft_full);
+        splitLabel = host.getString(R.string.soft_split);
+        imeLabel = host.getString(R.string.soft_ime);
+        navBottom = dp(4);
+        for (int i = 0; i < COUNT; i++) cells[i] = new RectF();
+        fill.setStyle(Paint.Style.FILL);
+        line.setStyle(Paint.Style.STROKE);
+        line.setStrokeJoin(Paint.Join.ROUND);
+        line.setStrokeCap(Paint.Cap.ROUND);
+        text.setTextAlign(Paint.Align.CENTER);
+        text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextAlign(Paint.Align.CENTER);
+        title.setTextSize(sp(11));
+        setContentDescription(host.getString(R.string.soft_title));
         setVisibility(GONE);
-        if (embedded) return;
+        applyColors();
+        if (embedded) {
+            panel.onLatched(this::invalidate);
+            return;
+        }
         panel.onBuiltInKeyboard(this::openPreferred);
+        panel.onLatched(this::invalidate);
         panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            LayoutParams lp = (LayoutParams) getLayoutParams();
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) getLayoutParams();
             if (lp.width != r - l || lp.height != b - t || lp.leftMargin != l || lp.topMargin != t) {
                 lp.width = r - l;
                 lp.height = b - t;
@@ -63,60 +201,31 @@ final class SoftKeys extends FrameLayout {
                 setLayoutParams(lp);
             }
             boolean upright = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+            layoutBoard();
+            invalidate();
             if (portrait == upright) return;
             portrait = upright;
-            reserve(0);
-            if (host instanceof MainActivity && prefs.getBoolean(AUTO, false)) {
-                if (portrait) post(() -> {
+            if (host instanceof MainActivity && prefs.getBoolean(AUTO, false) && portrait) {
+                post(() -> {
                     if (portrait && host.keyboardControls() && !host.isExternalOutputActive() && isAttachedToWindow() && getVisibility() != VISIBLE) toggle();
                 });
             }
         });
     }
 
-    // Let touches outside the keyboard and its popups through to PanelView.
-    @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        if (!embedded && event.getActionMasked() == MotionEvent.ACTION_DOWN
-                && !keys.contains(event.getX() / getWidth(), event.getY() / getHeight())) return false;
-        return super.dispatchTouchEvent(event);
+    private int dp(float v) {
+        return Math.round(v * density);
     }
 
-    private boolean openPreferred() {
-        if (!prefs.getBoolean(PREFERRED, false)) return false;
-        boolean visible = getVisibility() == VISIBLE;
-        toggle();
-        return visible || getVisibility() == VISIBLE;
+    private float dpF(float v) {
+        return v * density;
     }
 
-    // The Android and Windows clips already mirror each other through Session.
-    // Only read text for the open history panel. No background polling.
-    private void refreshClipboard() {
-        if (web != null && isShown() && host.hasWindowFocus())
-            web.evaluateJavascript("window.refreshClipboard?.()", null);
+    private float sp(float v) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, getResources().getDisplayMetrics());
     }
 
-    void toggle() {
-        if (!host.keyboardControls()) return;
-        if (getVisibility() == VISIBLE) {
-            close();
-            return;
-        }
-        if (web == null) {
-            try {
-                load();
-            } catch (IOException | RuntimeException error) {
-                dispose();
-                Toast.makeText(host, error.toString(), Toast.LENGTH_LONG).show();
-                return;
-            }
-        }
-        panel.showKeyboard(false);
-        setVisibility(VISIBLE);
-        clipboard.addPrimaryClipChangedListener(changed);
-        web.evaluateJavascript("window.refreshKeys?.()", null);
-        if (!embedded) host.softChanged();
-        panel.requestFocus();
-    }
+    // ---- Preferences shared with the rest of the app ----
 
     // Independent of the Windows desktop theme. 0 follows Android, 1 is light, 2 is dark.
     static boolean light(Context context) {
@@ -126,163 +235,588 @@ final class SoftKeys extends FrameLayout {
         return (system.uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
     }
 
-    void refreshTheme() {
-        if (web != null) web.evaluateJavascript("window.refreshKeyboardTheme?.()", null);
+    private boolean splitMode() {
+        return !embedded && prefs.getInt(MODE, 0) == 1;
     }
 
-    void reset() {
-        if (web != null) web.evaluateJavascript("window.resetKeys?.()", null);
+    private void applyColors() {
+        boolean light = light(host);
+        if (light) {
+            windowColor = 0xF7F3F4F6;
+            keyColor = 0xFFFFFFFF;
+            specialColor = 0xFFDCE0E5;
+            lineColor = 0xFFB4B9C1;
+            ink = 0xFF141518;
+            faint = 0xFF5A6069;
+            downBg = 0xFF2A2D32;
+            downInk = 0xFFFFFFFF;
+            latchedBg = 0xFF1A1C20;
+            latchedInk = 0xFFFFFFFF;
+        } else {
+            windowColor = 0xF718191B;
+            keyColor = 0xFF2B2E33;
+            specialColor = 0xFF1E2125;
+            lineColor = 0xFF3C4048;
+            ink = 0xFFF2F3F5;
+            faint = 0xFFA7ACB4;
+            downBg = 0xFFE9EAEC;
+            downInk = 0xFF17191C;
+            latchedBg = 0xFFF0F1F2;
+            latchedInk = 0xFF17191C;
+        }
+    }
+
+    void refreshTheme() {
+        applyColors();
+        invalidate();
+    }
+
+    // ---- Show, hide, reset ----
+
+    private boolean openPreferred() {
+        if (!prefs.getBoolean(PREFERRED, false)) return false;
+        boolean visible = getVisibility() == VISIBLE;
+        toggle();
+        return visible || getVisibility() == VISIBLE;
+    }
+
+    void toggle() {
+        if (!host.keyboardControls()) return;
+        if (getVisibility() == VISIBLE) {
+            close();
+            return;
+        }
+        applyColors();
+        panel.showKeyboard(false);
+        setVisibility(VISIBLE);
+        layoutBoard();
+        invalidate();
+        if (!embedded) host.softChanged();
+        panel.requestFocus();
     }
 
     void close() {
         if (getVisibility() != VISIBLE) return;
         reset();
-        clipboard.removePrimaryClipChangedListener(changed);
         setVisibility(GONE);
         if (!embedded) host.softChanged();
         panel.requestFocus();
     }
 
-    private void dispose() {
-        if (web == null) return;
-        clipboard.removePrimaryClipChangedListener(changed);
-        removeView(web);
-        web.destroy();
-        web = null;
+    /** Lets every key that is down go up, and stops the repeat. */
+    void reset() {
+        removeCallbacks(repeat);
+        for (int i = 0; i < presses.size(); i++) release(presses.valueAt(i), false);
+        presses.clear();
+        caps = false;
+        invalidate();
     }
 
     @Override protected void onDetachedFromWindow() {
-        dispose();
+        reset();
         super.onDetachedFromWindow();
     }
 
-    private void load() throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (InputStream in = getResources().openRawResource(R.raw.omta)) {
-            byte[] buffer = new byte[16384];
-            int n;
-            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+    @Override public WindowInsets onApplyWindowInsets(WindowInsets in) {
+        int bottom = in.getSystemWindowInsetBottom();
+        if (bottom != navBottom) {
+            navBottom = Math.max(dp(4), bottom);
+            layoutBoard();
+            invalidate();
         }
-        web = new WebView(host);
-        WebSettings settings = web.getSettings();
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
-        settings.setBlockNetworkLoads(true);
-        settings.setDomStorageEnabled(true);
-        settings.setJavaScriptEnabled(true);
-        web.setWebChromeClient(new android.webkit.WebChromeClient());
-        web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+        return super.onApplyWindowInsets(in);
+    }
+
+    // ---- Layout ----
+
+    @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        super.onSizeChanged(w, h, oldW, oldH);
+        layoutBoard();
+    }
+
+    private void layoutBoard() {
+        int w = getWidth(), h = getHeight();
+        if (w <= 0 || h <= 0) return;
+        if (embedded) {
+            win.set(0, 0, w, h);
+            header.setEmpty();
+            modeRect.setEmpty();
+            imeRect.setEmpty();
+            hideRect.setEmpty();
+            headerH = 0;
+            rowPx = h / 6f;
+            unit = w / 16f;
+            layoutKeysFull(0, rowPx, w);
+            return;
+        }
+        unit = w / 16f;
+        rowPx = Math.max(dpF(33), Math.min(dpF(40), unit * 1.15f));
+        headerH = dpF(28);
+        float kbH = headerH + rowPx * 6;
+        float bottom = h - navBottom;
+        maxLift = Math.max(0, bottom - kbH - dpF(6));
+        lift = Math.max(0, Math.min(1, liftFrac)) * maxLift;
+        win.set(0, bottom - kbH - lift, w, bottom - lift);
+        header.set(win.left, win.top, win.right, win.top + headerH);
+        int pad = dp(6), gap = dp(4), chipH = dp(20);
+        float chipTop = header.top + (headerH - chipH) / 2f, chipBottom = chipTop + chipH;
+        modeRect.set(header.left + pad, chipTop, header.left + pad + dp(54), chipBottom);
+        float hideW = dp(32), imeW = dp(42);
+        hideRect.set(header.right - pad - hideW, chipTop, header.right - pad, chipBottom);
+        imeRect.set(hideRect.left - gap - imeW, chipTop, hideRect.left - gap, chipBottom);
+        float boardTop = win.top + headerH;
+        if (splitMode()) layoutKeysSplit(boardTop, rowPx, w);
+        else layoutKeysFull(boardTop, rowPx, w);
+    }
+
+    private void layoutKeysFull(float top, float rows, float width) {
+        float u = width / 16f;
+        for (int i = 0; i < COUNT; i++) {
+            Key k = keys.get(i);
+            RectF c = cells[i];
+            if (k.kind == SPACE_R) {
+                c.setEmpty();
+                continue;
+            }
+            float kw = k.kind == SPACE ? SPACE_FULL : k.w;
+            c.set(k.x * u, top + k.y * rows, (k.x + kw) * u, top + (k.y + 1) * rows);
+            fitKey(i, c);
+        }
+    }
+
+    private void layoutKeysSplit(float top, float rows, float width) {
+        float side = dpF(4), gap = Math.max(dpF(20), Math.min(dpF(48), width * 0.08f));
+        float half = (width - 2 * side - gap) / 2f;
+        float leftX = side, rightX = width - side - half;
+        float scaleL = half / (LEFT_MAX - LEFT_MIN), scaleR = half / (RIGHT_MAX - RIGHT_MIN);
+        for (int i = 0; i < COUNT; i++) {
+            Key k = keys.get(i);
+            RectF c = cells[i];
+            boolean left = k.x + k.w / 2f < 8f;
+            if (left) c.set(leftX + (k.x - LEFT_MIN) * scaleL, top + k.y * rows, leftX + (k.x + k.w - LEFT_MIN) * scaleL, top + (k.y + 1) * rows);
+            else c.set(rightX + (k.x - RIGHT_MIN) * scaleR, top + k.y * rows, rightX + (k.x + k.w - RIGHT_MIN) * scaleR, top + (k.y + 1) * rows);
+            fitKey(i, c);
+        }
+    }
+
+    private void fitKey(int i, RectF c) {
+        Key k = keys.get(i);
+        float maxW = c.width() - dpF(5), maxH = Math.max(dpF(8), Math.min(c.height() * 0.44f, dpF(17)));
+        String longest = k.label.length() >= k.shifted.length() ? k.label : k.shifted;
+        if (longest.isEmpty()) longest = "M";
+        fontPx[i] = Math.max(dpF(7), Math.min(maxH, maxW / measureRatio(longest)));
+    }
+
+    /** How wide a text is in ems, whatever the size of the paint. */
+    private float measureRatio(String s) {
+        measure.setTextSize(100f);
+        return Math.max(0.3f, measure.measureText(s) / 100f);
+    }
+
+    private boolean insideWin(float x, float y) {
+        return !win.isEmpty() && win.contains(x, y);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (!embedded && e.getActionMasked() == MotionEvent.ACTION_DOWN && !insideWin(e.getX(), e.getY())) return false;
+        return super.dispatchTouchEvent(e);
+    }
+
+    private int keyAt(float x, float y) {
+        for (int i = 0; i < COUNT; i++) if (!cells[i].isEmpty() && cells[i].contains(x, y)) return i;
+        return -1;
+    }
+
+    // ---- Drawing ----
+
+    @Override protected void onDraw(Canvas canvas) {
+        if (win.isEmpty()) return;
+        float round = dp(10);
+        fill.setColor(windowColor);
+        canvas.drawRoundRect(win, round, round, fill);
+        if (!embedded) drawHeader(canvas);
+        boolean shift = shiftOn();
+        for (int i = 0; i < COUNT; i++) {
+            RectF c = cells[i];
+            if (c.isEmpty()) continue;
+            drawKey(canvas, i, shift);
+        }
+    }
+
+    private void drawHeader(Canvas canvas) {
+        line.setColor(lineColor);
+        line.setStrokeWidth(dpF(1));
+        canvas.drawLine(header.left, header.bottom, header.right, header.bottom, line);
+        drawChip(canvas, modeRect, splitMode() ? splitLabel : fullLabel);
+        drawChip(canvas, imeRect, imeLabel);
+        drawChip(canvas, hideRect, "\u25BE");
+        // The title sits between the chips and is part of what can be dragged.
+        float left = modeRect.right + dp(4), right = imeRect.left - dp(4);
+        if (right - left > dp(40)) {
+            title.setColor(faint);
+            String label = host.getString(R.string.soft_title);
+            float px = Math.min(sp(11), (right - left) / Math.max(0.3f, measureRatio(label)));
+            title.setTextSize(Math.max(dpF(8), px));
+            Paint.FontMetrics fm = title.getFontMetrics();
+            canvas.drawText(label, (left + right) / 2f, header.centerY() - (fm.ascent + fm.descent) / 2f, title);
+        }
+    }
+
+    private void drawChip(Canvas canvas, RectF r, String label) {
+        float rad = dp(6);
+        fill.setColor(specialColor);
+        canvas.drawRoundRect(r, rad, rad, fill);
+        line.setColor(lineColor);
+        line.setStrokeWidth(dpF(0.8f));
+        canvas.drawRoundRect(r, rad, rad, line);
+        float px = Math.min(sp(11), (r.width() - dp(8)) / Math.max(0.3f, measureRatio(label)));
+        text.setTextSize(Math.max(dpF(7), px));
+        text.setColor(ink);
+        Paint.FontMetrics fm = text.getFontMetrics();
+        canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, text);
+    }
+
+    private void drawKey(Canvas canvas, int i, boolean shift) {
+        Key k = keys.get(i);
+        RectF c = cells[i];
+        float insetX = dpF(1.5f), insetTop = dpF(1.6f), insetBottom = dpF(2.2f);
+        capRect.set(c.left + insetX, c.top + insetTop, c.right - insetX, c.bottom - insetBottom);
+        float rad = dp(Math.min(6, Math.max(3, (int) (rowPx * 0.14f))));
+        boolean down = pressed(i);
+        boolean latched = latched(i);
+        int bg, fg;
+        if (down) {
+            bg = downBg;
+            fg = downInk;
+        } else if (latched) {
+            bg = latchedBg;
+            fg = latchedInk;
+        } else {
+            bg = k.special ? specialColor : keyColor;
+            fg = ink;
+        }
+        fill.setColor(bg);
+        canvas.drawRoundRect(capRect, rad, rad, fill);
+        line.setColor(down || latched ? bg : lineColor);
+        line.setStrokeWidth(dpF(0.8f));
+        canvas.drawRoundRect(capRect, rad, rad, line);
+        if (k.kind == WIN) {
+            drawWin(canvas, capRect, fg);
+            return;
+        }
+        String label = currentLabel(i, shift);
+        if (label.isEmpty()) return;
+        text.setTextSize(fontPx[i]);
+        text.setColor(fg);
+        Paint.FontMetrics fm = text.getFontMetrics();
+        canvas.drawText(label, capRect.centerX(), capRect.centerY() - (fm.ascent + fm.descent) / 2f, text);
+    }
+
+    private void drawWin(Canvas canvas, RectF r, int color) {
+        float cx = r.centerX(), cy = r.centerY();
+        float size = Math.min(r.width() * 0.22f, r.height() * 0.24f);
+        float gap = Math.max(dpF(1), size * 0.16f);
+        fill.setColor(color);
+        canvas.drawRect(cx - size, cy - size, cx - gap, cy - gap, fill);
+        canvas.drawRect(cx + gap, cy - size, cx + size, cy - gap, fill);
+        canvas.drawRect(cx - size, cy + gap, cx - gap, cy + size, fill);
+        canvas.drawRect(cx + gap, cy + gap, cx + size, cy + size, fill);
+    }
+
+    private boolean shiftOn() {
+        if ((panel.latched() & PanelView.SHIFT) != 0) return true;
+        for (int i = 0; i < presses.size(); i++) {
+            Press p = presses.valueAt(i);
+            if (p.key < 0 || !p.active) continue;
+            Key k = keys.get(p.key);
+            if (k.kind == MOD && (k.vk == 0xA0 || k.vk == 0xA1)) return true;
+        }
+        return false;
+    }
+
+    private String currentLabel(int i, boolean shift) {
+        Key k = keys.get(i);
+        boolean letter = k.kind == NORMAL && k.label.length() == 1 && Character.isLetter(k.label.charAt(0));
+        if (letter) return (caps != shift) ? k.shifted : k.label;
+        return shift ? k.shifted : k.label;
+    }
+
+    private boolean pressed(int i) {
+        for (int n = 0; n < presses.size(); n++) {
+            Press p = presses.valueAt(n);
+            if (p.active && p.key == i) return true;
+        }
+        return false;
+    }
+
+    private static int maskOf(int vk) {
+        switch (vk) {
+            case 0xA0: case 0xA1: return PanelView.SHIFT;
+            case 0xA2: case 0xA3: return PanelView.CTRL;
+            case 0xA4: case 0xA5: return PanelView.ALT;
+            case 0x5B: case 0x5C: return PanelView.WIN;
+            default: return 0;
+        }
+    }
+
+    private static int modVkForOnce(int bit) {
+        switch (bit) {
+            case PanelView.SHIFT: return 0x10;
+            case PanelView.CTRL: return 0x11;
+            case PanelView.ALT: return 0x12;
+            case PanelView.WIN: return 0x5B;
+            default: return 0;
+        }
+    }
+
+    private boolean latched(int i) {
+        Key k = keys.get(i);
+        if (k.kind == CAPS) return caps;
+        if (k.kind == MOD || k.kind == WIN) return (panel.latched() & maskOf(k.vk)) != 0;
+        return false;
+    }
+
+    // ---- Touch ----
+
+    private static final class Press {
+        int key = -1;          // key index, or -1
+        int chip = CHIP_NONE;  // header chip pressed
+        boolean headerDrag;
+        boolean active = true;
+        boolean keyDown;
+        boolean modHold;       // a modifier finger, not sent yet
+        boolean modSent;       // its key down went to Windows
+        boolean modUsed;       // another key went down while it was held
+        int onceMask;          // latched modifiers applied to this key, let go when it does
+        float downRawY, startLift;
+        boolean moving;
+        boolean repeatable;
+        long nextRepeatAt;
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN: {
+                int idx = e.getActionIndex(), id = e.getPointerId(idx);
+                down(id, e.getX(idx), e.getY(idx), e.getRawY());
                 return true;
             }
-        });
-        web.setBackgroundColor(Color.TRANSPARENT);
-        web.setVerticalScrollBarEnabled(false);
-        web.setHorizontalScrollBarEnabled(false);
-        web.addJavascriptInterface(new Input(), "Phone");
-        addView(web, new LayoutParams(-1, -1));
-        web.loadDataWithBaseURL("https://keyboard.invalid/", out.toString(StandardCharsets.UTF_8.name()),
-                "text/html", "UTF-8", null);
+            case MotionEvent.ACTION_MOVE: {
+                for (int p = 0; p < e.getPointerCount(); p++) {
+                    Press pr = presses.get(e.getPointerId(p));
+                    if (pr != null && pr.headerDrag && pr.active) dragHeader(pr, e.getRawY());
+                }
+                return true;
+            }
+            case MotionEvent.ACTION_POINTER_UP:
+            case MotionEvent.ACTION_UP: {
+                int idx = e.getActionIndex(), id = e.getPointerId(idx);
+                Press pr = presses.get(id);
+                if (pr != null) {
+                    if (pr.chip != CHIP_NONE) chipUp(pr, e.getX(idx), e.getY(idx));
+                    release(pr, e.getActionMasked() == MotionEvent.ACTION_UP);
+                    presses.remove(id);
+                }
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL: {
+                cancelAll();
+                return true;
+            }
+            default:
+                return true;
+        }
     }
 
-    // Only a portrait dock reserves space. Keep it across IME switches until
-    // rotation or switching to a floating keyboard clears the reservation.
-    private void reserve(int height) {
-        if (height == panel.getPaddingBottom() || !(host instanceof MainActivity)) return;
-        panel.setPadding(0, 0, 0, height);
-        panel.post(host::onSize);
+    private void down(int id, float x, float y, float rawY) {
+        Press p = new Press();
+        presses.put(id, p);
+        if (!embedded) {
+            if (modeRect.contains(x, y)) {
+                p.chip = CHIP_MODE;
+                invalidate();
+                return;
+            }
+            if (imeRect.contains(x, y)) {
+                p.chip = CHIP_IME;
+                invalidate();
+                return;
+            }
+            if (hideRect.contains(x, y)) {
+                p.chip = CHIP_HIDE;
+                invalidate();
+                return;
+            }
+            if (header.contains(x, y)) {
+                p.headerDrag = true;
+                p.downRawY = rawY;
+                p.startLift = lift;
+                invalidate();
+                return;
+            }
+        }
+        int ki = keyAt(x, y);
+        if (ki < 0) return;
+        p.key = ki;
+        Key k = keys.get(ki);
+        switch (k.kind) {
+            case MOD:
+            case WIN:
+                p.modHold = true;
+                break;
+            case CAPS:
+                caps = !caps;
+                panel.screenKey(k.vk, true);
+                panel.screenKey(k.vk, false);
+                break;
+            default:
+                pressNormal(p, k);
+                break;
+        }
+        invalidate();
     }
 
-    private final class Input {
-        private void active(Runnable action) {
-            post(() -> {
-                if (web != null && isShown() && host.hasWindowFocus()) action.run();
-            });
+    private void pressNormal(Press p, Key k) {
+        // Modifiers that fingers hold down now go down first and are used by this key.
+        for (int i = 0; i < presses.size(); i++) {
+            Press q = presses.valueAt(i);
+            if (q == p || q.key < 0 || !q.modHold) continue;
+            Key mk = keys.get(q.key);
+            if (!q.modSent) {
+                panel.screenKey(mk.vk, true);
+                q.modSent = true;
+            }
+            q.modUsed = true;
         }
-
-        @JavascriptInterface public boolean embedded() { return embedded; }
-
-        @JavascriptInterface public void bounds(float docked, boolean landscape, float l, float t, float r, float b) {
-            post(() -> {
-                if (embedded || web == null || landscape != (getWidth() > getHeight())) return;
-                keys.set(l, t, r, b);
-                if (portrait && !landscape && isShown() && docked >= 0 && docked < 1)
-                    reserve(Math.round(docked * panel.getHeight()));
-            });
+        // What was latched goes down for this key once, unless a finger already holds that modifier.
+        int latched = panel.latched();
+        if (latched != 0) {
+            int held = 0;
+            for (int i = 0; i < presses.size(); i++) {
+                Press q = presses.valueAt(i);
+                if (q.key >= 0 && q.modHold) held |= maskOf(keys.get(q.key).vk);
+            }
+            int once = latched & ~held;
+            panel.latch(latched);  // clears every latched modifier
+            p.onceMask = once;
+            for (int bit = 1; bit <= PanelView.WIN; bit <<= 1) {
+                if ((once & bit) != 0) {
+                    int mvk = modVkForOnce(bit);
+                    if (mvk != 0) panel.screenKey(mvk, true);
+                }
+            }
         }
+        panel.screenKey(k.vk, true);
+        p.keyDown = true;
+        // Every key but Caps and the modifiers repeats while a finger stays on it, as on a PC.
+        p.repeatable = true;
+        p.nextRepeatAt = SystemClock.uptimeMillis() + 420;
+        scheduleRepeat(p);
+    }
 
-        @JavascriptInterface public void press(int vk, int mask) {
-            if (vk < 1 || vk > 254 || mask < 0 || mask > 15) return;
-            active(() -> {
-                if (panel.latched() != mask) panel.latch(panel.latched() ^ mask);
-                panel.press(vk);
-            });
+    private void scheduleRepeat(Press p) {
+        long delay = Math.max(1, p.nextRepeatAt - SystemClock.uptimeMillis());
+        postDelayed(repeat, delay);
+    }
+
+    private void repeatTick() {
+        long now = SystemClock.uptimeMillis();
+        long next = Long.MAX_VALUE;
+        boolean any = false;
+        for (int i = 0; i < presses.size(); i++) {
+            Press p = presses.valueAt(i);
+            if (!p.active || !p.keyDown || !p.repeatable) continue;
+            if (now >= p.nextRepeatAt) {
+                Key k = keys.get(p.key);
+                panel.screenKey(k.vk, true);
+                p.nextRepeatAt = now + 48;
+            }
+            next = Math.min(next, p.nextRepeatAt);
+            any = true;
         }
+        if (any) postDelayed(repeat, Math.max(1, next - SystemClock.uptimeMillis()));
+    }
 
-        @JavascriptInterface public void text(String text) {
-            if (text != null) active(() -> panel.softText(text));
-        }
+    private void dragHeader(Press p, float rawY) {
+        float max = maxLift;
+        if (max <= 0) return;
+        float moved = p.startLift - (rawY - p.downRawY);
+        float next = Math.max(0, Math.min(max, moved));
+        if (!p.moving && Math.abs(next - p.startLift) < 1) return;
+        p.moving = true;
+        if (Math.abs(next - lift) < 0.5f) return;
+        lift = next;
+        liftFrac = max > 0 ? lift / max : 0;
+        layoutBoard();
+        invalidate();
+    }
 
-        @JavascriptInterface public void ime() {
-            active(() -> {
+    private void chipUp(Press p, float x, float y) {
+        if (p.key >= 0) return;  // key chips never set key
+        switch (p.chip) {
+            case CHIP_MODE:
+                if (!modeRect.contains(x, y)) return;
+                prefs.edit().putInt(MODE, splitMode() ? 0 : 1).apply();
+                layoutBoard();
+                invalidate();
+                break;
+            case CHIP_IME:
+                if (!imeRect.contains(x, y)) return;
                 close();
                 panel.showKeyboard(true);
-            });
+                break;
+            case CHIP_HIDE:
+                if (!hideRect.contains(x, y)) return;
+                close();
+                break;
+            default:
+                break;
         }
+    }
 
-        @JavascriptInterface public boolean castSafeLeft() {
-            return prefs.getBoolean(CAST_SAFE_LEFT, true);
+    private void release(Press p, boolean up) {
+        p.active = false;
+        p.repeatable = false;
+        if (p.chip != CHIP_NONE) {
+            invalidate();
+            return;
         }
+        if (p.headerDrag) {
+            if (p.moving) prefs.edit().putFloat(LIFT, Math.max(0, Math.min(1, liftFrac))).apply();
+            invalidate();
+            return;
+        }
+        if (p.key < 0) return;
+        Key k = keys.get(p.key);
+        if (p.modHold) {
+            if (p.modSent) {
+                panel.screenKey(k.vk, false);
+                p.modSent = false;
+            } else if (up && k.kind == WIN && (panel.latched() & PanelView.WIN) != 0) {
+                panel.latch(PanelView.WIN);  // let it go and press Win once: Start
+                panel.press(0x5B);
+            } else if (up) {
+                panel.latch(maskOf(k.vk));
+            }
+        }
+        if (p.keyDown) {
+            panel.screenKey(k.vk, false);
+            for (int bit = 1; bit <= PanelView.WIN; bit <<= 1) {
+                if ((p.onceMask & bit) != 0) {
+                    int mvk = modVkForOnce(bit);
+                    if (mvk != 0) panel.screenKey(mvk, false);
+                }
+            }
+            p.keyDown = false;
+        }
+        invalidate();
+    }
 
-        @JavascriptInterface public void setCastSafeLeft(boolean on) {
-            active(() -> {
-                prefs.edit().putBoolean(CAST_SAFE_LEFT, on).apply();
-                host.matchCastInset();
-            });
-        }
-
-        @JavascriptInterface public int keyboardTheme() { return prefs.getInt(THEME, 0); }
-        @JavascriptInterface public boolean lightKeyboard() { return light(host); }
-        @JavascriptInterface public void setKeyboardTheme(int mode) {
-            if (mode < 0 || mode > 2) return;
-            active(() -> {
-                prefs.edit().putInt(THEME, mode).apply();
-                host.keyboardColors();
-            });
-        }
-
-        @JavascriptInterface public boolean autoOpen() { return prefs.getBoolean(AUTO, false); }
-        @JavascriptInterface public void setAutoOpen(boolean on) {
-            active(() -> prefs.edit().putBoolean(AUTO, on).apply());
-        }
-
-        @JavascriptInterface public boolean preferred() { return prefs.getBoolean(PREFERRED, false); }
-        @JavascriptInterface public void setPreferred(boolean on) {
-            active(() -> prefs.edit().putBoolean(PREFERRED, on).apply());
-        }
-
-        @JavascriptInterface public String readClipboard() {
-            ClipData data = clipboard.getPrimaryClip();
-            if (data == null || data.getItemCount() == 0) return "";
-            CharSequence text = data.getItemAt(0).getText();
-            return text == null || text.length() > 100000 ? "" : text.toString();
-        }
-
-        @JavascriptInterface public void paste(String text) {
-            if (text == null || text.isEmpty() || text.length() > 100000) return;
-            active(() -> {
-                clipboard.setPrimaryClip(ClipData.newPlainText(Brand.NAME, text));
-                host.session.sendClipboard();
-                panel.combo(0x11, 0x56);
-            });
-        }
-
-        @JavascriptInterface public void about() {
-            active(() -> new AlertDialog.Builder(host).setTitle(host.getString(R.string.soft_title) + " · Oh My Term")
-                    .setMessage(host.getString(R.string.soft_credit) + "\n" + SOURCE + "\n\n"
-                            + host.getString(R.string.soft_win))
-                    .setPositiveButton("Oh My Term", (d, w) -> Help.open(host, SOURCE))
-                    .setNegativeButton(R.string.close, null).show());
-        }
+    private void cancelAll() {
+        removeCallbacks(repeat);
+        for (int i = 0; i < presses.size(); i++) release(presses.valueAt(i), false);
+        presses.clear();
+        invalidate();
     }
 }

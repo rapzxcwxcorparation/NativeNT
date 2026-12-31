@@ -1974,10 +1974,15 @@ final class PanelView extends View {
 
     static final int SHIFT = 1, CTRL = 2, ALT = 4, WIN = 8;
     private int latched;  // held for the next key
-    private Runnable onLatched = () -> { };
+    private final java.util.List<Runnable> latchedSeen = new java.util.ArrayList<>();
 
+    /** Called when a modifier is latched or let go: the key rows and the keyboard show it. */
     void onLatched(Runnable r) {
-        onLatched = r;
+        latchedSeen.add(r);
+    }
+
+    private void latchedChanged() {
+        for (Runnable r : latchedSeen) r.run();
     }
 
     int latched() {
@@ -1990,7 +1995,7 @@ final class PanelView extends View {
 
     void latch(int which) {
         latched ^= which;
-        onLatched.run();
+        latchedChanged();
     }
 
     /** A key that lies on the desktop (ScreenKeys) goes down or up. */
@@ -2007,7 +2012,7 @@ final class PanelView extends View {
         for (int[] m : all) if ((latched & m[0]) != 0) link.key(m[1], false);
         if (latched != 0) {
             latched = 0;
-            onLatched.run();
+            latchedChanged();
         }
     }
 
@@ -2025,7 +2030,7 @@ final class PanelView extends View {
         for (int i = 0; i < all.length; i++) if (down[i]) link.key(all[i][1], false);
         if (latched != 0) {
             latched = 0;
-            onLatched.run();
+            latchedChanged();
         }
     }
 

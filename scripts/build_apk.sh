@@ -2,7 +2,8 @@
 # Builds the ForHerNT Android app without Gradle: aapt2, javac, d8, apksigner.
 # Packages build/android/pocketnt as lib/arm64-v8a/libpocketnt.so and pntgpu, which draws for it
 # with Vulkan, as libpntgpu.so, and pntsound, which has Android's audio, as libpntsound.so,
-# and pntsetup, which unpacks the Windows image, as libpntsetup.so. The Windows
+# pntcam, which has Android's camera, as libpntcam.so, and pntsetup, which unpacks the Windows
+# image, as libpntsetup.so. The Windows
 # programs of our own, the shell, the graphics driver and the audio library, are
 # assets: the app puts them into its root, so an update brings them along. They need zig.
 # POCKETNT_APP_ID=com.forhernt.app.test makes an app that can be installed beside the usual one.
@@ -55,6 +56,7 @@ while IFS= read -r -d '' f; do classes+=("$f"); done < <(find "$OUT/classes" -na
 cp "$KERNEL" "$OUT/apk/lib/arm64-v8a/libpocketnt.so"
 cp "$ROOT/build/android/pntgpu" "$OUT/apk/lib/arm64-v8a/libpntgpu.so"
 cp "$ROOT/build/android/pntsound" "$OUT/apk/lib/arm64-v8a/libpntsound.so"
+cp "$ROOT/build/android/pntcam" "$OUT/apk/lib/arm64-v8a/libpntcam.so"
 cp "$ROOT/build/android/pntsetup" "$OUT/apk/lib/arm64-v8a/libpntsetup.so"
 for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"

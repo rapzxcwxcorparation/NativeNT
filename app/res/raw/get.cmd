@@ -13,13 +13,13 @@ goto %1
 :7zip
 7zip.exe /S
 if not exist %Z% goto failed
-call :icon "7-Zip" "%ProgramFiles%\7-Zip\7zFM.exe"
+call :icon "7-Zip" "%ProgramFiles%\7-Zip\7zFM.exe" || goto failed
 del 7zip.exe
 goto done
 
 :notepadpp
 %Z% x -y -bso0 -bsp1 notepadpp.zip -o"%ProgramFiles%\Notepad++" || goto failed
-call :icon "Notepad++" "%ProgramFiles%\Notepad++\notepad++.exe"
+call :icon "Notepad++" "%ProgramFiles%\Notepad++\notepad++.exe" || goto failed
 del notepadpp.zip
 goto done
 
@@ -33,7 +33,7 @@ if not exist "%ProgramFiles%\VideoLAN\VLC\vlc.exe" goto failed
 rem Its question about the network at the first start is answered with no.
 md "%APPDATA%\vlc" 2>nul
 if not exist "%APPDATA%\vlc\vlcrc" (echo [qt]& echo qt-privacy-ask=0& echo [core]& echo metadata-network-access=0) >"%APPDATA%\vlc\vlcrc"
-call :icon "VLC" "%ProgramFiles%\VideoLAN\VLC\vlc.exe"
+call :icon "VLC" "%ProgramFiles%\VideoLAN\VLC\vlc.exe" || goto failed
 rd /s /q vlc
 del vlc.7z
 goto done
@@ -62,7 +62,7 @@ rd /s /q "%ProgramFiles%\Google\Chrome\Application" 2>nul
 move chrome\Chrome-bin "%ProgramFiles%\Google\Chrome\Application" >nul
 if not exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" goto failed
 rem Its first window is the browser, not the page that asks to sign in.
-call :icon "Google Chrome" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" "--no-first-run --no-default-browser-check"
+call :icon "Google Chrome" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" "--no-first-run --no-default-browser-check" || goto failed
 rd /s /q chrome
 goto done
 
@@ -72,14 +72,15 @@ move /y "%ProgramFiles%\Everything\EverythingARM64.exe" "%ProgramFiles%\Everythi
 if not exist "%ProgramFiles%\Everything\Everything.exe" goto failed
 rem It reads the list of files from an NTFS disk, which there is none of here, so it is told to go through the folders. Closed, it ends, and does not stay in the memory.
 if not exist "%ProgramFiles%\Everything\Everything.ini" (echo [Everything]& echo auto_include_fixed_volumes=0& echo folders="C:\\"& echo folder_monitor_changes=1& echo check_for_updates_on_startup=0& echo run_in_background=0& echo show_tray_icon=0) >"%ProgramFiles%\Everything\Everything.ini"
-call :icon "Everything" "%ProgramFiles%\Everything\Everything.exe"
+call :icon "Everything" "%ProgramFiles%\Everything\Everything.exe" || goto failed
 del everything.zip
 goto done
 
 :icon
-rem On the desktop and in the Start menu.
-powershell -NoProfile -Command "$s = New-Object -ComObject WScript.Shell; foreach ($d in 'Desktop', 'Programs') { $l = $s.CreateShortcut((Join-Path ([Environment]::GetFolderPath($d)) '%~1.lnk')); $l.TargetPath = '%~2'; $l.Arguments = '%~3'; $l.WorkingDirectory = Split-Path '%~2'; $l.Save() }"
-exit /b
+rem On the desktop and in the Start menu. pntshell makes the shortcuts itself: Tiny11 may have no
+rem PowerShell or Windows Script Host, and WScript.Shell then fails without a word.
+"%SystemRoot%\System32\pntshell.exe" shortcut "%~1" "%~2" "%~3"
+exit /b %errorlevel%
 
 :failed
 echo.

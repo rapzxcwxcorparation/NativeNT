@@ -5,8 +5,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
@@ -27,6 +29,24 @@ public final class SessionService extends Service {
     private String externalName;
     private PowerManager.WakeLock externalWakeLock;
     private PowerManager.WakeLock sessionWakeLock;
+    private boolean cameraPermitted;
+
+    /** A Windows program has asked for the camera: on Android 14+ the service holds the camera type while the camera process may open it. */
+    void cameraAsked() {
+        boolean now = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        if (now == cameraPermitted) return;
+        cameraPermitted = now;
+        if (setup) return;
+        Notification n = buildSessionNotification();
+        try {
+            if (Build.VERSION.SDK_INT >= 34)
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE |
+                        (cameraPermitted ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : 0));
+            else startForeground(1, n);
+        } catch (RuntimeException e) {
+            android.util.Log.i(Kernel.TAG, "camera foreground: " + e);
+        }
+    }
 
     static SessionService instance() {
         return running;
@@ -222,7 +242,9 @@ public final class SessionService extends Service {
         ch.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(ch);
         Notification n = setup ? atWork(this).build() : buildSessionNotification();
-        if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        if (Build.VERSION.SDK_INT >= 34)
+            startForeground(1, n, setup ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE :
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | (cameraPermitted ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : 0));
         else startForeground(1, n);
         active = setup;
         if (!setup) Session.get(this).external().onServiceReady(this);

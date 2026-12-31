@@ -83,7 +83,7 @@ final class Kernel {
             if (!root().exists() && !old.renameTo(root())) Log.i(TAG, "the old root is lost");
             return;
         }
-        for (String name : new String[] {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"}) {
+        for (String name : new String[] {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "Shared"}) {
             File from = new File(old, "Users/user/" + name), to = new File(root(), "Users/user/" + name);
             File[] files = from.listFiles();
             if (files == null) continue;
@@ -139,6 +139,8 @@ final class Kernel {
 
     /** Puts the app's own Windows programs, wallpaper and Office installer into the root, where they are missing or out of date. */
     void updatePrograms() {
+        // The folder Android and Windows share, which C:/Users/user/Shared and the Start menu shortcut lead to.
+        if (installed()) new File(root(), "Users/user/Shared").mkdirs();
         String[][] ours = {
             {"pntshell.exe", "System32/pntshell.exe"}, {"pntd3d.dll", "System32/pntd3d.dll"}, {"pntaudio.dll", "System32/pntaudio.dll"},
             {"pntd3d64.dll", "System32/pntd3d64.dll"}, {"pntaudio64.dll", "System32/pntaudio64.dll"},
@@ -150,12 +152,12 @@ final class Kernel {
             {"pntsxs32.dll", "SysWOW64/pntsxs.dll"}, {"pntui32.dll", "SysWOW64/pntui.dll"}, {"pntgl32.dll", "SysWOW64/pntgl.dll"},
             // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
             {"forhernt-wallpaper.jpg", "Web/Wallpaper/Windows/img0.jpg"},
-            // Microsoft Office installer and customizer on the desktop; their scripts live in ProgramData.
+            // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.
             {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
-            {"office-customize.bat", "Users/user/Desktop/Customize Office.bat"},
             {"office-install.ps1", "ProgramData/ForHerNT/Office/install.ps1"},
-            {"office-customize.ps1", "ProgramData/ForHerNT/Office/customize.ps1"},
             {"office-default.xml", "ProgramData/ForHerNT/Office/office-default.xml"},
+            {"speedup.bat", "Users/user/Desktop/Speed Up Windows.bat"},
+            {"speedup.ps1", "ProgramData/ForHerNT/speedup.ps1"},
         };
         File stamp = new File(root(), ".forhernt-assets");
         String version = "";
@@ -195,6 +197,9 @@ final class Kernel {
             }
         }
         if (complete) {
+            // Older versions left a Customize Office.bat and its script; Office LTSC 2021 needs neither.
+            new File(root(), "Windows/Users/user/Desktop/Customize Office.bat").delete();
+            new File(root(), "Windows/ProgramData/ForHerNT/Office/customize.ps1").delete();
             try {
                 File next = new File(stamp.getPath() + ".new");
                 Files.write(next.toPath(), version.getBytes(StandardCharsets.UTF_8));
@@ -205,9 +210,9 @@ final class Kernel {
         }
     }
 
-    /** Assets whose folder the app makes itself: the wallpaper, and the Office files. */
+    /** Assets whose folder the app makes itself: the wallpaper, the Office files and the speed-up script. */
     private static boolean creates(String name) {
-        return name.equals("forhernt-wallpaper.jpg") || name.startsWith("office-");
+        return name.equals("forhernt-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.");
     }
 
     /** Whether this file belongs in the root: its folder exists, or it is one whose folder can be made. */

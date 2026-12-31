@@ -590,6 +590,16 @@ final class Session implements Link.Listener {
         });
     }
 
+    /** The camera process, which runs as this app, gets the camera once the user allows it. */
+    @Override
+    public void onCamera() {
+        main.post(() -> {
+            if (front != null) front.askForCamera();
+            SessionService s = SessionService.instance();
+            if (s != null) s.cameraAsked();
+        });
+    }
+
     @Override
     public void onHandOver(String verb, String what) {
         Log.i(Kernel.TAG, "to Android: " + verb);

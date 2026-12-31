@@ -476,10 +476,11 @@ final class Setup {
     private boolean metered;  // the user agreed to a connection that may cost money
 
     private void pick() {
-        // Image files have no type of their own that every file manager knows.
+        // Image files have no type of their own that every file manager knows. The chooser opens straight at the file
+        // in Download/ForHerNT when it is there, else at that folder, so nothing has to be looked for.
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(
-                        "com.android.externalstorage.documents", "primary:" + WindowsImage.FOLDER));
+                .putExtra(DocumentsContract.EXTRA_INITIAL_URI, image.pickStart())
+                .putExtra(Intent.EXTRA_LOCAL_ONLY, true);
         try {
             activity.startActivityForResult(i, PICK);
         } catch (ActivityNotFoundException e) {

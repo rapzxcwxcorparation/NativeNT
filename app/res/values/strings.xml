@@ -48,7 +48,7 @@
     <string name="get_here_about">%1$s, %2$s</string>
     <string name="get_here_button">Install</string>
     <string name="get_own">I have the ESD file</string>
-    <string name="get_own_about">Downloaded on a computer, for example</string>
+    <string name="get_own_about">Opens Download/ForHerNT; pick the file there, or wherever you saved it</string>
     <string name="get_own_link">Copy link</string>
     <string name="get_own_button">Choose file</string>
     <string name="get_tar">Import rootfs.tar</string>
@@ -395,4 +395,46 @@
     <string name="error_connection_tiny">There is no connection to archive.org. What was downloaded is kept.</string>
     <string name="error_gone_tiny">The Tiny11 download is no longer offered. A newer ForHerNT may know another place. If you have the ISO file, you can use that.</string>
     <string name="error_other_tiny">ForHerNT cannot use this file. It needs the Tiny11 %1$s ISO for Arm from archive.org; \"Copy link\" has its address.</string>
+
+    <!-- The Windows keyboard -->
+    <string name="soft_full">Full</string>
+    <string name="soft_split">Split</string>
+    <string name="soft_ime">IME</string>
+
+    <!-- Before setup: can this phone run Windows? -->
+    <string name="req_title">Can this phone run Windows?</string>
+    <string name="req_about">ForHerNT checks your phone before anything is downloaded. When every check passes, setup can begin.</string>
+    <string name="req_android">Android</string>
+    <string name="req_android_ok">Android %1$s</string>
+    <string name="req_android_bad">Android %1$s is too old. Android 10 or newer is needed.</string>
+    <string name="req_cpu">Processor</string>
+    <string name="req_cpu_ok">ARM64 (%1$s)</string>
+    <string name="req_cpu_bad">This phone is not ARM64.</string>
+    <string name="req_pages">Memory pages</string>
+    <string name="req_pages_ok">4 KB</string>
+    <string name="req_pages_bad">%1$d KB. Windows needs pages of 4 KB.</string>
+    <string name="req_ram">Memory</string>
+    <string name="req_ram_ok">%1$s GB</string>
+    <string name="req_ram_warn">%1$s GB can run Windows, but 6 GB or more is better for browsing and Office.</string>
+    <string name="req_ram_bad">%1$s GB is too little. Windows needs at least 3 GB.</string>
+    <string name="req_space">Free storage</string>
+    <string name="req_space_ok">%1$s GB</string>
+    <string name="req_space_warn">%1$s GB free. Keep about 22 GB free to install Windows and Office.</string>
+    <string name="req_space_bad">%1$s GB free. Installing Windows needs about 11 GB free.</string>
+    <string name="req_gpu">Graphics</string>
+    <string name="req_gpu_ok">%1$s</string>
+    <string name="req_gpu_warn">%1$s is not supported yet; Direct3D programs such as browsers run on the processor and are slower.</string>
+    <string name="req_state_ok">OK</string>
+    <string name="req_state_warn">Note</string>
+    <string name="req_state_bad">Not met</string>
+    <string name="req_fail">This phone cannot run ForHerNT yet. Fix the checks marked Not met, then check again.</string>
+    <string name="req_warn">Windows can run. The notes above may make it slower.</string>
+    <string name="req_ok">This phone can run Windows.</string>
+    <string name="req_pass">Continue</string>
+    <string name="req_again">Check again</string>
+
+    <!-- Camera and the shared folder. -->
+    <string name="camera_denied">Camera access was not allowed, so Windows programs cannot use the camera.</string>
+    <string name="shared_folder">Shared</string>
+    <string name="shared_folder_summary">Shared folder between Android and Windows</string>
 </resources>

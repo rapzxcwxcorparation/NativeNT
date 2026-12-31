@@ -28,6 +28,10 @@ bool run_limited(const wchar_t *path, const wchar_t *args, const wchar_t *dir);
 // shortcut to the same program, on the desktop.
 bool is(const Program &p, const std::wstring &path, int by);
 bool to_desktop(const Program &p);  // a shortcut there
+// A shortcut on the desktop and in the user's Start menu, made here so it does not need PowerShell or Windows Script Host.
+int shortcut(const wchar_t *name, const wchar_t *target, const wchar_t *args);
+// The folder for files Android and Windows both use, with its shortcut in the Start menu.
+void ensure_shared();
 // Those that were installed in the last two weeks, the newest first.
 std::vector<int> recent(const std::vector<Program> &all);
 

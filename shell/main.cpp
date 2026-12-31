@@ -351,6 +351,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR line, int) {
     wchar_t **args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (args && count == 4 && !wcscmp(args[1], L"android")) return ui::to_android(args[2], args[3]) ? 0 : 1;  // open|share PATH
     if (args && count == 3 && !wcscmp(args[1], L"pin")) return programs::pin(args[2]);
+    if (args && (count == 4 || count == 5) && !wcscmp(args[1], L"shortcut"))
+        return programs::shortcut(args[2], args[3], count == 5 ? args[4] : L"");
     if (args && count == 3 && !wcscmp(args[1], L"run")) return run(args[2]);
     if (args && count == 3 && !wcscmp(args[1], L"start")) return start(args[2]);
     if (args && count == 3 && !wcscmp(args[1], L"user")) return as_user(args[2]);
@@ -408,6 +410,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR line, int) {
         SetTimer(progman, 0x504E54, 50, space_icons);
     }
     set_up_folders();
+    programs::ensure_shared();
     native::start();
     startup::start();
     loop(desktop);

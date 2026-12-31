@@ -21,6 +21,7 @@ import android.view.ViewConfiguration;
  */
 final class MouseDock extends View {
     private final PanelView panel;
+    private final Runnable keysAction;
     private final float density;
     private final int touchSlop;
     private final String leftLabel, rightLabel;
@@ -37,7 +38,7 @@ final class MouseDock extends View {
     private float downX, downY, lastX, lastY;
 
     private final SharedPreferences prefs;
-    private int back, edge, ink, key, wheel, ridge;  // colours
+    private int back, edge, ink, key, wheel, ridge, accent, onAccent;  // colours
     private boolean folded, onGrip, onKeys, moving;
     private float placeX, placeY;          // where in the room it has, 0 to 1
     private float gripX, gripY;            // on the screen, when the finger was last seen
@@ -48,9 +49,10 @@ final class MouseDock extends View {
     private long wheelLastEventAt, wheelLastMoveAt, wheelLastTickAt;
     private float wheelVelEma, wheelOffset;
 
-    MouseDock(Context ctx, PanelView panel) {
+    MouseDock(Context ctx, PanelView panel, Runnable keysAction) {
         super(ctx);
         this.panel = panel;
+        this.keysAction = keysAction;
         density = ctx.getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
         leftLabel = ctx.getString(R.string.mouse_left);
@@ -60,7 +62,8 @@ final class MouseDock extends View {
         line.setStrokeJoin(Paint.Join.ROUND);
         line.setStrokeCap(Paint.Cap.ROUND);
         text.setTextAlign(Paint.Align.CENTER);
-        text.setTextSize(13 * ctx.getResources().getDisplayMetrics().scaledDensity);
+        text.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        text.setTextSize(15 * ctx.getResources().getDisplayMetrics().scaledDensity);
         setFocusable(false);
         setFocusableInTouchMode(false);
         setContentDescription(ctx.getString(R.string.mouse_dock));
@@ -74,7 +77,7 @@ final class MouseDock extends View {
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        setMeasuredDimension(resolveSize(Math.round(dp(folded ? 44 : 246)), widthSpec), resolveSize(Math.round(dp(folded ? 44 : 60)), heightSpec));
+        setMeasuredDimension(resolveSize(Math.round(dp(folded ? 46 : 288)), widthSpec), resolveSize(Math.round(dp(folded ? 46 : 66)), heightSpec));
     }
 
     /** Where the user has put it, also after the phone was turned. */
@@ -117,14 +120,18 @@ final class MouseDock extends View {
             keysRect.setEmpty();
             return;
         }
-        float pad = dp(8), gap = dp(6), wheelW = dp(26), keysW = dp(36), top = dp(8);
-        gripRect.set(0, 0, dp(40), getHeight());
-        float side = Math.max(0, (getWidth() - gripRect.right - pad - wheelW - keysW - 3 * gap) / 2);
+        float pad = dp(6), gap = dp(5), wheelW = dp(28), keysW = dp(34), top = dp(6);
+        gripRect.set(0, 0, dp(38), getHeight());
+        float side = Math.max(0, (getWidth() - gripRect.right - pad - wheelW - keysW - 4 * gap) / 2);
         float bottom = getHeight() - top;
-        leftRect.set(gripRect.right, top, gripRect.right + side, bottom);
-        wheelRect.set(leftRect.right + gap, top, leftRect.right + gap + wheelW, bottom);
-        rightRect.set(wheelRect.right + gap, top, wheelRect.right + gap + side, bottom);
-        keysRect.set(rightRect.right + gap, top, rightRect.right + gap + keysW, bottom);
+        float x = gripRect.right + gap;
+        leftRect.set(x, top, x + side, bottom);
+        x = leftRect.right + gap;
+        rightRect.set(x, top, x + side, bottom);
+        x = rightRect.right + gap;
+        wheelRect.set(x, top, x + wheelW, bottom);
+        x = wheelRect.right + gap;
+        keysRect.set(x, top, x + keysW, bottom);
     }
 
     /** In the colours of now. */
@@ -135,6 +142,8 @@ final class MouseDock extends View {
         key = getContext().getColor(R.color.dock_key);
         wheel = getContext().getColor(R.color.dock_wheel);
         ridge = getContext().getColor(R.color.dock_ridge);
+        accent = getContext().getColor(R.color.accent);
+        onAccent = getContext().getColor(R.color.on_accent);
         invalidate();
     }
 
@@ -160,15 +169,15 @@ final class MouseDock extends View {
 
     /** A round button with an arrow that folds the dock, and below it the dots of what can be dragged. */
     private void drawGrip(Canvas canvas) {
-        float x = gripRect.centerX(), y = dp(23), arm = dp(4.5f);
+        float x = gripRect.centerX(), y = gripRect.centerY() - dp(7), arm = dp(4.8f);
         fill.setColor(onGrip ? 0xFF7A7F87 : ink);
-        canvas.drawCircle(x, y, dp(13), fill);
+        canvas.drawCircle(x, y, dp(13.5f), fill);
         line.setColor(back | 0xFF000000);
         line.setStrokeWidth(dp(2.4f));
         canvas.drawLine(x - arm, y - arm / 2, x, y + arm / 2, line);
         canvas.drawLine(x, y + arm / 2, x + arm, y - arm / 2, line);
         fill.setColor(ink);
-        for (int i = -1; i <= 1; i++) canvas.drawCircle(x + dp(7) * i, dp(47), dp(2), fill);
+        for (int i = -1; i <= 1; i++) canvas.drawCircle(x + dp(7) * i, gripRect.bottom - dp(10), dp(2), fill);
     }
 
     /** The folded dock: a small mouse. */
@@ -181,13 +190,13 @@ final class MouseDock extends View {
     }
 
     private void drawButton(Canvas canvas, RectF r, String label, boolean down) {
-        float round = dp(18);
-        fill.setColor(down ? 0x555A5F66 : key);
+        float round = dp(14);
+        fill.setColor(down ? accent : key);
         canvas.drawRoundRect(r, round, round, fill);
-        line.setColor(down ? 0xAA7A7F87 : edge);
-        line.setStrokeWidth(dp(1));
+        line.setColor(down ? accent : edge);
+        line.setStrokeWidth(dp(down ? 1.5f : 1));
         canvas.drawRoundRect(r, round, round, line);
-        text.setColor(ink);
+        text.setColor(down ? onAccent : ink);
         Paint.FontMetrics fm = text.getFontMetrics();
         canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, text);
     }
@@ -293,6 +302,7 @@ final class MouseDock extends View {
         dragging = false;
         downX = lastX = x;
         downY = lastY = y;
+        performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
         panel.mouseButtonDown(bit);
         invalidate();
     }
@@ -382,7 +392,7 @@ final class MouseDock extends View {
         }
         if (onKeys) {
             onKeys = false;
-            if (up) panel.toggleKeyboard();
+            if (up && keysAction != null) keysAction.run();
         }
         if (buttonBit != 0) {
             int bit = buttonBit;

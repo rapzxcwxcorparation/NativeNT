@@ -40,7 +40,7 @@
     <string name="get_here_about">%1$s，%2$s</string>
     <string name="get_here_button">安装</string>
     <string name="get_own">我有 ESD 文件</string>
-    <string name="get_own_about">例如在电脑上下载的</string>
+    <string name="get_own_about">打开 Download/ForHerNT；在那里或你保存文件的位置选择</string>
     <string name="get_own_link">复制链接</string>
     <string name="get_own_button">选择文件</string>
     <string name="get_tar">导入 rootfs.tar</string>
@@ -375,4 +375,46 @@
     <string name="error_connection_tiny">无法连接到 archive.org。已下载的内容会保留。</string>
     <string name="error_gone_tiny">Tiny11 下载已不再提供。较新的 ForHerNT 可能会知道其他地址。如果你有 ISO 文件，可以直接使用。</string>
     <string name="error_other_tiny">ForHerNT 无法使用此文件。它需要来自 archive.org 的面向 Arm 的 Tiny11 %1$s ISO；\"复制链接\"中有它的地址。</string>
+
+    <!-- Windows 键盘 -->
+    <string name="soft_full">完整</string>
+    <string name="soft_split">分体</string>
+    <string name="soft_ime">IME</string>
+
+    <!-- 安装前：这台手机能运行 Windows 吗？ -->
+    <string name="req_title">这台手机能运行 Windows 吗？</string>
+    <string name="req_about">ForHerNT 在下载任何内容之前先检查你的手机。所有检查通过后即可开始安装。</string>
+    <string name="req_android">Android</string>
+    <string name="req_android_ok">Android %1$s</string>
+    <string name="req_android_bad">Android %1$s 太旧，需要 Android 10 或更新版本。</string>
+    <string name="req_cpu">处理器</string>
+    <string name="req_cpu_ok">ARM64 (%1$s)</string>
+    <string name="req_cpu_bad">这台手机不是 ARM64。</string>
+    <string name="req_pages">内存页</string>
+    <string name="req_pages_ok">4 KB</string>
+    <string name="req_pages_bad">%1$d KB。Windows 需要 4 KB 的内存页。</string>
+    <string name="req_ram">内存</string>
+    <string name="req_ram_ok">%1$s GB</string>
+    <string name="req_ram_warn">%1$s GB 可以运行 Windows，但浏览网页和使用 Office 最好有 6 GB 或更多。</string>
+    <string name="req_ram_bad">%1$s GB 太少，Windows 至少需要 3 GB。</string>
+    <string name="req_space">可用存储</string>
+    <string name="req_space_ok">%1$s GB</string>
+    <string name="req_space_warn">可用 %1$s GB。安装 Windows 和 Office 最好保留约 22 GB。</string>
+    <string name="req_space_bad">可用 %1$s GB。安装 Windows 需要约 11 GB 可用空间。</string>
+    <string name="req_gpu">图形</string>
+    <string name="req_gpu_ok">%1$s</string>
+    <string name="req_gpu_warn">尚未支持 %1$s；浏览器等 Direct3D 程序由处理器绘制，速度较慢。</string>
+    <string name="req_state_ok">通过</string>
+    <string name="req_state_warn">注意</string>
+    <string name="req_state_bad">未通过</string>
+    <string name="req_fail">这台手机暂时不能运行 ForHerNT。请解决标为未通过的项目，然后再次检查。</string>
+    <string name="req_warn">Windows 可以运行。上面的注意事项可能会让它变慢。</string>
+    <string name="req_ok">这台手机可以运行 Windows。</string>
+    <string name="req_pass">继续</string>
+    <string name="req_again">重新检查</string>
+
+    <!-- 相机和共享文件夹。 -->
+    <string name="camera_denied">未允许使用相机，因此 Windows 程序无法使用手机相机。</string>
+    <string name="shared_folder">共享</string>
+    <string name="shared_folder_summary">Android 与 Windows 之间的共享文件夹</string>
 </resources>

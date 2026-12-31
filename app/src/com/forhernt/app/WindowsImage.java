@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.system.ErrnoException;
 import android.system.Os;
@@ -148,7 +149,26 @@ final class WindowsImage {
     /** The whole file, null if it is not there. */
     Uri here(Context ctx) {
         Uri u = find(ctx, false);
-        return u != null && sizeOf(ctx, u) == size ? u : null;
+        if (u != null && sizeOf(ctx, u) == size) return u;
+        File f = local();
+        return f != null ? Uri.fromFile(f) : null;
+    }
+
+    /**
+     * In Download/ForHerNT under the name the app gives it. After the app was removed and put back, MediaStore no
+     * longer lets it see the file it once wrote; where the phone lets the app read its files, this finds it again.
+     */
+    private File local() {
+        File f = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "ForHerNT/" + stem + ext);
+        return f.isFile() && f.length() == size ? f : null;
+    }
+
+    /** Where the file chooser starts: at the file in Download/ForHerNT when it is there, else at that folder. */
+    Uri pickStart() {
+        String id = "primary:" + FOLDER;
+        if (local() != null) id += "/" + stem + ext;
+        return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", id);
     }
 
     /** How much of an unfinished download there is. */
@@ -175,6 +195,11 @@ final class WindowsImage {
     }
 
     static void delete(Context ctx, Uri u) {
+        if (!"content".equals(u.getScheme())) {
+            String path = u.getPath();
+            if (path != null) new File(path).delete();
+            return;
+        }
         try {
             ctx.getContentResolver().delete(u, null, null);
         } catch (SecurityException e) {  // of an app that was removed since, as this one once

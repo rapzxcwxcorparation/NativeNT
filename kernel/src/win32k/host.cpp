@@ -13,6 +13,7 @@
 //                     n <count>                              visible top-level windows
 //                     p <text>                               the clipboard's text (\n, \\ escaped)
 //                     a 1                                    a program records: the microphone is needed
+//                     C 1                                    a program has started the camera: Android is asked for it
 //                     y <0|1>                                whether a program needs the screen to stay on
 //                     s <verb> <path or address>             Android is to open or share a file
 //                     x <restart>                            the session has ended
@@ -55,6 +56,7 @@
 #include <mutex>
 #include <thread>
 
+#include "../../../driver/common/camera.hpp"
 #include "../../../driver/common/sound.hpp"
 #include "../boot.hpp"
 #include "../fs.hpp"
@@ -591,6 +593,7 @@ std::string escape(const std::u16string& s) {
 }
 
 bool g_records = false;  // a program has recorded
+std::atomic<u32> g_camera_asks{0};  // how many times the camera was started, as counts in its shared memory
 
 // Tells the desktop's display what else changed: the clipboard and the windows.
 struct Outside {
@@ -600,6 +603,7 @@ struct Outside {
     };
     u32 clip = 0;
     i32 count = -1;
+    u32 camera_asks = 0;
     bool records = false, shell = false;
     std::map<u64, Known> windows;
     void look(std::vector<std::string>& out) {
@@ -640,6 +644,10 @@ struct Outside {
         if (g_records && !records) {
             records = true;
             out.push_back(numbers('a', {1}));
+        }
+        if (const u32 asks = g_camera_asks.load(); asks && asks != camera_asks) {
+            camera_asks = asks;
+            out.push_back(numbers('C', {1}));
         }
     }
 };
@@ -847,6 +855,50 @@ struct SoundProcess {
     }
 };
 
+// The program that has the phone's camera (driver/camera), started when a Windows program opens
+// \Device\PntCamera. It ends by itself when nothing wants it for a few seconds.
+struct CameraProcess {
+    camera::Shared* shared = nullptr;
+    pid_t pid = -1;
+    u64 started = 0;
+
+    bool playing() const { return pid > 0; }
+
+    void look(u64 now) {
+        if (!shared) {
+            void* p = mmap(nullptr, camera::kSize, PROT_READ | PROT_WRITE, MAP_SHARED, kCameraFd, 0);
+            if (p == MAP_FAILED) return;
+            shared = static_cast<camera::Shared*>(p);
+        }
+        if (pid > 0 && kill(pid, 0) != 0) {
+            pid = -1;
+            shared->alive = 0;
+            shared->running = 0;
+        }
+        g_camera_asks = shared->asks.load(std::memory_order_relaxed);
+        if (pid > 0 || !shared->wanted || now - started < 500) return;
+        started = now;
+        char self[512];
+        ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
+        if (n <= 0) return;
+        std::string dir(self, n);
+        dir.resize(dir.rfind('/') + 1);
+        std::string path;
+        for (const char* name : {"pntcam", "libpntcam.so"})
+            if (path.empty() && access((dir + name).c_str(), X_OK) == 0) path = dir + name;
+        if (path.empty()) return;
+        pid = fork();
+        if (pid) return;
+        prctl(PR_SET_PDEATHSIG, SIGKILL);
+        for (int s : {SIGCHLD, SIGPIPE}) signal(s, SIG_DFL);
+        int fd = fcntl(kCameraFd, F_DUPFD, 200);
+        dup2(fd, 3);
+        close_from(4);
+        execl(path.c_str(), "pntcam", nullptr);
+        _exit(127);
+    }
+};
+
 // How often the time that programs read goes on. Each time wakes the phone's processor: every 4 ms only while there is
 // something to draw, as often as Windows does (64 times a second) while nothing happens, and less when nobody looks.
 constexpr u32 kTimeBusy = 4000, kTimeIdle = 15625, kTimeUnseen = 62500;
@@ -908,6 +960,7 @@ volatile sig_atomic_t g_told_to_end;  // SIGTERM came: the display of the sessio
     int shaking[4] = {};  // what it was told of the motors of game controllers
     int awake = -1;  // what the desktop's display was told of the screen
     SoundProcess sounds;
+    CameraProcess cameras;
     ShmEvent* ev;
     {
         UserGuard g;
@@ -1084,6 +1137,7 @@ volatile sig_atomic_t g_told_to_end;  // SIGTERM came: the display of the sessio
             }
         }
         sounds.look(t);
+        cameras.look(t);
         // Its process ends at once if the services it calls are not there yet.
         if (display().event_log == 1 && display().services == 3 && signalled(u"\\BaseNamedObjects\\SC_AutoStartComplete")) {
             display().event_log = 2;

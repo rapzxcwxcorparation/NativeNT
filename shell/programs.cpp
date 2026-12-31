@@ -175,29 +175,70 @@ std::vector<int> recent(const std::vector<Program> &all) {
     return out;
 }
 
+static std::wstring plain_name(const std::wstring &name) {
+    std::wstring out = name;
+    std::replace_if(out.begin(), out.end(), [](wchar_t c) { return c < L' ' || wcschr(L"\\/:*?\"<>|", c); }, L' ');
+    return out;
+}
+
+static bool save_link(const std::wstring &to, const std::wstring &target, const std::wstring &args) {
+    bool ok = false;
+    const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE));
+    IShellLinkW *link = nullptr;
+    IPersistFile *file = nullptr;
+    if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, reinterpret_cast<void **>(&link)))) {
+        std::wstring dir = target;
+        const size_t slash = dir.find_last_of(L"\\/");
+        dir.resize(slash == std::wstring::npos ? 0 : slash);
+        ok = SUCCEEDED(link->SetPath(target.c_str())) && SUCCEEDED(link->SetArguments(args.c_str())) &&
+             (dir.empty() || SUCCEEDED(link->SetWorkingDirectory(dir.c_str()))) &&
+             SUCCEEDED(link->QueryInterface(IID_IPersistFile, reinterpret_cast<void **>(&file))) && SUCCEEDED(file->Save(to.c_str(), TRUE));
+        if (file) file->Release();
+        link->Release();
+    }
+    if (com) CoUninitialize();
+    if (ok) SHChangeNotify(SHCNE_CREATE, SHCNF_PATHW, to.c_str(), nullptr);
+    return ok;
+}
+
+int shortcut(const wchar_t *name, const wchar_t *target, const wchar_t *args) {
+    if (!name || !target || !*name || !*target || GetFileAttributesW(target) == INVALID_FILE_ATTRIBUTES) return 1;
+    const std::wstring clean = plain_name(name);
+    if (clean.empty()) return 1;
+    bool ok = true;
+    for (int folder : {CSIDL_DESKTOPDIRECTORY, CSIDL_PROGRAMS}) {
+        wchar_t dir[MAX_PATH];
+        if (SHGetFolderPathW(nullptr, folder, nullptr, 0, dir) != S_OK) {
+            ok = false;
+            continue;
+        }
+        CreateDirectoryW(dir, nullptr);
+        ok &= save_link(std::wstring(dir) + L"\\" + clean + L".lnk", target, args ? args : L"");
+    }
+    return ok ? 0 : 1;
+}
+
+void ensure_shared() {
+    wchar_t profile[MAX_PATH], dir[MAX_PATH];
+    if (SHGetFolderPathW(nullptr, CSIDL_PROFILE, nullptr, 0, profile) != S_OK) return;
+    const std::wstring shared = std::wstring(profile) + L"\\Shared";
+    CreateDirectoryW(shared.c_str(), nullptr);
+    if (SHGetFolderPathW(nullptr, CSIDL_PROGRAMS, nullptr, 0, dir) != S_OK) return;
+    CreateDirectoryW(dir, nullptr);
+    const std::wstring lnk = std::wstring(dir) + L"\\Shared.lnk";
+    if (GetFileAttributesW(lnk.c_str()) == INVALID_FILE_ATTRIBUTES) save_link(lnk, shared, L"");
+}
+
 bool to_desktop(const Program &p) {
     wchar_t dir[MAX_PATH];
     if (SHGetFolderPathW(nullptr, CSIDL_DESKTOPDIRECTORY, nullptr, 0, dir) != S_OK) return false;
-    std::wstring name = p.name;
-    std::replace_if(name.begin(), name.end(), [](wchar_t c) { return c < L' ' || wcschr(L"\\/:*?\"<>|", c); }, L' ');
-    const std::wstring to = std::wstring(dir) + L"\\" + name + L".lnk";
-    bool ok = false;
+    const std::wstring to = std::wstring(dir) + L"\\" + plain_name(p.name) + L".lnk";
     if (p.path.size() > 4 && same(p.path.substr(p.path.size() - 4), L".lnk")) {
-        ok = CopyFileW(p.path.c_str(), to.c_str(), FALSE);
-    } else {
-        const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
-        IShellLinkW *link = nullptr;
-        IPersistFile *file = nullptr;
-        if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, reinterpret_cast<void **>(&link)))) {
-            ok = SUCCEEDED(link->SetPath(p.path.c_str())) && SUCCEEDED(link->QueryInterface(IID_IPersistFile, reinterpret_cast<void **>(&file))) &&
-                 SUCCEEDED(file->Save(to.c_str(), TRUE));
-            if (file) file->Release();
-            link->Release();
-        }
-        if (com) CoUninitialize();
+        if (!CopyFileW(p.path.c_str(), to.c_str(), FALSE)) return false;
+        SHChangeNotify(SHCNE_CREATE, SHCNF_PATHW, to.c_str(), nullptr);
+        return true;
     }
-    if (ok) SHChangeNotify(SHCNE_CREATE, SHCNF_PATHW, to.c_str(), nullptr);
-    return ok;
+    return save_link(to, p.path, L"");
 }
 
 // Windows leaves opening these to Explorer's desktop, which does not run here. Explorer's windows do.
@@ -329,6 +370,7 @@ std::vector<std::wstring> pins() {
     SHGetFolderPathW(nullptr, CSIDL_PROGRAMS, nullptr, 0, mine);
     SHGetFolderPathW(nullptr, CSIDL_COMMON_PROGRAMS, nullptr, 0, every);
     out.push_back(std::wstring(mine) + L"\\File Explorer.lnk");
+    out.push_back(std::wstring(mine) + L"\\Shared.lnk");
     out.push_back(system_file(L"notepad.exe"));
     out.push_back(std::wstring(mine) + L"\\System Tools\\Command Prompt.lnk");
     out.push_back(std::wstring(every) + L"\\System Tools\\Task Manager.lnk");

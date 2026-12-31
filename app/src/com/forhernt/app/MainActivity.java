@@ -49,6 +49,7 @@ import java.util.List;
 /** The Windows desktop, and before there is one, its setup. */
 public final class MainActivity extends PanelActivity {
     private Setup setup;
+    private Requirements requirements;
     private volatile StartView start;  // over everything while the app starts
     private long firstFrame;
     private volatile boolean seen;       // the desktop, since the session was started
@@ -66,10 +67,15 @@ public final class MainActivity extends PanelActivity {
         boolean reimport = getIntent().getBooleanExtra("import", false) && session.kernel.importTar().isFile();
         session.kernel.tidy();
         Setup running = Setup.current();
+        boolean gate = false;
         if (running != null && !reimport) {
             attachSetup(running, false);  // the install went on while no screen was there
         } else if (session.kernel.installed() && !reimport) {
             showDesktop();
+        } else if (!reimport && !getSharedPreferences("app", MODE_PRIVATE).getBoolean(Requirements.PASSED, false)) {
+            session.kernel.killStrays();
+            showRequirements();
+            gate = true;
         } else {
             session.kernel.killStrays();
             showSetup(reimport, false);
@@ -77,7 +83,7 @@ public final class MainActivity extends PanelActivity {
         if (fresh) {
             StartView v = new StartView(this);
             addContentView(v, new ViewGroup.LayoutParams(-1, -1));
-            if (setup != null) v.ready();
+            if (setup != null || gate) v.ready();
             else start = v;
         }
         if (setup != null) main.postDelayed(() -> {
@@ -202,6 +208,24 @@ public final class MainActivity extends PanelActivity {
             usbReceiverRegistered = false;
         }
         session.detach(this);
+    }
+
+    // ---- Before setup ----
+
+    /** The phone's checks, before anything is downloaded: only a pass saves the way on to setup. */
+    private void showRequirements() {
+        setup = null;
+        panel = null;
+        bar = null;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        requirements = new Requirements(this, () -> {
+            if (isDestroyed()) return;
+            getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean(Requirements.PASSED, true).apply();
+            requirements = null;
+            session.kernel.killStrays();
+            showSetup(false, false);
+        });
+        setContentView(requirements);
     }
 
     // ---- Setup ----
