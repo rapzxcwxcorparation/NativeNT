@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# Builds the PocketNT Android app without Gradle: aapt2, javac, d8, apksigner.
+# Builds the ForHerNT Android app without Gradle: aapt2, javac, d8, apksigner.
 # Packages build/android/pocketnt as lib/arm64-v8a/libpocketnt.so and pntgpu, which draws for it
 # with Vulkan, as libpntgpu.so, and pntsound, which has Android's audio, as libpntsound.so,
 # and pntsetup, which unpacks the Windows image, as libpntsetup.so. The Windows
 # programs of our own, the shell, the graphics driver and the audio library, are
 # assets: the app puts them into its root, so an update brings them along. They need zig.
-# POCKETNT_APP_ID=com.pocketnt.app.test makes an app that can be installed beside the usual one.
+# POCKETNT_APP_ID=com.forhernt.app.test makes an app that can be installed beside the usual one.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
 BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
 PLATFORM="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)"
+tool() { for c in "$BT/$1.exe" "$BT/$1" "$BT/$1.bat"; do [[ -f "$c" ]] && { printf '%s' "$c"; return; }; done; printf '%s' "$BT/$1"; }
+DEXDUMP="$(tool dexdump)"
 ANDROID_JAR="$PLATFORM/android.jar"
 if [[ -z "${JAVA_HOME:-}" && -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]]; then
   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 fi
 JAVAC="${JAVA_HOME:+$JAVA_HOME/bin/}javac"
+JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+JAR="${JAVA_HOME:+$JAVA_HOME/bin/}jar"
 
 OUT="$ROOT/build-apk"
 KERNEL="$ROOT/build/android/pocketnt"
@@ -30,20 +34,23 @@ fi
 rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex" "$OUT/apk/lib/arm64-v8a" "$OUT/apk/assets"
 
-ID="${POCKETNT_APP_ID:-com.pocketnt.app}"
-sed -E "s/com\.pocketnt\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
+ID="${POCKETNT_APP_ID:-com.forhernt.app}"
+sed -E "s/com\.forhernt\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res/compiled.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
   --manifest "$OUT/AndroidManifest.xml" --rename-manifest-package "$ID" --java "$OUT/gen" \
   $([[ -n "${POCKETNT_RELEASE:-}" ]] || echo --debug-mode) \
   "$OUT/res/compiled.zip"
 
-"$JAVAC" --release 17 -nowarn -classpath "$ANDROID_JAR" -d "$OUT/classes" \
-  $(find "$ROOT/app/src" "$OUT/gen" -name '*.java')
-"$BT/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" \
-  $(find "$OUT/classes" -name '*.class')
+sources=()
+while IFS= read -r -d '' f; do sources+=("$f"); done < <(find "$ROOT/app/src" "$OUT/gen" -name '*.java' -print0)
+"$JAVAC" --release 17 -nowarn -classpath "$ANDROID_JAR" -d "$OUT/classes" "${sources[@]}"
+classes=()
+while IFS= read -r -d '' f; do classes+=("$f"); done < <(find "$OUT/classes" -name '*.class' -print0)
+[[ ${#classes[@]} -gt 0 ]] || { echo "no classes to dex" >&2; exit 1; }
+"$JAVA" -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" "${classes[@]}"
 [[ ! -f "$PLATFORM/data/api-versions.xml" ]] ||
-  "$ROOT/scripts/check_api.py" "$BT/dexdump" "$PLATFORM/data/api-versions.xml" "$OUT/dex/classes.dex"
+  "$ROOT/scripts/check_api.py" "$DEXDUMP" "$PLATFORM/data/api-versions.xml" "$OUT/dex/classes.dex"
 
 cp "$KERNEL" "$OUT/apk/lib/arm64-v8a/libpocketnt.so"
 cp "$ROOT/build/android/pntgpu" "$OUT/apk/lib/arm64-v8a/libpntgpu.so"
@@ -52,16 +59,18 @@ cp "$ROOT/build/android/pntsetup" "$OUT/apk/lib/arm64-v8a/libpntsetup.so"
 for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"
 done
+# The monochrome desktop picture. Kernel.updatePrograms() copies it into the root as img0.jpg.
+[[ -f "$ROOT/app/assets/forhernt-wallpaper.jpg" ]] && cp "$ROOT/app/assets/forhernt-wallpaper.jpg" "$OUT/apk/assets/"
 # Without what only a debugger needs; the files in build/android keep it.
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
 STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1 || true)"
 [[ -n "$STRIP" ]] && "$STRIP" --strip-debug "$OUT"/apk/lib/arm64-v8a/*.so
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
-(cd "$OUT/dex" && zip -q -X "$OUT/unsigned.apk" classes.dex)
-(cd "$OUT/apk" && zip -q -X -r "$OUT/unsigned.apk" lib assets)
+"$JAR" uf "$OUT/unsigned.apk" -C "$OUT/dex" classes.dex
+"$JAR" uf "$OUT/unsigned.apk" -C "$OUT/apk" lib -C "$OUT/apk" assets
 
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 KS="${POCKETNT_KEYSTORE:-$HOME/.android/debug.keystore}"
-"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:${POCKETNT_KS_PASS:-android}" \
-  --out "$OUT/PocketNT.apk" "$OUT/aligned.apk"
-echo "[apk] $OUT/PocketNT.apk"
+"$JAVA" -jar "$BT/lib/apksigner.jar" sign --ks "$KS" --ks-pass "pass:${POCKETNT_KS_PASS:-android}" \
+  --out "$OUT/ForHerNT.apk" "$OUT/aligned.apk"
+echo "[apk] $OUT/ForHerNT.apk"

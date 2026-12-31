@@ -5,16 +5,16 @@
 #   scripts/test_app.sh               build, install, run all
 #   NO_BUILD=1 scripts/test_app.sh
 #
-# It is a build for development with a name of its own, com.pocketnt.app.test, so the usual app is left alone. Install
+# It is a build for development with a name of its own, com.forhernt.app.test, so the usual app is left alone. Install
 # Windows in it once, by hand; it stays. The screen has to be on and unlocked.
 set -uo pipefail  # so no grep -q below: what it leaves unread is an error
 cd "$(dirname "$0")/.."
-ID=${POCKETNT_APP_ID:-com.pocketnt.app.test}
-MAIN=$ID/com.pocketnt.app.MainActivity
+ID=${POCKETNT_APP_ID:-com.forhernt.app.test}
+MAIN=$ID/com.forhernt.app.MainActivity
 
 if [ "${NO_BUILD:-0}" != 1 ]; then
     POCKETNT_APP_ID=$ID ./scripts/build_apk.sh >/dev/null || exit 1
-    adb install -r build-apk/PocketNT.apk >/dev/null || exit 1
+    adb install -r build-apk/ForHerNT.apk >/dev/null || exit 1
 fi
 if ! adb shell "run-as $ID ls files/rootfs/Windows/System32/ntdll.dll" >/dev/null 2>&1; then
     echo "Windows is not installed in $ID: open it and do that first"
@@ -22,7 +22,7 @@ if ! adb shell "run-as $ID ls files/rootfs/Windows/System32/ntdll.dll" >/dev/nul
 fi
 
 pass=0 fail=0
-said() { adb logcat -d -s PocketNT:I | grep -a '\[test\]'; }
+said() { adb logcat -d -s ForHerNT:I | grep -a '\[test\]'; }
 result() {  # name, what is wrong
     if [ -z "$2" ]; then
         echo "ok   $1"
@@ -140,7 +140,7 @@ if command -v zig >/dev/null; then
     wait_for 'shell$' 40
     more "--es run 'pntshell.exe	run	C:\Windows\Temp\x86.exe'"
     for ((i = 0; i < 20; i++)); do
-        adb logcat -d -s PocketNT:I | grep 'to Android: x86' >/dev/null && break
+        adb logcat -d -s ForHerNT:I | grep 'to Android: x86' >/dev/null && break
         adb shell "run-as $ID grep -aE '\[boot\] C:.Windows.Temp.x86.exe' files/pocketnt.log" 2>/dev/null | grep . >/dev/null && break
         sleep 1
     done

@@ -7,7 +7,7 @@
     <string name="sleep_seconds">After %d seconds</string>
     <string name="sleep_minute">After 1 minute</string>
     <string name="sleep_minutes">After %d minutes</string>
-    <string name="sleep_about">Sleep pauses Windows in memory. Open PocketNT to resume. Unsaved work is lost if Android ends the app, you shut down Windows or the phone restarts.</string>
+    <string name="sleep_about">Sleep pauses Windows in memory. Open ForHerNT to resume. Unsaved work is lost if Android ends the app, you shut down Windows or the phone restarts.</string>
     <string name="sleep_no_notification">Notifications are off. Open the app to resume.</string>
     <string name="sleep_visible">Close the other Windows views or disconnect the external display first.</string>
     <string name="sleep_failed">Could not change the sleep state.</string>

@@ -16,7 +16,7 @@ import tempfile
 import urllib.error
 import urllib.request
 
-SOURCE = pathlib.Path(__file__).resolve().parent.parent / "app/src/com/pocketnt/app/WindowsImage.java"
+SOURCE = pathlib.Path(__file__).resolve().parent.parent / "app/src/com/forhernt/app/WindowsImage.java"
 
 
 def images():
@@ -24,7 +24,7 @@ def images():
     server = re.search(r'SERVER = "([^"]+)"', text)[1]
     builds = dict(re.findall(r'(BUILD_\w+) = "([^"]+)"', text))
     found = re.findall(r'new WindowsImage\(\w+, (BUILD_\w+), "([\w-]+)", "[^"]+", "[^"]+",\s*"([^"]+)",\s*"([^"]+)",\s*(\d+)L,\s*"\w+",\s*(?:"(\w+)"|null)\)', text)
-    if not found or len(found) != text.count("new WindowsImage("):
+    if not found or len(found) != text.count("new WindowsImage(VERSION"):
         sys.exit(f"{SOURCE.name} is not as this script expects it")
     return [(f"{build[6:]} {language}", f"{server}{ident}/{builds[build]}{culture}.esd", int(size), x86)
             for build, language, ident, culture, size, x86 in found]

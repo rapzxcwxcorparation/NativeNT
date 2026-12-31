@@ -16,7 +16,7 @@
     <string name="language_phone">Як на телефоні</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Вітаємо в PocketNT</string>
+    <string name="language_title">Вітаємо в ForHerNT</string>
     <string name="language_about">Запускайте програми Windows для Arm на телефоні. Якою мовою має бути Windows?</string>
     <string name="language_note">Щоб змінити мову пізніше, Windows доведеться перевстановити.</string>
     <string name="again_title">Перевстановити Windows</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Перш ніж почати</string>
-    <string name="agree_windows">Для роботи PocketNT потрібна Windows 11 від Microsoft. Вона не входить до складу додатка.</string>
+    <string name="agree_windows">Для роботи ForHerNT потрібна Windows 11 від Microsoft. Вона не входить до складу додатка.</string>
     <string name="agree_space">Для встановлення потрібно %1$s вільного місця. У вас є %2$s.</string>
     <string name="agree_box">Я маю ліцензію на Windows 11 і приймаю умови ліцензії Microsoft.</string>
     <string name="agree_first">Щоб продовжити, прийміть умови.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Отримання Windows 11</string>
-    <string name="get_about">Windows 11 Pro %1$s для Arm, %2$s. PocketNT розраховано саме на цю версію.</string>
+    <string name="get_about">Windows 11 Pro %1$s для Arm, %2$s. ForHerNT розраховано саме на цю версію.</string>
     <string name="get_change">Змінити мову</string>
     <string name="get_download">Завантажити з сайту Microsoft</string>
     <string name="get_download_about">%1$s, краще через Wi-Fi</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s із %2$s</string>
     <string name="work_waiting">Очікування з’єднання…</string>
     <string name="net_none">Немає з’єднання з інтернетом. Завантаження продовжиться саме, коли воно з’явиться.</string>
-    <string name="net_silent">Сервер не відповідає. PocketNT продовжує спроби.</string>
+    <string name="net_silent">Сервер не відповідає. ForHerNT продовжує спроби.</string>
     <string name="net_weak">З’єднання слабке, тому це триватиме довго. Якщо воно обірветься, завантажене збережеться.</string>
     <string name="net_retry">Повторити</string>
     <string name="work_pause">Призупинити</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Немає з’єднання із сервером Microsoft. Уже завантажене збережено.</string>
-    <string name="error_gone">Microsoft більше не пропонує цей файл. Можливо, новіша версія PocketNT знає, де взяти інший. Якщо у вас є файл ESD, можна скористатися ним.</string>
+    <string name="error_gone">Microsoft більше не пропонує цей файл. Можливо, новіша версія ForHerNT знає, де взяти інший. Якщо у вас є файл ESD, можна скористатися ним.</string>
     <string name="error_space">Недостатньо місця: потрібно %1$s, вільно %2$s.</string>
     <string name="error_space_button">Налаштування сховища</string>
-    <string name="error_other_file">PocketNT не може використати цей файл. Потрібен файл ESD із Windows 11 %1$s для Arm однією з пропонованих тут мов; його адресу дає кнопка «Копіювати посилання».</string>
+    <string name="error_other_file">ForHerNT не може використати цей файл. Потрібен файл ESD із Windows 11 %1$s для Arm однією з пропонованих тут мов; його адресу дає кнопка «Копіювати посилання».</string>
     <string name="error_damaged">Файл пошкоджено. Завантажте його ще раз.</string>
     <string name="error_open">Не вдалося відкрити файл.</string>
     <string name="error_no_chooser">На цьому телефоні немає додатка для вибору файлів.</string>
     <string name="error_no_browser">Браузер не знайдено. Адреса сторінки: %1$s</string>
     <string name="error_setup">Установлення перервано: %1$s</string>
-    <string name="setup_killed">Android завершив встановлення на кроці «%1$s», найімовірніше щоб звільнити пам’ять. Закрийте інші програми, підключіть телефон до зарядки, не згортайте PocketNT і почніть встановлення знову. Усе завантажене збережено.</string>
+    <string name="setup_killed">Android завершив встановлення на кроці «%1$s», найімовірніше щоб звільнити пам’ять. Закрийте інші програми, підключіть телефон до зарядки, не згортайте ForHerNT і почніть встановлення знову. Усе завантажене збережено.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Показати або сховати меню</string>
     <string name="bar_hint">Торкніться тут, щоб відкрити меню: клавіатура, програми та інше</string>
     <string name="bar_awake">Не вимикати екран</string>
     <string name="x86_title">32-розрядна програма</string>
-    <string name="x86_about">%1$s — 32-розрядна програма (x86). На цьому телефоні ще немає компонентів, які потрібні Windows для таких програм. Їх можна додати.\n\nЧасто 32-розрядним є лише інсталятор, а сама програма в ньому — ні. PocketNT може також видобути програму й запустити її.</string>
+    <string name="x86_about">%1$s — 32-розрядна програма (x86). На цьому телефоні ще немає компонентів, які потрібні Windows для таких програм. Їх можна додати.\n\nЧасто 32-розрядним є лише інсталятор, а сама програма в ньому — ні. ForHerNT може також видобути програму й запустити її.</string>
     <string name="x86_unpack">Видобути програму</string>
     <string name="missing_title">Бракує файлу</string>
     <string name="missing_about">Не вдається запустити %1$s: потрібен файл %2$s, але його не знайдено.\n\nЯкщо ви скопіювали програму на телефон, скопіюйте всю її папку. Якщо файл належить до іншого ПЗ, потрібного програмі, спершу встановіть його.</string>
-    <string name="awake_on">Екран не вимикатиметься, доки відкрито PocketNT.</string>
+    <string name="awake_on">Екран не вимикатиметься, доки відкрито ForHerNT.</string>
     <string name="awake_off">Екран вимикається згідно з налаштуваннями Android, окрім випадків, коли він потрібен програмі, наприклад відеоплеєру.</string>
     <string name="bar_keyboard">Клавіатура</string>
     <string name="keyboard_button">Кнопка клавіатури на екрані</string>
     <string name="keyboard_back">«Назад» в Android відкриває клавіатуру</string>
-    <string name="keyboard_back_on">Тепер «Назад» відкриває клавіатуру. Щоб вийти з PocketNT, натисніть «Додому» в Android.</string>
+    <string name="keyboard_back_on">Тепер «Назад» відкриває клавіатуру. Щоб вийти з ForHerNT, натисніть «Додому» в Android.</string>
     <string name="screen_keys">Клавіші на екрані</string>
     <string name="screen_keys_place">Розмістити</string>
     <string name="screen_keys_hide">Сховати</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Роботу Windows перервано</string>
     <string name="lost_about">Сеанс неочікувано завершився. Подробиці — у звіті.</string>
     <string name="lost_killed">Android завершив Windows, щоб звільнити пам’ять або через те, що вона мала забагато процесів. Спробуйте закрити інші додатки й відкривати менше програм одночасно. Якщо це трапляється часто, увімкніть у параметрах розробника Android пункт «Вимкнути обмеження для дочірніх процесів», якщо він є на вашому телефоні.</string>
-    <string name="lost_forbidden">Android на цьому телефоні забороняє те, що потрібно PocketNT. Повідомте нас про це, щоб ми могли це виправити.</string>
-    <string name="lost_crashed">Стався збій PocketNT (сигнал %1$d). Повідомте нас про це, щоб ми могли це виправити.</string>
-    <string name="lost_fatal">PocketNT не може продовжити роботу: %1$s</string>
+    <string name="lost_forbidden">Android на цьому телефоні забороняє те, що потрібно ForHerNT. Повідомте нас про це, щоб ми могли це виправити.</string>
+    <string name="lost_crashed">Стався збій ForHerNT (сигнал %1$d). Повідомте нас про це, щоб ми могли це виправити.</string>
+    <string name="lost_fatal">ForHerNT не може продовжити роботу: %1$s</string>
     <string name="lost_space">Пам’ять телефона заповнено. Для роботи Windows потрібно трохи вільного місця.</string>
-    <string name="unfit_pages">Цей телефон використовує сторінки пам’яті по %1$d КБ. Windows потрібні сторінки по 4 КБ, тому PocketNT тут працювати не може.</string>
+    <string name="unfit_pages">Цей телефон використовує сторінки пам’яті по %1$d КБ. Windows потрібні сторінки по 4 КБ, тому ForHerNT тут працювати не може.</string>
     <string name="slow_title">Це триває довше, ніж зазвичай</string>
     <string name="slow_about">Windows працює, але робочий стіл ще не з’явився. На повільному телефоні перший запуск може тривати певний час.</string>
     <string name="slow_wait">Зачекати ще</string>
     <string name="gpu_title">GPU цього телефона ще не підтримується</string>
     <string name="gpu_about">Робочий стіл і звичайні програми працюють як завжди. Програми, що використовують Direct3D, наприклад Edge та ігри, працюють повільніше, бо графіку для них обробляє процесор.\n\nЗвіт допоможе нам додати підтримку цього GPU.</string>
     <string name="lost_again">Запустити знову</string>
-    <string name="log_title">Журнал PocketNT</string>
+    <string name="log_title">Журнал ForHerNT</string>
     <string name="running">Windows працює</string>
     <string name="turn_off">Завершити роботу</string>
     <string name="channel_setup">Установлення</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">Знову використовувати GPU</string>
     <string name="gpu_next_start">Почне діяти з наступного запуску Windows</string>
 
-    <string name="old_title">Для PocketNT потрібен Android 10 або новіший</string>
-    <string name="old_about">На цьому пристрої встановлено Android %1$s. Після оновлення до Android 10 або новішої версії PocketNT зможе тут працювати.</string>
+    <string name="old_title">Для ForHerNT потрібен Android 10 або новіший</string>
+    <string name="old_about">На цьому пристрої встановлено Android %1$s. Після оновлення до Android 10 або новішої версії ForHerNT зможе тут працювати.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Перевірити оновлення (зараз %1$s)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">Це текстовий файл на вашому телефоні:\n\n%1$s\n\nДодайте його до останнього поля форми на GitHub: торкніться поля, а потім «Paste, drop, or click to add files». Імена ваших файлів і вебадреси вилучено; перед надсиланням файл можна відкрити й переглянути.</string>
     <string name="report_open">Відкрити GitHub</string>
     <string name="report_copied">Звіт скопійовано. Вставте його в останнє поле форми.</string>
-    <string name="update_title">Вийшла версія PocketNT %1$s</string>
+    <string name="update_title">Вийшла версія ForHerNT %1$s</string>
     <string name="update_about">У вас версія %1$s. Windows і ваші файли залишаться.</string>
     <string name="update_save">Під час установлення Windows завершить роботу, тож спершу збережіть у ній усе потрібне.</string>
     <string name="update_no_news">Не вдалося завантажити список змін. Він є на сторінці завантаження.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">Перевірка оновлень…</string>
     <string name="update_none">У вас найновіша версія</string>
     <string name="update_unknown">Не вдається зв’язатися з GitHub</string>
-    <string name="update_yours">Це PocketNT %1$s.</string>
-    <string name="update_is_on">PocketNT перевіряє оновлення раз на день.</string>
-    <string name="update_is_off">PocketNT не перевіряє оновлення автоматично.</string>
+    <string name="update_yours">Це ForHerNT %1$s.</string>
+    <string name="update_is_on">ForHerNT перевіряє оновлення раз на день.</string>
+    <string name="update_is_off">ForHerNT не перевіряє оновлення автоматично.</string>
     <string name="update_turn_off">Вимкнути</string>
     <string name="update_turn_on">Увімкнути</string>
     <string name="bar_programs">Завантажити програми</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">Не вдалося додати компоненти для 32-розрядних програм: %1$s</string>
     <string name="add32_working">Виконано %1$d %%.</string>
     <string name="add32_stop">Зупинити</string>
-    <string name="add32_again">Версія цієї Windows відрізняється від тієї, яку PocketNT установлює зараз. Щоб запускати 32-розрядні програми, виберіть «Перевстановити Windows».</string>
+    <string name="add32_again">Версія цієї Windows відрізняється від тієї, яку ForHerNT установлює зараз. Щоб запускати 32-розрядні програми, виберіть «Перевстановити Windows».</string>
     <string name="display_res_label">Роздільність: %1$d × %2$d</string>
     <string name="display_res_native">Рідна</string>
     <string name="display_res_custom">Власна</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">Відкрити параметри розробника</string>
     <string name="kept_phone_about">Натисніть сім разів на номер складання. На деяких телефонах він у розділі «Відомості про ПЗ».</string>
     <string name="kept_developer_about">Перемикач у параметрах розробника. Після цього Windows може мати стільки процесів, скільки потрібно.</string>
-    <string name="kept_battery">Дозволити PocketNT працювати у фоні</string>
+    <string name="kept_battery">Дозволити ForHerNT працювати у фоні</string>
     <string name="kept_battery_about">У розділі «Акумулятор» виберіть режим без обмежень.</string>
     <string name="kept_more">Докладніше</string>
     <string name="bar_clean">Звільнити місце</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">Вимкнути обмеження для дочірніх процесів</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">Подобається PocketNT?</string>
+    <string name="star_title">Подобається ForHerNT?</string>
     <string name="star_why">Він безкоштовний, з відкритим кодом. Зірка на GitHub надихає нас продовжувати.</string>
     <string name="star_give">Поставити проєкту зірку</string>
     <string name="star_given">Зірку вже поставлено</string>
     <string name="star_asked">Ви поставили зірку?</string>
     <string name="star_not_yet">Ще ні</string>
     <string name="star_thanks">Дякуємо! Для нас це багато значить.</string>
-    <string name="about">Про PocketNT</string>
+    <string name="about">Про ForHerNT</string>
     <string name="about_version">Версія %1$s</string>
     <string name="about_updates">Перевірити нову версію</string>
     <string name="about_site">Вебсайт</string>

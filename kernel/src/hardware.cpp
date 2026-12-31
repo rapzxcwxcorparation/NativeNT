@@ -410,7 +410,7 @@ HostSystemInfo build_system() {
             if (std::string v = read_file(f); !v.empty()) return v;
         return std::string(fallback);
     };
-    out.manufacturer = prop_or({"ro.product.manufacturer"}, {"/sys/class/dmi/id/sys_vendor"}, "PocketNT");
+    out.manufacturer = prop_or({"ro.product.manufacturer"}, {"/sys/class/dmi/id/sys_vendor"}, "ForHerNT");
     out.model = prop_or({"ro.product.model"}, {"/sys/class/dmi/id/product_name", "/proc/device-tree/model",
                                                "/sys/firmware/devicetree/base/model"}, kX64 ? "x64 system" : "ARM64 system");
     out.board_manufacturer = out.manufacturer;
@@ -426,7 +426,7 @@ HostSystemInfo build_system() {
         if (!release.empty()) out.bios_version += " " + release;
         if (!build.empty()) out.bios_version += " (" + build + ")";
     } else {
-        out.bios_version = prop_or({}, {"/sys/class/dmi/id/bios_version"}, "PocketNT");
+        out.bios_version = prop_or({}, {"/sys/class/dmi/id/bios_version"}, "ForHerNT");
     }
     out.version = out.bios_version;
     out.bios_vendor = out.manufacturer;

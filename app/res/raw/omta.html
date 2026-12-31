@@ -13,21 +13,21 @@
  * scripts/inject-ui-foundation.py embeds this block before page styles.
  */
 :root {
-    --omt-bg: #0c0e14;
-    --omt-surface: #131720;
-    --omt-surface-raised: #1a202b;
-    --omt-border-soft: #222a36;
-    --omt-border: #2b3442;
-    --omt-border-strong: #44536a;
-    --omt-text: #e0e6ef;
-    --omt-muted: #98a5b7;
-    --omt-subtle: #8794a6;
-    --omt-accent: #64e6a2;
-    --omt-accent-soft: #163b2b;
-    --omt-accent-ink: #062b1a;
+    --omt-bg: #0b0c0e;
+    --omt-surface: #141619;
+    --omt-surface-raised: #1c1f23;
+    --omt-border-soft: #24272c;
+    --omt-border: #2e3238;
+    --omt-border-strong: #4a4f57;
+    --omt-text: #e6e8eb;
+    --omt-muted: #a2a7ae;
+    --omt-subtle: #90959d;
+    --omt-accent: #e8eaed;
+    --omt-accent-soft: #2a2d32;
+    --omt-accent-ink: #111214;
     --omt-radius: 12px;
     --omt-shadow: 0 18px 60px #0004;
-    --omt-focus-color: #64e6a233;
+    --omt-focus-color: #e8eaed33;
     --omt-focus: 0 0 0 3px var(--omt-focus-color);
     --omt-ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
     --omt-mono-font: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -40,23 +40,23 @@
     --omt-success-bg: #64e6a20d;
     --omt-info: #78b8ff;
     --omt-warm: #ffb454;
-    --omt-overlay: #07090dcc;
-    --omt-surface-hover: #202937;
+    --omt-overlay: #070809cc;
+    --omt-surface-hover: #202327;
     /* Editable-field floor: one step above the page background so inputs
        read as inputs, not as disabled labels (dropdown.js buttons and the
        agent text inputs share it). */
-    --omt-input-bg: #1a202b;
-    --omt-bg-glow: #64e6a214;
-    --omt-bg-cool-glow: #29345155;
-    --omt-bg-bottom-glow: #64e6a208;
-    --omt-scroll-hover: #44536a;
+    --omt-input-bg: #1c1f23;
+    --omt-bg-glow: #e8eaed14;
+    --omt-bg-cool-glow: #2e323855;
+    --omt-bg-bottom-glow: #e8eaed08;
+    --omt-scroll-hover: #4a4f57;
     --omt-header-shadow: #0003;
-    --omt-accent-sheen: #64e6a214;
-    --omt-accent-softer: #64e6a20d;
-    --omt-accent-glow: #64e6a21f;
-    --omt-accent-hover: #85efb6;
-    --omt-table-head: #1a202b99;
-    --omt-row-border: #2b344280;
+    --omt-accent-sheen: #e8eaed14;
+    --omt-accent-softer: #e8eaed0d;
+    --omt-accent-glow: #e8eaed1f;
+    --omt-accent-hover: #ffffff;
+    --omt-table-head: #1c1f2399;
+    --omt-row-border: #2e323880;
     --omt-danger-soft: #ff72831a;
     --omt-danger-border: #ff72834d;
     --omt-danger-bg: #ff72830d;
@@ -65,21 +65,21 @@
     --omt-info-soft: #78b8ff1a;
 }
 body.theme-light {
-    --omt-bg: #f3f5f4;
+    --omt-bg: #f5f5f5;
     --omt-surface: #ffffff;
-    --omt-surface-raised: #edf2ef;
+    --omt-surface-raised: #ececec;
     --omt-input-bg: #ffffff;
-    --omt-border-soft: #e0e7e3;
-    --omt-border: #ccd8d0;
-    --omt-border-strong: #93a49a;
-    --omt-text: #202e27;
-    --omt-muted: #52665a;
-    --omt-subtle: #5e7167;
-    --omt-accent: #167447;
-    --omt-accent-soft: #e2f3e9;
+    --omt-border-soft: #e4e4e4;
+    --omt-border: #d0d0d0;
+    --omt-border-strong: #9a9a9a;
+    --omt-text: #17191c;
+    --omt-muted: #5c6066;
+    --omt-subtle: #70757c;
+    --omt-accent: #17191c;
+    --omt-accent-soft: #e2e4e8;
     --omt-accent-ink: #ffffff;
-    --omt-shadow: 0 18px 60px #203e2712;
-    --omt-focus-color: #16744733;
+    --omt-shadow: 0 18px 60px #00000012;
+    --omt-focus-color: #17191c33;
     color-scheme: light;
 
     --omt-danger: #b4233c;
@@ -90,24 +90,24 @@ body.theme-light {
     --omt-info: #2168a5;
     --omt-warm: #9a5a00;
     --omt-focus: 0 0 0 3px var(--omt-focus-color);
-    --omt-overlay: #12201959;
-    --omt-surface-hover: #f0f5f2;
-    --omt-bg-glow: #1674470f;
-    --omt-bg-cool-glow: #d5dfd966;
-    --omt-bg-bottom-glow: #16744708;
-    --omt-scroll-hover: #93a49a;
-    --omt-header-shadow: #1933261a;
-    --omt-accent-sheen: #1674471a;
-    --omt-accent-softer: #16744712;
-    --omt-accent-glow: #1674471f;
-    --omt-accent-hover: #1d8b58;
-    --omt-table-head: #d5dfd966;
-    --omt-row-border: #d5dfd9cc;
+    --omt-overlay: #0c0e1059;
+    --omt-surface-hover: #ededed;
+    --omt-bg-glow: #17191c0f;
+    --omt-bg-cool-glow: #d9dbde66;
+    --omt-bg-bottom-glow: #17191c08;
+    --omt-scroll-hover: #9a9a9a;
+    --omt-header-shadow: #0000001a;
+    --omt-accent-sheen: #17191c1a;
+    --omt-accent-softer: #17191c12;
+    --omt-accent-glow: #17191c1f;
+    --omt-accent-hover: #2e3238;
+    --omt-table-head: #d9dbde99;
+    --omt-row-border: #c8ccd0cc;
     --omt-danger-soft: #b4233c1a;
     --omt-danger-border: #b4233c4d;
     --omt-danger-bg: #b4233c0d;
-    --omt-muted-soft: #5a6b6114;
-    --omt-muted-bg: #5a6b610a;
+    --omt-muted-soft: #5c606614;
+    --omt-muted-bg: #5c60660a;
     --omt-info-soft: #2168a51a;
 }
 [hidden] { display: none !important; }

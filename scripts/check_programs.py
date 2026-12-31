@@ -13,7 +13,7 @@ import sys
 import time
 import urllib.request
 
-APP = pathlib.Path(__file__).resolve().parent.parent / "app/src/com/pocketnt/app"
+APP = pathlib.Path(__file__).resolve().parent.parent / "app/src/com/forhernt/app"
 
 
 def programs():

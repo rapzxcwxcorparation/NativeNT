@@ -16,7 +16,7 @@
     <string name="language_phone">El del móvil</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Te damos la bienvenida a PocketNT</string>
+    <string name="language_title">Te damos la bienvenida a ForHerNT</string>
     <string name="language_about">Usa programas de Windows para Arm en tu móvil. ¿En qué idioma quieres Windows?</string>
     <string name="language_note">Para cambiarlo más adelante hay que volver a instalar Windows.</string>
     <string name="again_title">Reinstalar Windows</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Antes de empezar</string>
-    <string name="agree_windows">PocketNT necesita Microsoft Windows 11, que no forma parte de esta aplicación.</string>
+    <string name="agree_windows">ForHerNT necesita Microsoft Windows 11, que no forma parte de esta aplicación.</string>
     <string name="agree_space">La instalación necesita %1$s de espacio libre. Tienes %2$s.</string>
     <string name="agree_box">Tengo una licencia de Windows 11 y acepto los términos de licencia de Microsoft.</string>
     <string name="agree_first">Acepta los términos para continuar.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Obtener Windows 11</string>
-    <string name="get_about">Windows 11 Pro %1$s para Arm, %2$s. Es la versión para la que está hecho PocketNT.</string>
+    <string name="get_about">Windows 11 Pro %1$s para Arm, %2$s. Es la versión para la que está hecho ForHerNT.</string>
     <string name="get_change">Cambiar idioma</string>
     <string name="get_download">Descargar de Microsoft</string>
     <string name="get_download_about">%1$s, mejor por wifi</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s de %2$s</string>
     <string name="work_waiting">Esperando la conexión…</string>
     <string name="net_none">No hay conexión a Internet. La descarga seguirá sola cuando vuelva.</string>
-    <string name="net_silent">El servidor no responde. PocketNT sigue intentándolo.</string>
+    <string name="net_silent">El servidor no responde. ForHerNT sigue intentándolo.</string>
     <string name="net_weak">La conexión es débil y tardará bastante. Si se corta, se conserva lo descargado.</string>
     <string name="net_retry">Reintentar</string>
     <string name="work_pause">Pausar</string>
@@ -86,29 +86,29 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">No hay conexión con el servidor de Microsoft. Se conserva lo que ya se ha descargado.</string>
-    <string name="error_gone">Microsoft ya no ofrece este archivo. Puede que una versión más reciente de PocketNT sepa dónde conseguir otro. Si tienes el archivo ESD, puedes usarlo.</string>
+    <string name="error_gone">Microsoft ya no ofrece este archivo. Puede que una versión más reciente de ForHerNT sepa dónde conseguir otro. Si tienes el archivo ESD, puedes usarlo.</string>
     <string name="error_space">No hay espacio suficiente: se necesitan %1$s y hay %2$s libres.</string>
     <string name="error_space_button">Ajustes de almacenamiento</string>
-    <string name="error_other_file">PocketNT no puede usar este archivo. Necesita un archivo ESD de Windows 11 %1$s para Arm en uno de los idiomas que se ofrecen aquí; \"Copiar enlace\" te da su dirección.</string>
+    <string name="error_other_file">ForHerNT no puede usar este archivo. Necesita un archivo ESD de Windows 11 %1$s para Arm en uno de los idiomas que se ofrecen aquí; \"Copiar enlace\" te da su dirección.</string>
     <string name="error_damaged">El archivo está dañado. Vuelve a descargarlo.</string>
     <string name="error_open">No se puede abrir el archivo.</string>
     <string name="error_no_chooser">Este móvil no tiene ninguna aplicación para elegir archivos.</string>
     <string name="error_no_browser">No hay ningún navegador. La página es %1$s</string>
     <string name="error_setup">La instalación se ha detenido: %1$s</string>
-    <string name="setup_killed">Android ha cerrado la instalación en el paso «%1$s», probablemente para liberar memoria. Cierra otras aplicaciones, conecta el teléfono al cargador, deja PocketNT en primer plano e inicia la instalación de nuevo. Lo descargado se conserva.</string>
+    <string name="setup_killed">Android ha cerrado la instalación en el paso «%1$s», probablemente para liberar memoria. Cierra otras aplicaciones, conecta el teléfono al cargador, deja ForHerNT en primer plano e inicia la instalación de nuevo. Lo descargado se conserva.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Mostrar u ocultar el menú</string>
     <string name="bar_hint">Toca aquí para ver el menú: teclado, programas y más</string>
     <string name="bar_awake">Mantener la pantalla encendida</string>
     <string name="x86_title">Un programa de 32 bits</string>
-    <string name="x86_about">%1$s es un programa de 32 bits (x86). Lo que Windows necesita para ellos aún no está en este teléfono. Se puede añadir.\n\nA menudo solo el instalador es de 32 bits, y el programa que contiene no. PocketNT también puede extraer el programa e iniciarlo.</string>
-    <string name="awake_on">La pantalla sigue encendida mientras PocketNT está abierto.</string>
+    <string name="x86_about">%1$s es un programa de 32 bits (x86). Lo que Windows necesita para ellos aún no está en este teléfono. Se puede añadir.\n\nA menudo solo el instalador es de 32 bits, y el programa que contiene no. ForHerNT también puede extraer el programa e iniciarlo.</string>
+    <string name="awake_on">La pantalla sigue encendida mientras ForHerNT está abierto.</string>
     <string name="awake_off">La pantalla se apaga según los ajustes de Android, salvo mientras la necesite un programa, como un reproductor de vídeo.</string>
     <string name="bar_keyboard">Teclado</string>
     <string name="keyboard_button">Botón del teclado en la pantalla</string>
     <string name="keyboard_back">Atrás de Android abre el teclado</string>
-    <string name="keyboard_back_on">Ahora Atrás abre el teclado. Para salir de PocketNT, use Inicio de Android.</string>
+    <string name="keyboard_back_on">Ahora Atrás abre el teclado. Para salir de ForHerNT, use Inicio de Android.</string>
     <string name="screen_keys">Teclas en la pantalla</string>
     <string name="screen_keys_place">Colocar</string>
     <string name="screen_keys_hide">Ocultar</string>
@@ -147,18 +147,18 @@
     <string name="lost_title">Windows se ha detenido</string>
     <string name="lost_about">La sesión ha terminado de forma inesperada. Los detalles están en un informe.</string>
     <string name="lost_killed">Android ha cerrado Windows para liberar memoria o porque tenía demasiados procesos. Puede ayudar cerrar otras aplicaciones y abrir menos programas a la vez. Si pasa a menudo, activa \"Inhabilitar restricciones de procesos secundarios\" en las opciones para desarrolladores de Android, si tu móvil lo tiene.</string>
-    <string name="lost_forbidden">El Android de este móvil no permite algo que PocketNT necesita. Infórmanos para que podamos corregirlo.</string>
-    <string name="lost_crashed">PocketNT ha fallado (señal %1$d). Infórmanos para que podamos corregirlo.</string>
-    <string name="lost_fatal">PocketNT no puede continuar: %1$s</string>
+    <string name="lost_forbidden">El Android de este móvil no permite algo que ForHerNT necesita. Infórmanos para que podamos corregirlo.</string>
+    <string name="lost_crashed">ForHerNT ha fallado (señal %1$d). Infórmanos para que podamos corregirlo.</string>
+    <string name="lost_fatal">ForHerNT no puede continuar: %1$s</string>
     <string name="lost_space">El almacenamiento del móvil está lleno. Windows necesita algo de espacio libre para funcionar.</string>
-    <string name="unfit_pages">Este móvil usa páginas de memoria de %1$d KB. Windows necesita páginas de 4 KB, así que PocketNT no puede funcionar aquí.</string>
+    <string name="unfit_pages">Este móvil usa páginas de memoria de %1$d KB. Windows necesita páginas de 4 KB, así que ForHerNT no puede funcionar aquí.</string>
     <string name="slow_title">Está tardando más de lo normal</string>
     <string name="slow_about">Windows está en marcha, pero su escritorio aún no ha aparecido. En un móvil lento, el primer arranque puede tardar un rato.</string>
     <string name="slow_wait">Seguir esperando</string>
     <string name="gpu_title">La GPU de este móvil aún no es compatible</string>
     <string name="gpu_about">El escritorio y los programas normales funcionan como siempre. Los que dibujan con Direct3D, como Edge y los juegos, van más lentos, porque dibuja el procesador.\n\nUn informe nos ayuda a hacer compatible esta GPU.</string>
     <string name="lost_again">Volver a iniciar</string>
-    <string name="log_title">Registro de PocketNT</string>
+    <string name="log_title">Registro de ForHerNT</string>
     <string name="running">Windows está en marcha</string>
     <string name="turn_off">Apagar</string>
     <string name="channel_setup">Instalación</string>
@@ -184,8 +184,8 @@
     <string name="gpu_on">Volver a dibujar con la GPU</string>
     <string name="gpu_next_start">A partir del próximo inicio de Windows</string>
 
-    <string name="old_title">PocketNT necesita Android 10 o posterior</string>
-    <string name="old_about">Este dispositivo tiene Android %1$s. Cuando se actualice a Android 10 o posterior, PocketNT podrá funcionar aquí.</string>
+    <string name="old_title">ForHerNT necesita Android 10 o posterior</string>
+    <string name="old_about">Este dispositivo tiene Android %1$s. Cuando se actualice a Android 10 o posterior, ForHerNT podrá funcionar aquí.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Buscar una versión nueva (esta es la %1$s)</string>
@@ -198,7 +198,7 @@
     <string name="report_attach">Es un archivo de texto en tu móvil:\n\n%1$s\n\nAdjúntalo en el último campo del formulario de GitHub: toca el campo y luego \"Paste, drop, or click to add files\". Se han quitado los nombres de tus archivos y las direcciones web; puedes abrirlo antes de enviarlo.</string>
     <string name="report_open">Abrir GitHub</string>
     <string name="report_copied">Se ha copiado el informe. Pégalo en el último campo del formulario.</string>
-    <string name="update_title">Ya está disponible PocketNT %1$s</string>
+    <string name="update_title">Ya está disponible ForHerNT %1$s</string>
     <string name="update_about">Tienes la versión %1$s. Windows y tus archivos se conservan.</string>
     <string name="update_save">Al instalar la actualización se cierra Windows, así que guarda antes tu trabajo.</string>
     <string name="update_no_news">No se han podido leer las novedades. Están en la página de descarga.</string>
@@ -208,9 +208,9 @@
     <string name="update_looking">Buscando una versión nueva…</string>
     <string name="update_none">Tienes la versión más reciente</string>
     <string name="update_unknown">No se puede conectar con GitHub</string>
-    <string name="update_yours">Esta es la versión %1$s de PocketNT.</string>
-    <string name="update_is_on">PocketNT busca una versión nueva una vez al día.</string>
-    <string name="update_is_off">PocketNT no busca versiones nuevas por su cuenta.</string>
+    <string name="update_yours">Esta es la versión %1$s de ForHerNT.</string>
+    <string name="update_is_on">ForHerNT busca una versión nueva una vez al día.</string>
+    <string name="update_is_off">ForHerNT no busca versiones nuevas por su cuenta.</string>
     <string name="update_turn_off">Desactivar</string>
     <string name="update_turn_on">Activar</string>
     <string name="x86_unpack">Extraer el programa</string>
@@ -284,7 +284,7 @@
     <string name="add32_failed">No se añadió la parte para programas de 32 bits: %1$s</string>
     <string name="add32_working">%1$d %% completado.</string>
     <string name="add32_stop">Detener</string>
-    <string name="add32_again">Este Windows no es de la versión que PocketNT instala ahora. Vuelve a instalar Windows para poder ejecutar programas de 32 bits.</string>
+    <string name="add32_again">Este Windows no es de la versión que ForHerNT instala ahora. Vuelve a instalar Windows para poder ejecutar programas de 32 bits.</string>
     <string name="display_res_label">Resolución: %1$d × %2$d</string>
     <string name="display_res_native">Nativa</string>
     <string name="display_res_custom">Personalizada</string>
@@ -293,7 +293,7 @@
     <string name="kept_phone">Activar las opciones para desarrolladores</string>
     <string name="kept_phone_about">Toque siete veces el número de compilación. En algunos teléfonos está en «Información de software».</string>
     <string name="kept_developer_about">Un interruptor de las opciones para desarrolladores. Así Windows puede tener todos los procesos que necesite.</string>
-    <string name="kept_battery">Permitir que PocketNT funcione en segundo plano</string>
+    <string name="kept_battery">Permitir que ForHerNT funcione en segundo plano</string>
     <string name="kept_battery_about">En Batería, elija el ajuste sin restricciones.</string>
     <string name="kept_more">Más información</string>
     <string name="bar_clean">Liberar espacio</string>
@@ -309,14 +309,14 @@
     <string name="kept_developer">Inhabilitar restricciones de procesos secundarios</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">¿Te gusta PocketNT?</string>
+    <string name="star_title">¿Te gusta ForHerNT?</string>
     <string name="star_why">Es gratis y de código abierto. Una estrella en GitHub nos anima a seguir.</string>
     <string name="star_give">Dar una estrella al proyecto</string>
     <string name="star_given">Ya le he dado una</string>
     <string name="star_asked">¿Le has dado una estrella?</string>
     <string name="star_not_yet">Todavía no</string>
     <string name="star_thanks">¡Gracias! Significa mucho para nosotros.</string>
-    <string name="about">Acerca de PocketNT</string>
+    <string name="about">Acerca de ForHerNT</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_updates">Buscar una versión nueva</string>
     <string name="about_site">Sitio web</string>

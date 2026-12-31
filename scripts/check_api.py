@@ -73,7 +73,8 @@ def main():
         found += [max(own, s) for s in (since(p, member) for p in parents) if s]
         return min(found, default=None)
 
-    text = subprocess.run([dexdump, "-d", dex], capture_output=True, text=True, check=True).stdout
+    text = subprocess.run([dexdump, "-d", dex], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", check=True).stdout
     used = set(re.findall(r"L([\w/$]+);\.([\w$<>]+):(\S+)", text))
     bad = []
     for cls, name, kind in sorted(used):

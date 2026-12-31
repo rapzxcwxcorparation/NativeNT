@@ -1,28 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="start">#0C2B68</color>
-    <!-- Behind the panes of ic_start -->
-    <color name="start_icon">#F3F9FF</color>
+    <color name="start">#000000</color>
+    <!-- Behind the monochrome panes of ic_start_panes -->
+    <color name="start_icon">#000000</color>
 
-    <!-- Light; the dark ones are in values-night. -->
-    <color name="ink">#000000</color>
-    <color name="faint">#404040</color>
+    <!-- Light; the dark ones are in values-night. Neutral graphite, no tinted backgrounds. -->
+    <color name="ink">#0B0C0E</color>
+    <color name="faint">#565B63</color>
     <color name="back">#FFFFFF</color>
-    <color name="card">#EEEEEE</color>
-    <color name="button">#D9D9D9</color>
-    <color name="accent">#0067C0</color>
+    <color name="card">#F2F3F5</color>
+    <color name="button">#E2E4E8</color>
+    <color name="accent">#17191C</color>
     <color name="on_accent">#FFFFFF</color>
-    <color name="warning">#9A4B00</color>
+    <color name="warning">#964900</color>
     <color name="bar">#FFFFFF</color>
-    <color name="bar_line">#707070</color>
-    <color name="bar_rule">#22000000</color>
+    <color name="bar_line">#B0B4BA</color>
+    <color name="bar_rule">#24000000</color>
     <color name="grip">#FFFFFF</color>
-    <color name="grip_line">#707070</color>
-    <color name="log_ink">#1B1B1B</color>
+    <color name="grip_line">#8A8F97</color>
+    <color name="tile">#1A1C20</color>
+    <color name="tile_ink">#FFFFFF</color>
+    <color name="log_ink">#141518</color>
     <color name="keys">#FFFFFF</color>
     <color name="dock">#E6FFFFFF</color>
-    <color name="dock_line">#FF707070</color>
-    <color name="dock_ink">#1B1B1B</color>
+    <color name="dock_line">#FF7A7F87</color>
+    <color name="dock_ink">#17191C</color>
     <color name="dock_key">#FFFFFF</color>
     <color name="dock_wheel">#EEEEEE</color>
     <color name="dock_ridge">#99000000</color>

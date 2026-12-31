@@ -1574,8 +1574,8 @@ static void fix_software_classes() {
         return shell;
     };
     RegNode& all = ensure(*classes, u"*", false);
-    to_android(all, u"PocketNT.Open", u"open", text_of(Text::OpenAndroid));
-    to_android(all, u"PocketNT.Share", u"share", text_of(Text::ShareAndroid));
+    to_android(all, u"ForHerNT.Open", u"open", text_of(Text::OpenAndroid));
+    to_android(all, u"ForHerNT.Share", u"share", text_of(Text::ShareAndroid));
     const std::u16string ours = u"\"C:\\Windows\\System32\\pntshell.exe\" ";
     auto command = [&](RegNode& verb, const char16_t* does) {
         RegNode& c = ensure(verb, u"command", false);
@@ -1583,23 +1583,23 @@ static void fix_software_classes() {
         set_sz(c, u"", ours + does + u" \"%1\"");
     };
     // The account is an administrator, and so is all that it starts. Some programs refuse to run as one.
-    RegNode& less = ensure(ensure(ensure(*classes, u"exefile", false), u"shell", false), u"PocketNT.User", false);
+    RegNode& less = ensure(ensure(ensure(*classes, u"exefile", false), u"shell", false), u"ForHerNT.User", false);
     set_sz(less, u"MUIVerb", text_of(Text::NoAdmin));
     command(less, u"user");
     // "Pin to Start": Windows' own is for its Start menu, which does not run here.
     for (const char16_t* type : {u"exefile", u"lnkfile", u"Folder"}) {
         RegNode& t = ensure(*classes, type, false);
         drop_key(ensure(ensure(t, u"shellex", false), u"ContextMenuHandlers", false), u"PintoStartScreen");
-        RegNode& pin = ensure(ensure(t, u"shell", false), u"PocketNT.Pin", false);
+        RegNode& pin = ensure(ensure(t, u"shell", false), u"ForHerNT.Pin", false);
         set_sz(pin, u"MUIVerb", u"@%SystemRoot%\\system32\\shell32.dll,-51606", reg::REG_EXPAND_SZ);
         command(pin, u"pin");
     }
     // What no program of the image opens, our shell finds one for (shell/files.cpp), or Android has it.
     RegNode& unknown = ensure(ensure(*classes, u"Unknown", false), u"shell", false);
-    RegNode& open = ensure(unknown, u"PocketNT.File", false);
+    RegNode& open = ensure(unknown, u"ForHerNT.File", false);
     set_sz(open, u"MUIVerb", text_of(Text::Open));
     command(open, u"open");
-    set_sz(unknown, u"", u"PocketNT.File");
+    set_sz(unknown, u"", u"ForHerNT.File");
     command(ensure(unknown, u"Open", false), u"open");
     // Links, too: Windows asks which program is to open them when more than one has registered for them since the last choice.
     // Those that ask for "open" by name need it there, too: it has "openas" alone.
@@ -1635,7 +1635,7 @@ static void fix_software_classes() {
         if (reg_value(how, u"DelegateExecute") ? now.empty() : photo ? viewer : program_there(now)) continue;
         // The type of a program that is not there, such as Media Player: as long as it is known, Windows asks which one to use.
         if (!now.empty()) {
-            RegNode& mine = ensure(*classes, std::u16string(u"PocketNT") + ext, false);
+            RegNode& mine = ensure(*classes, std::u16string(u"ForHerNT") + ext, false);
             for (const char16_t* v : {u"", u"FriendlyTypeName"}) set_sz(mine, v, sz_of(*type, v), reg::REG_EXPAND_SZ);
             if (RegNode* icon = reg_child(*type, u"DefaultIcon")) set_sz(ensure(mine, u"DefaultIcon", false), u"", sz_of(*icon, u""), reg::REG_EXPAND_SZ);
             command(ensure(ensure(mine, u"shell", false), u"open", false), u"open");
@@ -1720,14 +1720,14 @@ static void load_display_keys() {
     if (RegNode* machine = reg_child(*g_root, u"MACHINE")) {
         const HostGpuInfo& hw = host_gpu_info();
         std::u16string name = host_gpu_name();
-        if (name.empty()) name = u"PocketNT Graphics (Vulkan)";
+        if (name.empty()) name = u"ForHerNT Graphics (Vulkan)";
         char id_buf[96];
         std::snprintf(id_buf, sizeof id_buf, "PCI\\VEN_%04X&DEV_%04X&SUBSYS_00000000&REV_00",
                       hw.valid ? hw.vendor_id : 0x1010u, hw.valid ? hw.device_id : 0x4E54u);
         const std::u16string match_id = widen(id_buf);
         const std::u16string ver = u"10." + widen(std::to_string(g_config.build)) + u".1.0";
-        const std::u16string bios = hw.valid ? u"PocketNT Vulkan " + widen(hw.driver_name + (hw.driver_info.empty() ? "" : " " + hw.driver_info))
-                                             : std::u16string(u"PocketNT");
+        const std::u16string bios = hw.valid ? u"ForHerNT Vulkan " + widen(hw.driver_name + (hw.driver_info.empty() ? "" : " " + hw.driver_info))
+                                             : std::u16string(u"ForHerNT");
         const u64 dedicated = std::min<u64>(host_memory().total / 8, 1ull << 30) & ~u64{0xFFFFF};
         const std::u16string video_key = u"\\Registry\\Machine\\System\\CurrentControlSet\\Control\\Video\\{504E5400-0001-4000-8000-000000000002}\\0000";
 
@@ -1746,7 +1746,7 @@ static void load_display_keys() {
                 RegNode& ctrl = ensure(*ccs, u"Control", false);
                 RegNode& vid0 = ensure(ensure(ensure(ctrl, u"Video", true), u"{504E5400-0001-4000-8000-000000000002}", true), u"0000", true);
                 set_sz(vid0, u"DriverDesc", name);
-                set_sz(vid0, u"ProviderName", u"PocketNT");
+                set_sz(vid0, u"ProviderName", u"ForHerNT");
                 set_sz(vid0, u"DriverVersion", ver);
                 set_sz(vid0, u"DriverDate", u"1-1-2026");
                 set_sz(vid0, u"MatchingDeviceId", match_id);
@@ -2005,7 +2005,7 @@ std::u16string computer_name() {
     RegNode* n = nullptr;
     const auto parts = split(u"\\REGISTRY\\MACHINE\\SYSTEM\\CurrentControlSet\\Control\\ComputerName\\ActiveComputerName");
     const std::u16string name = nt_success(walk(parts, parts.size(), false, n)) ? text_of(*n, u"ComputerName") : u"";
-    return name.empty() ? u"POCKETNT" : name;
+    return name.empty() ? u"FORHERNT" : name;
 }
 
 // ---- hives of programs -------------------------------------------------------------------------
@@ -2231,7 +2231,7 @@ void registry_init(const std::string& root, const std::u16string& user_sid) {
     // The image's own name is the one of the machine it was made on.
     for (const char16_t* k : {u"ComputerName", u"ActiveComputerName"}) {
         RegNode& name = ensure(ensure(ensure(ensure(*system, widen(set), false), u"Control", false), u"ComputerName", false), k, false);
-        set_sz(name, u"ComputerName", u"POCKETNT");
+        set_sz(name, u"ComputerName", u"FORHERNT");
     }
 
     // The user has no password, and nobody can log on from elsewhere.
@@ -2335,8 +2335,8 @@ void registry_init(const std::string& root, const std::u16string& user_sid) {
     RegNode* tcp = system.get();
     for (const std::u16string& k : {widen(set), std::u16string(u"Services"), std::u16string(u"Tcpip"), std::u16string(u"Parameters")})
         tcp = &ensure(*tcp, k, false);
-    set_sz(*tcp, u"Hostname", u"PocketNT");
-    set_sz(*tcp, u"NV Hostname", u"PocketNT");
+    set_sz(*tcp, u"Hostname", u"ForHerNT");
+    set_sz(*tcp, u"NV Hostname", u"ForHerNT");
 
     RegNode& services = ensure(ensure(*system, widen(set), false), u"Services", false);
     for (const char16_t* stack : {u"Tcpip", u"Tcpip6"}) {

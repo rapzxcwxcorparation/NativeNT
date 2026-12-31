@@ -1,9 +1,13 @@
-// pntsetup makes a PocketNT root filesystem from an image of Windows 11, for ARM64 or x64: an ISO, .esd or .wim file. The app runs
+// pntsetup makes a ForHerNT root filesystem from an image of Windows 11, for ARM64 or x64: an ISO, .esd or .wim file. The app runs
 // it on the phone; it works on a computer just as well.
 //
 //   pntsetup list IMAGE                                  the editions, one a line, separated by tabs
-//   pntsetup install IMAGE EDITION OUT [--edge]          makes the root in the directory OUT
+//   pntsetup install IMAGE EDITION OUT [--edge] [--x86]  makes the root in the directory OUT; Lite unless asked for more
+//   pntsetup add IMAGE EDITION OUT x86|PART [ROOT]       adds the 32-bit part, or a file or directory of the image
 //   pntsetup verify IMAGE EDITION DIR                    compares files below DIR with those of the image
+//
+// A Lite root has the shell, .NET, PowerShell, the management classes and the registry. It leaves out Microsoft Edge and
+// the 32-bit part (SysWOW64); --edge and --x86 add them (--full is both). The app adds the 32-bit part later through `add`.
 //
 // IMAGE may be "-": the file that is open as the standard input. While it works, install writes lines
 // "total N" and "done N" with numbers of bytes. What went wrong is the last line, after "error ".
@@ -174,7 +178,9 @@ void choose_x86(Entry& root, const Node& image, const std::string& lang) {
     common_controls(root, image, lang, "x86", "Windows/SysWOW64");
 }
 
-Entry choose(const Node& image, const std::string& lang, const std::string& cpu, bool edge) {
+// Lite unless edge or x86 is asked for: the root keeps the shell, .NET, PowerShell, Task Manager, regedit and the rest of
+// what ForHerNT needs, and leaves out the two biggest optional parts.
+Entry choose(const Node& image, const std::string& lang, const std::string& cpu, bool edge, bool x86) {
     Entry root;
     const Node* system = at(image, "Windows/System32");
     if (!system) fail("This edition is not a complete Windows.");
@@ -191,7 +197,7 @@ Entry choose(const Node& image, const std::string& lang, const std::string& cpu,
             if (const Node* n = at(image, std::string("Users/Default/") + what)) root.path(std::string(user) + what).put(*n);
 
     common_controls(root, image, lang, cpu, "Windows/System32");
-    choose_x86(root, image, lang);
+    if (x86) choose_x86(root, image, lang);
     // WPF looks for the lists of fonts that make up its own here on every 64-bit Windows.
     if (const Node* wpf = at(image, "Windows/Microsoft.NET/FrameworkArm64/v4.0.30319/WPF"))
         for (auto& f : wpf->children)
@@ -286,9 +292,9 @@ const Wim::Edition& edition(const Wim& wim, const char* index) {
         if (e.index == std::atoi(index)) {
             // The kernel runs the Windows of its own processor. On a computer of another kind this makes roots for both.
 #if defined(__linux__) && defined(__aarch64__)
-            if (e.architecture != 12) fail("This edition is not for ARM64. PocketNT needs Windows 11 for Arm.");
+            if (e.architecture != 12) fail("This edition is not for ARM64. ForHerNT needs Windows 11 for Arm.");
 #elif defined(__linux__) && defined(__x86_64__)
-            if (e.architecture != 9) fail("This edition is not for x64. PocketNT needs Windows 11 for x64.");
+            if (e.architecture != 9) fail("This edition is not for x64. ForHerNT needs Windows 11 for x64.");
 #endif
             if (e.architecture != 12 && e.architecture != 9) fail("This edition is neither for ARM64 nor for x64.");
             return e;
@@ -298,10 +304,10 @@ const Wim::Edition& edition(const Wim& wim, const char* index) {
 
 void unpack(const Entry& root, const Wim& wim, const std::string& out, bool resume = false);
 
-void install(const Wim& wim, const char* index, const std::string& out, bool edge) {
+void install(const Wim& wim, const char* index, const std::string& out, bool edge, bool x86) {
     const Wim::Edition& e = edition(wim, index);
     const std::unique_ptr<Node> image = wim.tree(e.index);
-    unpack(choose(*image, e.language.empty() ? "en-US" : e.language, e.architecture == 9 ? "amd64" : "arm64", edge), wim, out);
+    unpack(choose(*image, e.language.empty() ? "en-US" : e.language, e.architecture == 9 ? "amd64" : "arm64", edge, x86), wim, out);
 }
 
 bool whole(const std::string& path, u64 size, const Sha1& hash) {
@@ -428,7 +434,7 @@ void verify(const Wim& wim, const char* index, const std::string& dir) {
 int run(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
     if (!((what == "list" && argc == 3) || (what == "add" && (argc == 6 || argc == 7)) || ((what == "install" || what == "verify") && argc >= 5))) {
-        std::fprintf(stderr, "usage: pntsetup list IMAGE\n       pntsetup install IMAGE EDITION OUT [--edge]\n       pntsetup add IMAGE EDITION OUT x86|PART [ROOT]\n"
+        std::fprintf(stderr, "usage: pntsetup list IMAGE\n       pntsetup install IMAGE EDITION OUT [--edge] [--x86] [--full]\n       pntsetup add IMAGE EDITION OUT x86|PART [ROOT]\n"
                              "       pntsetup verify IMAGE EDITION DIR\n");
         return 2;
     }
@@ -447,7 +453,17 @@ int run(int argc, char** argv) {
             std::printf("%d\t%s\t%s\t%s\t%d\t%d\t%s\n", e.index, e.id.c_str(), e.name.c_str(), e.language.c_str(),
                         e.architecture, e.build, e.kind.c_str());
     } else if (what == "install") {
-        install(wim, argv[3], argv[4], argc > 5 && std::strcmp(argv[5], "--edge") == 0);
+        bool edge = false, x86 = false;
+        for (int i = 5; i < argc; ++i) {
+            if (std::strcmp(argv[i], "--edge") == 0) edge = true;
+            else if (std::strcmp(argv[i], "--x86") == 0) x86 = true;
+            else if (std::strcmp(argv[i], "--full") == 0) edge = x86 = true;
+            else {
+                std::fprintf(stderr, "unknown option %s\n", argv[i]);
+                return 2;
+            }
+        }
+        install(wim, argv[3], argv[4], edge, x86);
         std::printf("ok\n");
     } else if (what == "add") {
         add(wim, argv[3], argv[4], argv[5], argc > 6 ? argv[6] : "");

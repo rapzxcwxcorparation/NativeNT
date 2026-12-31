@@ -13,7 +13,7 @@
     <string name="language_app">应用语言</string>
     <string name="language_phone">跟随手机</string>
 
-    <string name="language_title">欢迎使用 PocketNT</string>
+    <string name="language_title">欢迎使用 ForHerNT</string>
     <string name="language_about">在手机上运行 Windows on Arm 程序。您想用哪种语言的 Windows？</string>
     <string name="language_note">以后要更换语言，需要重新安装 Windows。</string>
     <string name="again_title">重新安装 Windows</string>
@@ -21,14 +21,15 @@
     <string name="again_back">返回 Windows</string>
 
     <string name="agree_title">开始之前</string>
-    <string name="agree_windows">PocketNT 需要微软的 Windows 11，本应用不包含它。</string>
+    <string name="agree_windows">ForHerNT 需要微软的 Windows 11，本应用不包含它。</string>
     <string name="agree_space">安装需要 %1$s 可用空间，您现在有 %2$s。</string>
+    <string name="agree_lite">精简安装：文件资源管理器、命令提示符、PowerShell、任务管理器、注册表编辑器、控制面板和字符映射表。不包含 Microsoft Edge 和 32 位 (x86) 程序；32 位部分可稍后添加。</string>
     <string name="agree_box">我拥有 Windows 11 的许可，并接受微软的许可条款。</string>
     <string name="agree_first">请先接受条款。</string>
     <string name="agree_read">查看条款</string>
 
     <string name="get_title">获取 Windows 11</string>
-    <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 PocketNT 支持的版本。</string>
+    <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 ForHerNT 支持的版本。</string>
     <string name="get_change">更改语言</string>
     <string name="get_download">从微软下载</string>
     <string name="get_download_about">%1$s，建议使用 Wi-Fi</string>
@@ -59,7 +60,7 @@
     <string name="work_amount">%1$s，共 %2$s</string>
     <string name="work_waiting">正在等待网络连接…</string>
     <string name="net_none">没有网络连接。网络恢复后会自动继续下载。</string>
-    <string name="net_silent">服务器没有响应，PocketNT 正在不断重试。</string>
+    <string name="net_silent">服务器没有响应，ForHerNT 正在不断重试。</string>
     <string name="net_weak">网络较差，下载会比较慢。即使中断，已下载的部分也会保留。</string>
     <string name="net_retry">重试</string>
     <string name="work_pause">暂停</string>
@@ -78,26 +79,26 @@
     <string name="ready_open">打开桌面</string>
 
     <string name="error_connection">无法连接微软的服务器。已下载的部分会保留。</string>
-    <string name="error_gone">微软不再提供这个文件。新版 PocketNT 可能提供其他文件；如果您有这个 ESD 文件，也可以直接使用。</string>
+    <string name="error_gone">微软不再提供这个文件。新版 ForHerNT 可能提供其他文件；如果您有这个 ESD 文件，也可以直接使用。</string>
     <string name="error_space">空间不足：需要 %1$s，可用 %2$s。</string>
     <string name="error_space_button">存储设置</string>
-    <string name="error_other_file">PocketNT 不能使用这个文件。需要 Windows 11 %1$s（Arm）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
+    <string name="error_other_file">ForHerNT 不能使用这个文件。需要 Windows 11 %1$s（Arm）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
     <string name="error_damaged">文件已损坏，请重新下载。</string>
     <string name="error_open">无法打开这个文件。</string>
     <string name="error_no_chooser">这台手机上没有可以选择文件的应用。</string>
     <string name="error_no_browser">没有找到浏览器。网址是 %1$s</string>
     <string name="error_setup">安装已停止：%1$s</string>
-    <string name="setup_killed">安卓在“%1$s”这一步结束了安装，很可能是为了释放内存。请关闭其他应用，接上电源，让 PocketNT 保持在前台，然后重新开始安装。已下载的内容不会丢失。</string>
+    <string name="setup_killed">Android 在“%1$s”这一步结束了安装，很可能是为了释放内存。请重新开始安装；已下载的内容不会丢失。</string>
 
     <string name="bar_handle">显示或隐藏菜单</string>
     <string name="bar_hint">点这里打开菜单：键盘、程序等</string>
     <string name="bar_awake">保持屏幕常亮</string>
     <string name="x86_title">这是 32 位程序</string>
-    <string name="x86_about">%1$s 是 32 位（x86）程序，手机上还没有 Windows 运行这类程序所需的文件，可以添加。\n\n很多时候只有安装包是 32 位的，里面的程序不是。PocketNT 也可以把程序提取出来并启动。</string>
+    <string name="x86_about">%1$s 是 32 位（x86）程序，手机上还没有 Windows 运行这类程序所需的文件，可以添加。\n\n很多时候只有安装包是 32 位的，里面的程序不是。ForHerNT 也可以把程序提取出来并启动。</string>
     <string name="x86_unpack">提取里面的程序</string>
     <string name="missing_title">缺少文件</string>
     <string name="missing_about">%1$s 无法启动，因为它需要 %2$s，但找不到这个文件。\n\n如果程序是复制到手机上的，请复制它的整个文件夹。如果这个文件属于程序所需的其他软件，请先安装那个软件。</string>
-    <string name="awake_on">PocketNT 打开时屏幕保持常亮。</string>
+    <string name="awake_on">ForHerNT 打开时屏幕保持常亮。</string>
     <string name="awake_off">屏幕按 Android 的设置关闭；视频播放器等程序需要时仍保持常亮。</string>
     <string name="bar_keyboard">键盘</string>
     <string name="keyboard_layouts">更多 Windows 键盘</string>
@@ -106,7 +107,9 @@
     <string name="keyboard_only">这种语言只有“%1$s”这一个键盘。用 Alt+Shift 切换语言。</string>
     <string name="keyboard_button">屏幕上的键盘按钮</string>
     <string name="keyboard_back">用 Android 的返回键打开键盘</string>
-    <string name="keyboard_back_on">现在返回键用来打开键盘。离开 PocketNT 请按主屏幕键。</string>
+    <string name="keyboard_back_on">现在返回键用来打开键盘。离开 ForHerNT 请按主屏幕键。</string>
+    <string name="controls_keyboard">键盘控制</string>
+    <string name="controls_mouse">鼠标控制</string>
     <string name="screen_keys">屏幕上的按键</string>
     <string name="screen_keys_place">摆放</string>
     <string name="screen_keys_hide">隐藏</string>
@@ -170,18 +173,18 @@
     <string name="lost_title">Windows 已停止</string>
     <string name="lost_about">Windows 意外退出，反馈报告里有详细信息。</string>
     <string name="lost_killed">安卓结束了 Windows，原因是要释放内存，或者 Windows 的进程太多。关闭其他应用、少开几个程序，可能会好一些。如果经常这样，可以在安卓的开发者选项里打开“停止限制子进程”（部分手机有这一项）。</string>
-    <string name="lost_forbidden">这台手机的安卓系统禁止了 PocketNT 需要的某个操作。请提交反馈，方便我们修复。</string>
-    <string name="lost_crashed">PocketNT 崩溃了（信号 %1$d）。请提交反馈，方便我们修复。</string>
-    <string name="lost_fatal">PocketNT 无法继续运行：%1$s</string>
+    <string name="lost_forbidden">这台手机的安卓系统禁止了 ForHerNT 需要的某个操作。请提交反馈，方便我们修复。</string>
+    <string name="lost_crashed">ForHerNT 崩溃了（信号 %1$d）。请提交反馈，方便我们修复。</string>
+    <string name="lost_fatal">ForHerNT 无法继续运行：%1$s</string>
     <string name="lost_space">手机存储空间已满，Windows 运行时需要一些可用空间。</string>
-    <string name="unfit_pages">这台手机使用 %1$d KB 的内存页，而 Windows 需要 4 KB，所以无法运行 PocketNT。</string>
+    <string name="unfit_pages">这台手机使用 %1$d KB 的内存页，而 Windows 需要 4 KB，所以无法运行 ForHerNT。</string>
     <string name="slow_title">启动时间比平时长</string>
     <string name="slow_about">Windows 正在运行，但桌面还没有出现。在较慢的手机上，第一次启动可能需要多等一会儿。</string>
     <string name="slow_wait">继续等待</string>
     <string name="gpu_title">暂不支持这台手机的 GPU</string>
     <string name="gpu_about">桌面和普通程序可以正常使用。Edge、游戏等使用 Direct3D 的程序会比较慢，因为改由处理器绘制。\n\n提交反馈可以帮助我们支持这款 GPU。</string>
     <string name="lost_again">重新启动</string>
-    <string name="log_title">PocketNT 日志</string>
+    <string name="log_title">ForHerNT 日志</string>
     <string name="running">Windows 正在运行</string>
     <string name="turn_off">关闭</string>
     <string name="channel_setup">安装</string>
@@ -215,7 +218,7 @@
     <string name="report_attach">它是手机上的一个文本文件：\n\n%1$s\n\n请把它附到 GitHub 表单的最后一栏：点一下输入框，再点下方的“Paste, drop, or click to add files”。文件名和网址已经去掉；发送前您可以先打开看看。</string>
     <string name="report_open">打开 GitHub</string>
     <string name="report_copied">报告已复制，请粘贴到表单的最后一栏。</string>
-    <string name="update_title">PocketNT %1$s 已发布</string>
+    <string name="update_title">ForHerNT %1$s 已发布</string>
     <string name="update_about">您现在用的是 %1$s。更新后 Windows 和您的文件都会保留。</string>
     <string name="update_save">安装时 Windows 会关闭，请先保存其中的工作。</string>
     <string name="update_no_news">暂时读取不到更新内容，可以在下载页查看。</string>
@@ -225,13 +228,13 @@
     <string name="update_looking">正在检查新版本…</string>
     <string name="update_none">已是最新版本</string>
     <string name="update_unknown">无法连接 GitHub</string>
-    <string name="update_yours">当前版本是 PocketNT %1$s。</string>
-    <string name="update_is_on">PocketNT 每天检查一次新版本。</string>
-    <string name="update_is_off">PocketNT 不会自动检查新版本。</string>
+    <string name="update_yours">当前版本是 ForHerNT %1$s。</string>
+    <string name="update_is_on">ForHerNT 每天检查一次新版本。</string>
+    <string name="update_is_off">ForHerNT 不会自动检查新版本。</string>
     <string name="update_turn_off">关闭自动检查</string>
     <string name="update_turn_on">开启自动检查</string>
-    <string name="old_title">PocketNT 需要 Android 10 或更高版本</string>
-    <string name="old_about">这台设备是 Android %1$s。升级到 Android 10 或更高版本后，就可以使用 PocketNT。</string>
+    <string name="old_title">ForHerNT 需要 Android 10 或更高版本</string>
+    <string name="old_about">这台设备是 Android %1$s。升级到 Android 10 或更高版本后，就可以使用 ForHerNT。</string>
     <string name="bar_programs">获取程序</string>
     <string name="bar_features">Windows 功能</string>
     <string name="program_browser">浏览网页</string>
@@ -289,7 +292,7 @@
     <string name="add32_failed">32 位程序所需的文件没有添加成功：%1$s</string>
     <string name="add32_working">已完成 %1$d%%。</string>
     <string name="add32_stop">停止</string>
-    <string name="add32_again">当前的 Windows 不是 PocketNT 现在安装的版本。请用“重新安装 Windows”换成能运行 32 位程序的版本。</string>
+    <string name="add32_again">当前的 Windows 不是 ForHerNT 现在安装的版本。请用“重新安装 Windows”换成能运行 32 位程序的版本。</string>
     <string name="display_res_label">渲染分辨率：%1$d × %2$d</string>
     <string name="display_res_native">原生</string>
     <string name="display_res_custom">自定义</string>
@@ -298,7 +301,7 @@
     <string name="kept_phone">打开开发者选项</string>
     <string name="kept_phone_about">连续点按版本号七次。部分手机在“软件信息”里。</string>
     <string name="kept_developer_about">开发者选项里的一个开关。打开后，Windows 需要多少进程就可以有多少。</string>
-    <string name="kept_battery">允许 PocketNT 在后台运行</string>
+    <string name="kept_battery">允许 ForHerNT 在后台运行</string>
     <string name="kept_battery_about">在“电池”里选择无限制。</string>
     <string name="kept_more">了解更多</string>
     <string name="bar_clean">清理空间</string>
@@ -312,18 +315,19 @@
     <string name="kept_developer">停止限制子进程</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">喜欢 PocketNT 吗？</string>
+    <string name="star_title">喜欢 ForHerNT 吗？</string>
     <string name="star_why">它免费、开源。在 GitHub 上点个 Star，就是对开发者最好的鼓励。</string>
     <string name="star_give">给项目点个 Star</string>
     <string name="star_given">我已经点过了</string>
     <string name="star_asked">点过 Star 了吗？</string>
     <string name="star_not_yet">还没有</string>
     <string name="star_thanks">谢谢！这对我们很重要。</string>
-    <string name="about">关于 PocketNT</string>
+    <string name="about">关于 ForHerNT</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_updates">检查新版本</string>
     <string name="about_site">官方网站</string>
     <string name="about_source">GitHub 上的源代码</string>
+    <string name="about_fork">基于 PocketNT（上游项目）</string>
     <string name="about_license">许可证：GNU GPL 3.0</string>
 
     <!-- 外接显示器 -->
@@ -350,4 +354,25 @@
     <string name="external_resize">拖动调整键盘宽度</string>
     <string name="external_pad_gestures">轻点单击\n长按后滑动拖移\n双指滑动滚屏\n双指轻点右击</string>
     <string name="external_controls">手机控制</string>
+
+    <!-- Setup: which Windows -->
+    <string name="choice_title">选择 Windows</string>
+    <string name="choice_about">两者都是面向 Arm 的 Windows 11 专业版。请选择要安装的一个。</string>
+    <string name="choice_stock_name">Windows 11</string>
+    <string name="choice_stock_about">微软官方映像。版本 26H2，支持所有语言，大小 6.3 到 6.7 GB。</string>
+    <string name="choice_tiny_name">Tiny11</string>
+    <string name="choice_tiny_about">NTDEV 制作的 Windows 11 专业版 25H2 精简社区版。仅英语，5.6 GB，不含 Edge，内置应用更少。</string>
+    <string name="choice_pick">选择</string>
+    <string name="agree_windows_tiny">Tiny11 是 NTDEV 修改的面向 Arm 的 Windows 11 专业版，并非来自微软。它不包含在本应用中。</string>
+    <string name="agree_lite_tiny">精简安装：文件资源管理器、命令提示符、PowerShell、任务管理器、注册表编辑器、控制面板和字符映射表。不包含 32 位 (x86) 程序。</string>
+    <string name="get_title_tiny">获取 Tiny11</string>
+    <string name="get_about_tiny">面向 Arm 的 Tiny11 %1$s，%2$s。Windows 11 专业版的社区精简版，并非来自微软。</string>
+    <string name="get_download_tiny">从 archive.org 下载</string>
+    <string name="get_own_tiny">我有 ISO 文件</string>
+    <string name="change_windows">更换 Windows</string>
+    <string name="link_copied_tiny">Tiny11 的链接已复制。</string>
+    <string name="other_file_title_any">%1$s</string>
+    <string name="error_connection_tiny">无法连接到 archive.org。已下载的内容会保留。</string>
+    <string name="error_gone_tiny">Tiny11 下载已不再提供。较新的 ForHerNT 可能会知道其他地址。如果你有 ISO 文件，可以直接使用。</string>
+    <string name="error_other_tiny">ForHerNT 无法使用此文件。它需要来自 archive.org 的面向 Arm 的 Tiny11 %1$s ISO；\"复制链接\"中有它的地址。</string>
 </resources>

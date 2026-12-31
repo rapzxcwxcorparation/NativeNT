@@ -21,7 +21,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: PocketNT version and language of Windows
+      label: ForHerNT version and language of Windows
       description: The version is in the app under *About*, and in the name of the log file.
       placeholder: 0.2.9, English
     validations: { required: true }
@@ -45,7 +45,7 @@ body:
     attributes:
       label: Log
       description: |
-        **Please attach the log file.** In the app: *Help and feedback* → *Report a problem* → *Save and open GitHub*. It is then in the phone's `Download/PocketNT` folder: tap the field below and add it with "Paste, drop, or click to add files".
+        **Please attach the log file.** In the app: *Help and feedback* → *Report a problem* → *Save and open GitHub*. It is then in the phone's `Download/ForHerNT` folder: tap the field below and add it with "Paste, drop, or click to add files".
         Do it soon after the problem: the file has the last three starts of Windows. Names of your files and web addresses are taken out; look through it for anything else you do not want to publish.
         Before version 0.1.6 there is no file: paste the text of the report. If you have neither, say why, for example that the app cannot be installed.
     validations: { required: true }

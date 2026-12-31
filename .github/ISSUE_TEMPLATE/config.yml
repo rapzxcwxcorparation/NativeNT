@@ -1,11 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Discord
-    url: https://discord.gg/GJquA7AbEs
-    about: Questions and talk.
-  - name: Telegram
-    url: https://t.me/pocketnt
-    about: Questions and talk.
   - name: Known limits
     url: https://github.com/everettjf/PocketNT/blob/main/docs/roadmap.md#known-limits
     about: What is known not to work yet.

@@ -58,17 +58,22 @@ static BYTE *load(const wchar_t *path, UINT width, UINT height) {
     return pixels;
 }
 
+static void own(wchar_t *path) {
+    GetWindowsDirectoryW(path, MAX_PATH);
+    lstrcatW(path, L"\\Web\\Wallpaper\\Windows\\img0.jpg");
+}
+
 void paint() {
-    wchar_t path[MAX_PATH] = L"";
+    wchar_t path[MAX_PATH] = L"", own_path[MAX_PATH] = L"";
     DWORD size = sizeof path;
     RegGetValueW(HKEY_CURRENT_USER, L"Control Panel\\Desktop", L"WallPaper", RRF_RT_REG_SZ, nullptr, path, &size);
-    if (!path[0]) {
-        GetWindowsDirectoryW(path, MAX_PATH);
-        lstrcatW(path, L"\\Web\\Wallpaper\\Windows\\img0.jpg");
-    }
+    own(own_path);
     int w = GetSystemMetrics(SM_CXSCREEN), h = GetSystemMetrics(SM_CYSCREEN);
+    BYTE *pixels = path[0] ? load(path, static_cast<UINT>(w), static_cast<UINT>(h)) : nullptr;
+    // A chosen picture that cannot be read (for example one the installation image left out) falls back to ours.
+    if (!pixels && lstrcmpiW(path, own_path)) pixels = load(own_path, static_cast<UINT>(w), static_cast<UINT>(h));
     HDC dc = GetDC(GetDesktopWindow());
-    if (BYTE *pixels = load(path, static_cast<UINT>(w), static_cast<UINT>(h))) {
+    if (pixels) {
         BITMAPINFO bi = {};
         bi.bmiHeader.biSize = sizeof bi.bmiHeader;
         bi.bmiHeader.biWidth = w;

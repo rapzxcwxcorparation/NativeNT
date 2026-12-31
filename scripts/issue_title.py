@@ -27,7 +27,7 @@ def line(text):
     """The first line that says something: no log, no link to a file, no code."""
     for one in text.split("\n"):
         one = one.strip()
-        if one.startswith("```") or re.match(r"PocketNT \d", one):
+        if one.startswith("```") or re.match(r"(?:PocketNT|ForHerNT) \d", one):
             return ""
         one = re.sub(r"!?\[[^\]]*\]\([^)]*\)|<[^>]*>|https?://\S+", "", one).strip(" \t-*#>`")
         if len(re.sub(r"\W", "", one)) >= 3:
@@ -57,8 +57,8 @@ def title(old, form):
 
 
 def version(form, body):
-    stated = next((v for k, v in form.items() if k.startswith("PocketNT version")), "")
-    for text, pattern in ((stated, r"\b(0\.\d{1,2}\.\d{1,2})\b"), (body, r"PocketNT[- ](0\.\d{1,2}\.\d{1,2})\b")):
+    stated = next((v for k, v in form.items() if k.startswith(("PocketNT version", "ForHerNT version"))), "")
+    for text, pattern in ((stated, r"\b(0\.\d{1,2}\.\d{1,2})\b"), (body, r"(?:PocketNT|ForHerNT)[- ](0\.\d{1,2}\.\d{1,2})\b")):
         found = re.search(pattern, text)
         if found:
             return found.group(1)

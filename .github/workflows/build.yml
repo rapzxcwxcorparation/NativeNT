@@ -93,7 +93,7 @@ jobs:
           pip install --break-system-packages ziglang==0.17.0 || pip install --break-system-packages ziglang
           printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig >/dev/null
           sudo chmod +x /usr/local/bin/zig && zig version
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" "platforms;android-36" >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;37.0.0" "platforms;android-37.0" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
       - name: Make a key to sign with
         run: |
@@ -104,8 +104,8 @@ jobs:
         run: ./scripts/build_apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: PocketNT-debug
-          path: build-apk/PocketNT.apk
+          name: ForHerNT-debug
+          path: build-apk/ForHerNT.apk
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-arm64
@@ -128,12 +128,12 @@ jobs:
         run: ./scripts/pack_linux.sh && ./scripts/pack_linux.sh x64
       - uses: actions/upload-artifact@v4
         with:
-          name: PocketNT-linux-x64
-          path: build/PocketNT-*-linux-x64.tar.gz
+          name: ForHerNT-linux-x64
+          path: build/ForHerNT-*-linux-x64.tar.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: PocketNT-linux-arm64
-          path: build/PocketNT-*-linux-arm64.tar.gz
+          name: ForHerNT-linux-arm64
+          path: build/ForHerNT-*-linux-arm64.tar.gz
 
   site:
     needs: checks
@@ -200,7 +200,8 @@ jobs:
         run: |
           chmod +x pnt/pocketnt pnt/pntsetup
           edition=$(pnt/pntsetup list windows.esd | awk -F'\t' '$2 == "Professional" && $5 == "${{ matrix.number }}" && $7 == "Client" { print $1; exit }')
-          pnt/pntsetup install windows.esd "$edition" pnt/rootfs | tail -1
+          # Lite is the default; the 32-bit guest tests need the x86 part too.
+          pnt/pntsetup install windows.esd "$edition" pnt/rootfs ${{ matrix.cpu == 'x64' && '--x86' || '' }} | tail -1
           rm windows.esd
           if [ ${{ matrix.cpu }} = x64 ]; then
             cp build/guest/pntshell64.exe pnt/rootfs/Windows/System32/pntshell.exe
@@ -252,7 +253,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: PocketNT-linux-${{ matrix.cpu }}
+          name: ForHerNT-linux-${{ matrix.cpu }}
       - name: What this computer is
         run: |
           uname -a; getconf PAGESIZE; id; ulimit -e
@@ -260,24 +261,24 @@ jobs:
           test ! -e /system
       - name: Unpack it
         run: |
-          tar -xzf PocketNT-*-linux-${{ matrix.cpu }}.tar.gz
-          ls -l PocketNT-linux-${{ matrix.cpu }}
-          ! find PocketNT-linux-${{ matrix.cpu }} -iname '*.esd' -o -iname 'ntdll.dll' | grep .
+          tar -xzf ForHerNT-*-linux-${{ matrix.cpu }}.tar.gz
+          ls -l ForHerNT-linux-${{ matrix.cpu }}
+          ! find ForHerNT-linux-${{ matrix.cpu }} -iname '*.esd' -o -iname 'ntdll.dll' | grep .
       - name: It says what is missing
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         run: |
           code=0; ./pocketnt cmd.exe /c ver 2> said || code=$?
           cat said; [ $code = 2 ]; grep -q 'There is no Windows' said
           code=0; ./setup.sh < /dev/null 2> said || code=$?
           cat said; [ $code = 1 ]; grep -q -- --accept-license said
       - name: Install Windows
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         run: |
           ./setup.sh --accept-license
           test ! -e windows-en.esd
           du -sh rootfs
       - name: Programs run
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         run: |
           # is NAME EXPECTED-CODE EXPECTED-TEXT COMMAND...: what a command prints has the text (a regular expression), and its code is this.
           bad=0
@@ -312,7 +313,7 @@ jobs:
       - uses: actions/checkout@v4  # only now: the steps before have what a new user has
         with: {path: source}
       - name: Ctrl+C, and an end from outside
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         run: |
           python3 ../source/scripts/test_ctrl_c.py ./pocketnt
           ./pocketnt ping.exe -n 50 127.0.0.1 > /dev/null & sleep 3
@@ -320,7 +321,7 @@ jobs:
           sleep 5
           if pgrep -a pocketnt; then echo "WRONG something still runs"; exit 1; fi
       - name: The desktop
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         env: {KEEP: "${{ runner.temp }}/pictures"}
         run: |
           mkdir "$KEEP"
@@ -335,7 +336,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
       - name: On other distributions
-        working-directory: PocketNT-linux-${{ matrix.cpu }}
+        working-directory: ForHerNT-linux-${{ matrix.cpu }}
         run: |
           bad=0
           for image in debian:stable-slim fedora:latest alpine:latest; do

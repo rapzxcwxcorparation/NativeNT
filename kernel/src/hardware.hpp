@@ -44,7 +44,7 @@ u8 cpu_efficiency_class(u32 cpu);
 u32 cpu_last_level_cache_index(u32 cpu);
 
 struct HostSystemInfo {
-    std::string manufacturer = "PocketNT";
+    std::string manufacturer = "ForHerNT";
     std::string model = kX64 ? "x64 system" : "ARM64 system";
     std::string version, family, sku;
     std::string board_manufacturer, board_product, board_version;

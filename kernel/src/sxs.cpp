@@ -398,7 +398,7 @@ std::vector<u8> default_activation_context(const std::u16string& program, u64 ba
     // Section 1: what is known of each assembly.
     u32 info = o.reserve(0x2C), info_list = o.reserve(2 * 0x18);
     for (u32 i = 0; i < 2; ++i) {
-        std::u16string id = i ? kIdentity : u"PocketNT.Program,type=\"win32\",version=\"1.0.0.0\"";
+        std::u16string id = i ? kIdentity : u"ForHerNT.Program,type=\"win32\",version=\"1.0.0.0\"";
         u32 name = o.str(id), bytes = static_cast<u32>(id.size() * 2);
         u32 d = o.reserve(0x78);
         o.put(d, {0x78, i ? 0u : 1u, bytes, name - info});

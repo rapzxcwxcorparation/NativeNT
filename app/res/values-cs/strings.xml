@@ -16,7 +16,7 @@
     <string name="language_phone">Podle telefonu</string>
 
     <!-- Setup: the language -->
-    <string name="language_title">Vítá vás PocketNT</string>
+    <string name="language_title">Vítá vás ForHerNT</string>
     <string name="language_about">Spouštějte v telefonu programy pro Windows na Arm. V jakém jazyce mají Windows být?</string>
     <string name="language_note">Pokud budete chtít jazyk později změnit, bude nutné Windows přeinstalovat.</string>
     <string name="again_title">Přeinstalovat Windows</string>
@@ -25,7 +25,7 @@
 
     <!-- Setup: the license -->
     <string name="agree_title">Než začnete</string>
-    <string name="agree_windows">PocketNT potřebuje Windows 11 od Microsoftu. Nejsou součástí této aplikace.</string>
+    <string name="agree_windows">ForHerNT potřebuje Windows 11 od Microsoftu. Nejsou součástí této aplikace.</string>
     <string name="agree_space">Instalace vyžaduje %1$s volného místa. Máte %2$s.</string>
     <string name="agree_box">Mám licenci na Windows 11 a souhlasím s licenčními podmínkami společnosti Microsoft.</string>
     <string name="agree_first">Chcete-li pokračovat, přijměte podmínky.</string>
@@ -33,7 +33,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Získání Windows 11</string>
-    <string name="get_about">Windows 11 Pro %1$s pro Arm, %2$s. Pro tuto verzi je PocketNT určen.</string>
+    <string name="get_about">Windows 11 Pro %1$s pro Arm, %2$s. Pro tuto verzi je ForHerNT určen.</string>
     <string name="get_change">Změnit jazyk</string>
     <string name="get_download">Stáhnout od Microsoftu</string>
     <string name="get_download_about">%1$s, doporučujeme Wi-Fi</string>
@@ -65,7 +65,7 @@
     <string name="work_amount">%1$s z %2$s</string>
     <string name="work_waiting">Čeká se na připojení…</string>
     <string name="net_none">Bez připojení k internetu. Až se obnoví, stahování bude samo pokračovat.</string>
-    <string name="net_silent">Server neodpovídá. PocketNT to zkouší dál.</string>
+    <string name="net_silent">Server neodpovídá. ForHerNT to zkouší dál.</string>
     <string name="net_weak">Připojení je slabé, takže to potrvá. Stažená data zůstanou zachována, i když se přeruší.</string>
     <string name="net_retry">Zkusit znovu</string>
     <string name="work_pause">Pozastavit</string>
@@ -86,32 +86,32 @@
 
     <!-- Setup: what can go wrong -->
     <string name="error_connection">Server Microsoftu není dostupný. Dosud stažená data zůstala zachována.</string>
-    <string name="error_gone">Microsoft už tento soubor nenabízí. Novější verze PocketNT možná bude vědět, kde získat jiný. Pokud máte soubor ESD, můžete použít ten.</string>
+    <string name="error_gone">Microsoft už tento soubor nenabízí. Novější verze ForHerNT možná bude vědět, kde získat jiný. Pokud máte soubor ESD, můžete použít ten.</string>
     <string name="error_space">Není dost místa: potřeba je %1$s, volných je %2$s.</string>
     <string name="error_space_button">Nastavení úložiště</string>
-    <string name="error_other_file">PocketNT tento soubor nemůže použít. Potřebuje soubor ESD s Windows 11 %1$s pro Arm v některém z jazyků, které jsou zde v nabídce; jeho adresu získáte tlačítkem „Kopírovat odkaz“.</string>
+    <string name="error_other_file">ForHerNT tento soubor nemůže použít. Potřebuje soubor ESD s Windows 11 %1$s pro Arm v některém z jazyků, které jsou zde v nabídce; jeho adresu získáte tlačítkem „Kopírovat odkaz“.</string>
     <string name="error_damaged">Soubor je poškozený. Stáhněte ho prosím znovu.</string>
     <string name="error_open">Soubor nelze otevřít.</string>
     <string name="error_no_chooser">V tomto telefonu není aplikace pro výběr souborů.</string>
     <string name="error_no_browser">Není k dispozici žádný prohlížeč. Adresa stránky: %1$s</string>
     <string name="error_setup">Instalace se zastavila: %1$s</string>
-    <string name="setup_killed">Android ukončil instalaci v kroku „%1$s“, nejspíš aby uvolnil paměť. Zavřete ostatní aplikace, připojte telefon k nabíječce, nechte PocketNT v popředí a spusťte instalaci znovu. Co se stáhlo, zůstává.</string>
+    <string name="setup_killed">Android ukončil instalaci v kroku „%1$s“, nejspíš aby uvolnil paměť. Zavřete ostatní aplikace, připojte telefon k nabíječce, nechte ForHerNT v popředí a spusťte instalaci znovu. Co se stáhlo, zůstává.</string>
 
     <!-- The bar -->
     <string name="bar_handle">Zobrazit nebo skrýt nabídku</string>
     <string name="bar_hint">Klepnutím sem otevřete nabídku: klávesnice, programy a další</string>
     <string name="bar_awake">Nevypínat obrazovku</string>
     <string name="x86_title">32bitový program</string>
-    <string name="x86_about">%1$s je 32bitový program (x86). Součásti, které Windows pro takové programy potřebují, v tomto telefonu zatím nejsou. Lze je přidat.\n\nČasto je 32bitový jen instalátor, ale program v něm ne. PocketNT také může program vybalit a spustit.</string>
+    <string name="x86_about">%1$s je 32bitový program (x86). Součásti, které Windows pro takové programy potřebují, v tomto telefonu zatím nejsou. Lze je přidat.\n\nČasto je 32bitový jen instalátor, ale program v něm ne. ForHerNT také může program vybalit a spustit.</string>
     <string name="x86_unpack">Vybalit program</string>
     <string name="missing_title">Chybí soubor</string>
     <string name="missing_about">%1$s nelze spustit, protože potřebuje soubor %2$s a ten nebyl nalezen.\n\nPokud jste program do telefonu zkopírovali, zkopírujte celou jeho složku. Pokud soubor patří k jinému softwaru, který program potřebuje, nejprve nainstalujte ten.</string>
-    <string name="awake_on">Dokud je PocketNT otevřený, obrazovka zůstane zapnutá.</string>
+    <string name="awake_on">Dokud je ForHerNT otevřený, obrazovka zůstane zapnutá.</string>
     <string name="awake_off">Obrazovka se vypíná podle nastavení Androidu, kromě případů, kdy ji potřebuje program, například přehrávač videa.</string>
     <string name="bar_keyboard">Klávesnice</string>
     <string name="keyboard_button">Tlačítko klávesnice na obrazovce</string>
     <string name="keyboard_back">Zpět v Androidu otevře klávesnici</string>
-    <string name="keyboard_back_on">Zpět teď otevírá klávesnici. PocketNT opustíte tlačítkem Domů.</string>
+    <string name="keyboard_back_on">Zpět teď otevírá klávesnici. ForHerNT opustíte tlačítkem Domů.</string>
     <string name="screen_keys">Klávesy na obrazovce</string>
     <string name="screen_keys_place">Rozmístit</string>
     <string name="screen_keys_hide">Skrýt</string>
@@ -168,18 +168,18 @@
     <string name="lost_title">Windows se zastavily</string>
     <string name="lost_about">Relace neočekávaně skončila. Podrobnosti jsou v hlášení.</string>
     <string name="lost_killed">Android ukončil Windows, aby uvolnil paměť, nebo proto, že měly příliš mnoho procesů. Může pomoci zavřít jiné aplikace a otevírat méně programů najednou. Pokud se to stává často, zapněte v možnostech pro vývojáře v Androidu položku „Deaktivace omezení podřízených procesů“, pokud ji váš telefon má.</string>
-    <string name="lost_forbidden">Android v tomto telefonu nedovoluje něco, co PocketNT potřebuje. Nahlaste to prosím, abychom to mohli opravit.</string>
-    <string name="lost_crashed">PocketNT havaroval (signál %1$d). Nahlaste to prosím, abychom to mohli opravit.</string>
-    <string name="lost_fatal">PocketNT nemůže pokračovat: %1$s</string>
+    <string name="lost_forbidden">Android v tomto telefonu nedovoluje něco, co ForHerNT potřebuje. Nahlaste to prosím, abychom to mohli opravit.</string>
+    <string name="lost_crashed">ForHerNT havaroval (signál %1$d). Nahlaste to prosím, abychom to mohli opravit.</string>
+    <string name="lost_fatal">ForHerNT nemůže pokračovat: %1$s</string>
     <string name="lost_space">Úložiště telefonu je plné. Windows potřebují ke svému běhu trochu volného místa.</string>
-    <string name="unfit_pages">Tento telefon používá stránky paměti o velikosti %1$d kB. Windows potřebují stránky o velikosti 4 kB, takže PocketNT tu nemůže fungovat.</string>
+    <string name="unfit_pages">Tento telefon používá stránky paměti o velikosti %1$d kB. Windows potřebují stránky o velikosti 4 kB, takže ForHerNT tu nemůže fungovat.</string>
     <string name="slow_title">Trvá to déle než obvykle</string>
     <string name="slow_about">Windows běží, ale plocha se ještě nezobrazila. Na pomalejším telefonu může první spuštění chvíli trvat.</string>
     <string name="slow_wait">Čekat dál</string>
     <string name="gpu_title">GPU tohoto telefonu zatím není podporován</string>
     <string name="gpu_about">Plocha a běžné programy fungují jako obvykle. Programy, které používají Direct3D, například Edge a hry, jsou pomalejší, protože za ně vykresluje procesor.\n\nHlášení nám pomůže podporu tohoto GPU přidat.</string>
     <string name="lost_again">Spustit znovu</string>
-    <string name="log_title">Protokol PocketNT</string>
+    <string name="log_title">Protokol ForHerNT</string>
     <string name="running">Windows běží</string>
     <string name="turn_off">Vypnout</string>
     <string name="channel_setup">Instalace</string>
@@ -205,8 +205,8 @@
     <string name="gpu_on">Znovu vykreslovat pomocí GPU</string>
     <string name="gpu_next_start">Od příštího spuštění Windows</string>
 
-    <string name="old_title">PocketNT vyžaduje Android 10 nebo novější</string>
-    <string name="old_about">Toto zařízení má Android %1$s. Po aktualizaci na Android 10 nebo novější tu PocketNT bude moci fungovat.</string>
+    <string name="old_title">ForHerNT vyžaduje Android 10 nebo novější</string>
+    <string name="old_about">Toto zařízení má Android %1$s. Po aktualizaci na Android 10 nebo novější tu ForHerNT bude moci fungovat.</string>
 
     <!-- New versions, and the report -->
     <string name="help_updates">Vyhledat novou verzi (nyní %1$s)</string>
@@ -219,7 +219,7 @@
     <string name="report_attach">Je to textový soubor ve vašem telefonu:\n\n%1$s\n\nPřiložte ho prosím do posledního pole formuláře na GitHubu: klepněte na pole a potom na „Paste, drop, or click to add files“. Názvy vašich souborů a webové adresy jsou odstraněné; před odesláním si soubor můžete otevřít.</string>
     <string name="report_open">Otevřít GitHub</string>
     <string name="report_copied">Hlášení je zkopírované. Vložte ho do posledního pole formuláře.</string>
-    <string name="update_title">Vyšel PocketNT %1$s</string>
+    <string name="update_title">Vyšel ForHerNT %1$s</string>
     <string name="update_about">Máte verzi %1$s. Windows i vaše soubory zůstanou zachovány.</string>
     <string name="update_save">Instalace ukončí Windows, proto si v nich nejprve uložte práci.</string>
     <string name="update_no_news">Seznam novinek se nepodařilo načíst. Najdete ho na stránce ke stažení.</string>
@@ -229,9 +229,9 @@
     <string name="update_looking">Hledá se nová verze…</string>
     <string name="update_none">Máte nejnovější verzi</string>
     <string name="update_unknown">GitHub není dostupný</string>
-    <string name="update_yours">Toto je PocketNT %1$s.</string>
-    <string name="update_is_on">PocketNT hledá novou verzi jednou denně.</string>
-    <string name="update_is_off">PocketNT nové verze sám nehledá.</string>
+    <string name="update_yours">Toto je ForHerNT %1$s.</string>
+    <string name="update_is_on">ForHerNT hledá novou verzi jednou denně.</string>
+    <string name="update_is_off">ForHerNT nové verze sám nehledá.</string>
     <string name="update_turn_off">Vypnout</string>
     <string name="update_turn_on">Zapnout</string>
     <string name="bar_programs">Získat programy</string>
@@ -288,7 +288,7 @@
     <string name="add32_failed">Součásti pro 32bitové programy se nepodařilo přidat: %1$s</string>
     <string name="add32_working">Hotovo %1$d %%.</string>
     <string name="add32_stop">Zastavit</string>
-    <string name="add32_again">Tato verze Windows není ta, kterou PocketNT nyní instaluje. Chcete-li spouštět 32bitové programy, použijte „Přeinstalovat Windows“.</string>
+    <string name="add32_again">Tato verze Windows není ta, kterou ForHerNT nyní instaluje. Chcete-li spouštět 32bitové programy, použijte „Přeinstalovat Windows“.</string>
     <string name="display_res_label">Rozlišení: %1$d × %2$d</string>
     <string name="display_res_native">Nativní</string>
     <string name="display_res_custom">Vlastní</string>
@@ -297,7 +297,7 @@
     <string name="kept_phone">Zpřístupnit možnosti pro vývojáře</string>
     <string name="kept_phone_about">Klepněte sedmkrát na číslo sestavení. Na některých telefonech je v části „Informace o softwaru“.</string>
     <string name="kept_developer_about">Přepínač v možnostech pro vývojáře. Windows pak mohou mít tolik procesů, kolik potřebují.</string>
-    <string name="kept_battery">Povolit PocketNT běh na pozadí</string>
+    <string name="kept_battery">Povolit ForHerNT běh na pozadí</string>
     <string name="kept_battery_about">V části Baterie zvolte nastavení bez omezení.</string>
     <string name="kept_more">Další informace</string>
     <string name="bar_clean">Uvolnit místo</string>
@@ -313,14 +313,14 @@
     <string name="kept_developer">Deaktivace omezení podřízených procesů</string>
 
     <!-- About, and the wish for a star on GitHub -->
-    <string name="star_title">Líbí se vám PocketNT?</string>
+    <string name="star_title">Líbí se vám ForHerNT?</string>
     <string name="star_why">Je zdarma a má otevřený kód. Hvězdička na GitHubu nás povzbudí, abychom pokračovali.</string>
     <string name="star_give">Dát projektu hvězdičku</string>
     <string name="star_given">Už jsem ji dal(a)</string>
     <string name="star_asked">Dostal projekt hvězdičku?</string>
     <string name="star_not_yet">Ještě ne</string>
     <string name="star_thanks">Děkujeme! Moc to pro nás znamená.</string>
-    <string name="about">O aplikaci PocketNT</string>
+    <string name="about">O aplikaci ForHerNT</string>
     <string name="about_version">Verze %1$s</string>
     <string name="about_updates">Zkontrolovat novou verzi</string>
     <string name="about_site">Web</string>

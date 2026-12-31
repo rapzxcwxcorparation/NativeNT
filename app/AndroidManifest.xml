@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.pocketnt.app"
-    android:versionCode="56"
-    android:versionName="0.5.1">
+    package="com.forhernt.app"
+    android:versionCode="57"
+    android:versionName="0.5.2">
 
     <!-- It needs Android 10 (29); Older has what differs before 12. On older ones it can be installed to say so: OldAndroid. -->
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
@@ -87,13 +87,13 @@
             android:icon="@drawable/ic_start"
             android:label="@string/apps_title"
             android:launchMode="singleTask"
-            android:taskAffinity="com.pocketnt.app.apps"
+            android:taskAffinity="com.forhernt.app.apps"
             android:theme="@style/Apps"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <!-- The same among Android's apps, for who switches it on in the menu: ProgramActivity.listApps. -->
         <activity-alias
             android:name=".StartIcon"
-            android:targetActivity="com.pocketnt.app.AppsActivity"
+            android:targetActivity=".AppsActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_start"
@@ -122,13 +122,13 @@
         </service>
         <provider
             android:name=".WindowsFiles"
-            android:authorities="com.pocketnt.app.files"
+            android:authorities="com.forhernt.app.files"
             android:exported="false"
             android:grantUriPermissions="true" />
         <!-- Drive C: in Android's file manager. Only the system can ask it, for what the user chose. -->
         <provider
             android:name=".WindowsDocuments"
-            android:authorities="com.pocketnt.app.documents"
+            android:authorities="com.forhernt.app.documents"
             android:enabled="@bool/fits"
             android:exported="true"
             android:grantUriPermissions="true"
