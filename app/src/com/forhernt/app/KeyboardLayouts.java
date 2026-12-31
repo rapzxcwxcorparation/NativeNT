@@ -78,7 +78,7 @@ final class KeyboardLayouts {
         return id;
     }
 
-    static void show(MainActivity a) {
+    static void show(PanelActivity a) {
         List<String> before = Arrays.asList(setting(a).split(","));
         String[] names = new String[LAYOUTS.length + 1];
         boolean[] checked = new boolean[names.length];

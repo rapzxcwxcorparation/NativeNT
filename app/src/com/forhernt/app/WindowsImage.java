@@ -46,7 +46,7 @@ final class WindowsImage {
      */
     static final WindowsImage TINY11 = new WindowsImage("25H2", TINY, "en", "English", "Tiny11-25H2-Arm64-English",
             "https://archive.org/download/tiny11_25H2/tiny11_25H2_Oct25_arm64.iso", ".iso", 5554755584L, null,
-            "8cc7db18c182917e6feb69ae442354bf43fca02c", "11d5d5c930a7cf8b4836d9f23e30e50d", null);
+            "8cc7db18c182917e6feb69ae442354bf43fca02c", "11d5d5c930a7cf8b4836d9f23e30e50d", "0638524ba261ce9617b6e6420f94a115dc6babb7");
 
     /** Another one takes a line here, from Microsoft's catalogue (docs/windows-image.md), and a run of scripts/test_language.sh. */
     static final WindowsImage[] ALL = {

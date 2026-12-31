@@ -23,6 +23,26 @@
     <string name="agree_box">Saya memiliki lisensi Windows 11 dan menyetujui persyaratan lisensi Microsoft.</string>
     <string name="agree_first">Setujui persyaratan untuk melanjutkan.</string>
     <string name="agree_read">Baca persyaratan</string>
+
+    <string name="setup_look_title">Atur tampilan awal</string>
+    <string name="setup_look_about">Beberapa pilihan untuk Windows pertama kali. Tema dapat diubah nanti di Tampilan.</string>
+    <string name="setup_opt_title">Optimasi awal</string>
+    <string name="setup_opt_on">Percepat Windows saat pertama kali dimulai</string>
+    <string name="setup_opt_on_about">Dijalankan sekali, saat Windows mulai pertama kali. Start berikutnya tidak diubah.</string>
+    <string name="setup_opt_bloat">Hapus bloatware dan aplikasi bawaan</string>
+    <string name="setup_opt_services">Matikan layanan latar dan telemetri</string>
+    <string name="setup_opt_visuals">Efek lebih ringan dan respons lebih cepat</string>
+    <string name="setup_opt_note">Mengubah registry, mematikan layanan dan tugas terjadwal yang tidak perlu, serta menghapus aplikasi bawaan.</string>
+    <string name="setup_wallpaper_title">Wallpaper</string>
+    <string name="setup_wallpaper_nativent">NativeNT monokrom</string>
+    <string name="setup_wallpaper_nativent_about">Gelap dan minimal, cocok untuk layar OLED.</string>
+    <string name="setup_wallpaper_windows">Bawaan Windows 11</string>
+    <string name="setup_wallpaper_windows_about">Wallpaper Microsoft terang yang disertakan Windows.</string>
+    <string name="setup_theme_title">Tema</string>
+    <string name="setup_theme_follow">Ikuti ponsel</string>
+    <string name="setup_theme_dark">Gelap</string>
+    <string name="setup_theme_light">Terang</string>
+    <string name="setup_theme_note">NativeNT dan Windows memakai tema gelap atau terang yang sama.</string>
     <string name="get_title">Dapatkan Windows 11</string>
     <string name="get_about">Windows 11 Pro %1$s untuk Arm, %2$s. NativeNT dibuat untuk versi ini.</string>
     <string name="get_change">Ubah bahasa</string>
@@ -92,11 +112,18 @@
     <string name="awake_on">Layar tetap aktif selama NativeNT terbuka.</string>
     <string name="awake_off">Layar akan mati sesuai setelan Android, kecuali saat program seperti pemutar video memerlukannya.</string>
     <string name="bar_keyboard">Keyboard</string>
+    <string name="group_controls">Kontrol</string>
+    <string name="group_desktop">Desktop</string>
+    <string name="group_system">Sistem</string>
+    <string name="group_maintenance">Pemeliharaan</string>
+    <string name="mouse_pad">Mouse dan touchpad</string>
     <string name="keyboard_button">Tombol keyboard di layar</string>
     <string name="keyboard_back">Tombol Kembali Android membuka keyboard</string>
     <string name="keyboard_back_on">Sekarang Kembali membuka keyboard. Untuk keluar dari NativeNT, gunakan tombol Beranda Android.</string>
     <string name="controls_keyboard">Kontrol keyboard</string>
     <string name="controls_mouse">Kontrol mouse</string>
+    <string name="controls_reset">Atur ulang kontrol sentuh</string>
+    <string name="controls_reset_done">Kontrol sentuh kembali ke bawaan</string>
     <string name="screen_keys">Tombol di layar</string>
     <string name="screen_keys_place">Atur letak</string>
     <string name="screen_keys_hide">Sembunyikan</string>
@@ -185,7 +212,7 @@
     <string name="old_about">Perangkat ini menggunakan Android %1$s. Setelah diupdate ke Android 10 atau yang lebih baru, NativeNT dapat berjalan di sini.</string>
     <string name="help_updates">Periksa versi baru (ini versi %1$s)</string>
     <string name="help_touch">Cara memakai dengan sentuhan</string>
-    <string name="help_touch_body">Sentuh desktop seperti di Windows: ketuk berarti klik, tekan lama atau ketuk dua jari berarti klik kanan, tekan lama lalu geser berarti seret, dua jari menggulir dan memperbesar, tiga jari berpindah jendela atau menampilkan desktop, empat jari menempelkan atau mengubah ukuran jendela. Ketuk tiga jari untuk Start, empat jari untuk notifikasi.\n\nMengetik membuka keyboard PC bawaan NativeNT saat Anda mengetuk kotak teks; ketuk Ctrl, Shift, atau Alt untuk menguncinya bagi tombol berikutnya. Seret kepala keyboard untuk memindahkannya, atau pilih IME untuk keyboard Android. Mouse di menu mengubah layar menjadi trackpad dengan tombol besar.\n\nPapan klip dibagikan dengan Android. Untuk kuliah, buka Dapatkan program di menu untuk memasang Microsoft Office; biarkan NativeNT tetap di layar selama pemasangan.</string>
+    <string name="help_touch_body">Sentuh desktop seperti di Windows: ketuk berarti klik, tekan lama atau ketuk dua jari berarti klik kanan, tekan lama lalu geser berarti seret, dua jari menggulir dan memperbesar, tiga jari berpindah jendela atau menampilkan desktop, empat jari menempelkan atau mengubah ukuran jendela. Ketuk tiga jari untuk Start, empat jari untuk notifikasi.\n\nMengetik membuka keyboard PC bawaan NativeNT saat Anda mengetuk kotak teks; ketuk Ctrl, Shift, atau Alt untuk menguncinya bagi tombol berikutnya. Seret kepala keyboard untuk memindahkannya, ketuk Suara untuk mendikte ke Windows dan ketuk lagi untuk berhenti, atau pilih IME untuk keyboard Android. Mouse di menu mengubah layar menjadi trackpad dengan tombol besar.\n\nPapan klip dibagikan dengan Android. Untuk kuliah, buka Dapatkan program di menu untuk memasang Microsoft Office; biarkan NativeNT tetap di layar selama pemasangan.</string>
     <string name="report_title">Periksa dulu, lalu kirim</string>
     <string name="report_github">Simpan dan buka GitHub</string>
     <string name="report_share">Bagikan</string>
@@ -220,7 +247,7 @@
     <string name="program_office">Menulis dokumen, spreadsheet, dan presentasi</string>
     <string name="program_office_title">Microsoft Office LTSC 2021</string>
     <string name="program_office_size">download sekitar 4,5 GB</string>
-    <string name="program_office_about">Memasang Word, Excel, dan PowerPoint di dalam Windows dari server Microsoft, lalu mengaktifkannya. Perlu citra Windows 11 resmi yang sudah ditambah dukungan program 32-bit, ruang kosong sekitar 10 GB di C:, dan 15–20 menit. Biarkan NativeNT tetap di layar selama proses berjalan.</string>
+    <string name="program_office_about">Memasang Word, Excel, dan PowerPoint di dalam Windows dari server Microsoft, lalu mengaktifkannya. Perlu dukungan program 32-bit yang sudah ditambahkan, ruang kosong sekitar 10 GB di C:, dan 15–20 menit. Biarkan NativeNT tetap di layar selama proses berjalan.</string>
     <string name="program_office_32">Microsoft Office memerlukan dukungan program 32-bit di Windows ini. Tambahkan dulu, lalu jalankan pemasang Office lagi.</string>
     <string name="program_office_missing">File pemasang Office tidak ditemukan. Perbarui atau pasang ulang NativeNT, lalu coba lagi.</string>
     <string name="program_there">terinstal</string>
@@ -261,7 +288,7 @@
     <string name="apps_none">Daftar program dibuat setelah desktop Windows dimulai.</string>
     <string name="bar_32">Program 32-bit</string>
     <string name="add32_here">Windows kini juga dapat menjalankan program 32-bit. Komponen yang diperlukan ada di file Windows di ponsel ini dan memakan ruang %1$s.</string>
-    <string name="add32_download">Windows kini juga dapat menjalankan program 32-bit. Untuk itu, %1$s akan didownload dari server Microsoft dan memakan ruang %2$s di ponsel. Sementara itu, Anda dapat terus menggunakan Windows.</string>
+    <string name="add32_download">Windows kini juga dapat menjalankan program 32-bit. Untuk itu, %1$s diambil dari citra Windows dan memakan ruang %2$s di ponsel. Sementara itu, Anda dapat terus menggunakan Windows.</string>
     <string name="add32_add">Tambahkan</string>
     <string name="add32_begins">Menambahkan komponen untuk program 32-bit. Anda dapat terus menggunakan Windows.</string>
     <string name="add32_done">Program 32-bit kini dapat dijalankan.</string>
@@ -327,7 +354,16 @@
     <string name="soft_split">Terpisah</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">Ukuran keyboard</string>
+    <string name="soft_voice">Suara</string>
+    <string name="soft_collapse">Ciutkan ke bilah</string>
+    <string name="soft_hide">Sembunyikan keyboard</string>
+    <string name="voice_listening">Mendengarkan...</string>
+    <string name="voice_permission">Izinkan mikrofon untuk mengetik dengan suara.</string>
+    <string name="voice_unavailable">Ketik suara tidak tersedia di ponsel ini.</string>
+    <string name="voice_network">Ketik suara membutuhkan koneksi atau layanan pengenalan suara.</string>
+    <string name="voice_failed">Ketik suara berhenti. Ketuk Suara untuk mencoba lagi.</string>
     <string name="keyboard_builtin">Keyboard Windows bawaan untuk mengetik</string>
+    <string name="keyboard_builtin_about">Keyboard PC melayang NativeNT terbuka saat kamu mengetuk kotak teks. Matikan untuk memakai keyboard Android.</string>
 
     <!-- Volume -->
     <string name="bar_volume">Volume</string>

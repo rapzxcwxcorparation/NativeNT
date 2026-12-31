@@ -1,7 +1,5 @@
 package com.forhernt.app;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -17,7 +15,7 @@ import java.util.ArrayList;
 /** Phone-side controls for a projected desktop. The touchpad passes touches through to PanelView. */
 final class ExternalKeyboard extends LinearLayout {
     private final PanelView panel;
-    private final SharedPreferences prefs;
+    private final Controls controls;
     private final Board keyboard, number;
     private final FrameLayout left, right;
     private final TextView pad;
@@ -31,8 +29,8 @@ final class ExternalKeyboard extends LinearLayout {
         super(context);
         host = context;
         this.panel = panel;
-        prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE);
-        share = prefs.getFloat("external keyboard share", .71f);
+        controls = Controls.of(context);
+        share = controls.externalKeyboardShare();
         keyboard = new Board(false);
         left = new FrameLayout(context);
         left.setClickable(true);
@@ -77,7 +75,7 @@ final class ExternalKeyboard extends LinearLayout {
 
     void setLeftInset(int inset) {
         // Keep the split in place. Toggling the inset changes only the two keyboards.
-        int padding = prefs.getBoolean(SoftKeys.CAST_SAFE_LEFT, true) ? inset : 0;
+        int padding = controls.externalKeyboardSafeLeft() ? inset : 0;
         left.setPadding(padding, 0, 0, 0);
     }
 
@@ -121,7 +119,7 @@ final class ExternalKeyboard extends LinearLayout {
                 }
                 break;
             case MotionEvent.ACTION_UP:
-                prefs.edit().putFloat("external keyboard share", share).apply();
+                controls.setExternalKeyboardShare(share);
                 v.setPressed(false);
                 break;
             case MotionEvent.ACTION_CANCEL:
@@ -155,6 +153,12 @@ final class ExternalKeyboard extends LinearLayout {
     void release() {
         for (Key key : keys) key.release();
         if (soft != null) soft.reset();
+    }
+
+    /** Puts the split where the controls say it is, after a reset. */
+    void reload() {
+        share = controls.externalKeyboardShare();
+        applyShare();
     }
 
     @Override protected void onDetachedFromWindow() {

@@ -19,7 +19,7 @@
 namespace pn {
 namespace {
 
-using camera::ReadHeader, camera::Shared, camera::Slot, camera::StartRequest, camera::Status;
+using camera::ConfigureRequest, camera::ReadHeader, camera::Shared, camera::Slot, camera::StartRequest, camera::Status;
 
 Shared* shared() {
     static Shared* s = [] {
@@ -50,9 +50,17 @@ NTSTATUS camera_ioctl(File&, u32 code, u64 in, u32 in_len, u64 out, u32 out_len,
             all->want_width.store(w, std::memory_order_relaxed);
             all->want_height.store(h, std::memory_order_relaxed);
             all->want_front.store(r.front ? 1u : 0u, std::memory_order_relaxed);
+            all->want_torch.store(r.torch ? 1u : 0u, std::memory_order_relaxed);
             all->error.store(camera::kOk, std::memory_order_relaxed);
             all->asks.fetch_add(1, std::memory_order_acq_rel);
             if (!all->wanted.exchange(1)) win32k::display().ev.notify_all();
+            return st::SUCCESS;
+        }
+        case camera::kConfigure: {
+            ConfigureRequest r{};
+            if (in && in_len) std::memcpy(&r, gp<void>(in), std::min<u32>(in_len, sizeof r));
+            all->want_front.store(r.front ? 1u : 0u, std::memory_order_relaxed);
+            all->want_torch.store(r.torch ? 1u : 0u, std::memory_order_relaxed);
             return st::SUCCESS;
         }
         case camera::kStop:
@@ -62,7 +70,12 @@ NTSTATUS camera_ioctl(File&, u32 code, u64 in, u32 in_len, u64 out, u32 out_len,
             if (out_len < sizeof(Status)) return st::BUFFER_TOO_SMALL;
             *gp<Status>(out) = {all->wanted.load(std::memory_order_relaxed), all->width.load(std::memory_order_relaxed),
                                 all->height.load(std::memory_order_relaxed), all->error.load(std::memory_order_relaxed),
-                                all->sequence.load(std::memory_order_relaxed), all->pid.load(std::memory_order_relaxed)};
+                                all->sequence.load(std::memory_order_relaxed), all->pid.load(std::memory_order_relaxed),
+                                all->want_front.load(std::memory_order_relaxed),
+                                all->want_torch.load(std::memory_order_relaxed),
+                                all->torch_available.load(std::memory_order_relaxed),
+                                all->torch_on.load(std::memory_order_relaxed),
+                                all->sides.load(std::memory_order_relaxed)};
             info = sizeof(Status);
             return st::SUCCESS;
         }

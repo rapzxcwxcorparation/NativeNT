@@ -381,7 +381,7 @@ final class ExternalOutput {
         if (v == null) return;
         SharedPreferences prefs = app.getSharedPreferences("app", Context.MODE_PRIVATE);
         v.setSmoothWhenZoomed(prefs.getBoolean(PanelActivity.PREF_SMOOTH_ZOOM, true));
-        v.setPointerSize(prefs.getInt("pointer size", 100));
+        v.setPointerSize(Controls.of(app).pointerSize());
         v.setFillScreen(isFillEnabled(app));
     }
 

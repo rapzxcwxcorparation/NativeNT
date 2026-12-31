@@ -36,6 +36,7 @@ jobs:
         with:
           fetch-depth: 2  # a pull request is checked out as merged: the first parent is what it goes into
       - run: python3 scripts/check_tree.py
+      - run: cargo test --manifest-path rust/Cargo.toml
       - run: python3 scripts/issue_title.py --test
       - run: for f in scripts/*.sh linux/*.sh macos/*.sh scripts/local/macos/adb; do bash -n "$f" || exit 1; done
       - run: python3 -m compileall -q scripts
@@ -95,6 +96,7 @@ jobs:
           sudo chmod +x /usr/local/bin/zig && zig version
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;37.0.0" "platforms;android-37.0" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          rustup target add aarch64-linux-android x86_64-linux-android
       - name: Make a key to sign with
         run: |
           mkdir -p ~/.android

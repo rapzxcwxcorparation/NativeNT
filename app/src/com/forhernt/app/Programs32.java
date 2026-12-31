@@ -45,10 +45,12 @@ final class Programs32 {
         return ctx.getSharedPreferences("app", Context.MODE_PRIVATE);
     }
 
-    /** The image this Windows is from; null if it is of another version, or was made on a computer. */
+    /** The image this Windows is from; null if it is of another version, has no 32-bit files, or was made on a computer. */
     private static WindowsImage image(Context ctx) {
-        if (!WindowsImage.VERSION.equals(prefs(ctx).getString("windows version", null))) return null;
-        WindowsImage i = WindowsImage.of(prefs(ctx).getString("windows language", "en"));
+        SharedPreferences p = prefs(ctx);
+        WindowsImage i = WindowsImage.TINY.equals(p.getString("windows image", null)) ? WindowsImage.TINY11
+                : WindowsImage.of(p.getString("windows language", "en"));
+        if (!i.version.equals(p.getString("windows version", null))) return null;
         return i.x86 == null ? null : i;
     }
 

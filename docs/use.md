@@ -28,23 +28,32 @@ top all of it. Dragged away, it has its size back.
 
 When you tap where text goes, in Edge too, the **built-in Windows keyboard** comes up instead of Android's. It is a 75% PC
 keyboard of 84 keys drawn by NativeNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
-navigation cluster. It floats over the desktop: drag its header to move it anywhere. The *Full / Split* chip switches between one
-board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 35% to 100% of the screen width so
-you can choose how large the floating keyboard is — below half the screen it shrinks its keys and labels to match; the minus chip
+navigation cluster. It is compact and translucent, floats over the desktop without reserving any screen space, starts at 82% width
+near the bottom, and stays clear of the camera cutout when you drag it to the top or sides: drag its slim header to move it
+anywhere. The *Full / Split* chip switches between one
+board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 50% to 100% of the screen width so
+you can choose how large the floating keyboard is — on small screens it stays at least wide enough for finger-sized keys; the minus chip
 folds the keyboard into a small draggable pill with its name, and a tap on the pill brings the keyboard back at the size it had;
 *IME* puts it away and opens Android's own keyboard for languages that need one; the × chip hides it. Modifiers stay held while a
 finger rests on them and latch for the next key when tapped. Its colours follow the theme of the app.
 
-*Built-in Windows keyboard for typing* in the menu turns the automatic switch to the built-in keyboard on or off; off brings back
-Android's keyboard when you tap a text field. Android's Back closes either keyboard. Under *More* are two other ways to open the
+The *Voice* chip in the header types by speaking: tap it, allow the microphone on the first use, and what you say goes into
+Windows as typed text with a space between phrases. The header shows what is being heard. It keeps listening until you tap
+the stop chip (■), fold, hide or close the keyboard, or leave the app. Android's speech service does the listening and
+decides the language; Windows needs no microphone for this, and depending on the phone the speech service may need a
+connection.
+
+*Built-in Windows keyboard for typing* in **Controls → Keyboard** turns the automatic switch to the built-in keyboard on or off; off brings back
+Android's keyboard when you tap a text field. Android's Back closes either keyboard. The same page has two other ways to open the
 Android keyboard: *Keyboard button on the screen*, a button that can be drawn to where you like it, and *Android's Back opens the
 keyboard*. With the latter, Android's Home leaves NativeNT. If Back is a swipe on your phone, Android takes the first one to show its
 bars, and the second opens the keyboard. With a keyboard connected, Back leaves NativeNT as before.
 
-**Keyboard controls** and **Mouse controls** in the menu switch NativeNT's touch keyboard and touch mouse on and off; both are on
-by default and remembered between sessions. A physical keyboard or mouse always works.
+**Keyboard controls** and **Mouse controls** in **Controls** switch NativeNT's touch keyboard and touch mouse on and off; both are on
+by default and remembered between sessions. A physical keyboard or mouse always works. **Reset touch controls** in **Controls**
+puts the keyboard, mouse, dock and on-screen keys back to their defaults without changing the display or Windows settings.
 
-*Keys on the screen*, also under *More*, puts single keys on the desktop, such as W, A, S and D for a game. Choose them, and *Put in place* shows them: drag
+*Keys on the screen*, in **Controls** or **Controls → Keyboard**, puts single keys on the desktop, such as W, A, S and D for a game. Choose them, and *Put in place* shows them: drag
 each to where you want it, and tap it for another size. Then a key is down for as long as a finger is on it, and several work at once, also together with
 the virtual mouse. They are hidden while the menu or the keyboard is there. Choose *Keys on the screen* again for others, or to hide them.
 
@@ -52,7 +61,7 @@ the virtual mouse. They are hidden while the menu or the keyboard is there. Choo
 
 ## Mouse
 
-*Mouse* in the menu turns touches on the desktop into a trackpad for a pointer drawn over the picture:
+*Mouse* in **Desktop** or **Controls → Mouse and touchpad** turns touches on the desktop into a trackpad for a pointer drawn over the picture:
 
 | You do | Windows gets |
 | --- | --- |
@@ -67,10 +76,12 @@ the virtual mouse. They are hidden while the menu or the keyboard is there. Choo
 
 A dock with large, easy-to-hit buttons holds the left and right buttons, the wheel and a key that shows or hides Android's
 keyboard. The round grip with the arrow folds the dock to one small button; a tap on that brings it back. Drag the grip to
-move the dock. *Mouse buttons* in the menu, there while the mouse is on, hides the dock altogether and shows it again. Hold a button and slide to drag, drag the wheel to
+move the dock. *Mouse dock* in **Controls → Mouse and touchpad** hides the dock altogether and shows it again; *Pointer size* and
+*Mouse and trackpad for Windows only* are on the same page. Hold a button and slide to drag, drag the wheel to
 scroll, down to go on in the page, or hold it to scroll further, and tap the wheel for the middle button. It hides while the keyboard is up. An
 outside mouse or pen hides the drawn pointer and points for itself. *Mouse* again goes back to touching the desktop
-directly; the choice is remembered. While the mouse is on, the three- and four-finger gestures above do not apply.
+directly; the choice is remembered. While the mouse is on, the desktop gestures above are replaced by these; three fingers
+still pan the view when zoomed in, and a three-finger tap still opens Start (or the menu, when chosen in Display).
 
 ## Keyboard, mouse and trackpad
 
@@ -78,7 +89,7 @@ What you connect to the phone works in Windows. On a trackpad two fingers scroll
 do that. Android keeps some shortcuts for itself; from Android 17 on, Win and Alt+Tab come to Windows.
 
 On the default Windows keyboard, a physical keyboard types with the layout chosen in Android. To use another Windows keyboard,
-open **More → Additional Windows keyboards**, select the keyboards you want and save. Save your work before restarting Windows.
+open **Controls → Keyboard → Additional Windows keyboards**, select the keyboards you want and save. Save your work before restarting Windows.
 This uses keyboard files already in Windows and needs no language pack. In a Windows program, press and release **Alt+Shift**
 to change languages. Android keeps **Alt+Space**, **Ctrl+Space** and **Meta+Space**.
 
@@ -90,7 +101,7 @@ This option is off by default because it can change the keyboard when you set pa
 and *Hebrew Standard* selected, **Alt+Shift** takes you to Hebrew and **Ctrl+Shift** cycles between the two keyboards.
 NativeNT shows the keyboard name after each switch.
 
-*Mouse and trackpad for Windows only* is in the menu while one is connected. Android then keeps no gestures and no edges of the screen for
+*Mouse and trackpad for Windows only* is in **Controls → Mouse and touchpad**. Android then keeps no gestures and no edges of the screen for
 itself, and the pointer is the one of the virtual mouse. Choose it again to go back. Games that keep the mouse in their window need this; a
 finger can still tap outside of it.
 
@@ -106,9 +117,11 @@ Shaking works where Android can make the controller shake. Older games that only
 
 - *How the desktop lies*: in landscape, in portrait, or as the phone is held;
 - *Shape of the desktop*: as the screen, or 16:9, 16:10 or 4:3 as on a PC, with black bars beside it;
-- the resolution Windows draws in: a lower one makes slow phones and games faster, and is stretched to the screen;
+- the resolution Windows draws in: a lower one makes slow phones and games faster, and is stretched to the screen. On phones Android
+  marks as low-RAM, or with 4 GB of RAM or less, NativeNT starts at 75% and with *Zoom with two fingers* off unless you choose otherwise;
 - *Theme*, for the app, Start, the taskbar and the programs that ask Windows for it: as Android is, light or dark;
 - *Zoom with two fingers*: without it they only scroll;
+- *Three-finger tap opens menu*: opens NativeNT's menu instead of Start on a three-finger tap, off by default;
 - *Keep clear of the camera and the gesture bar*, where they cover a part of the desktop;
 - a line that says which GPU draws Windows.
 
@@ -116,39 +129,77 @@ A window that is larger than the screen when it opens is made to fit, if its siz
 
 ## Sound
 
-*Volume* in the menu — the speaker tile beside *Keep the screen on* — sets how loud Windows programs play, from 0 to 200 %, with 100 %
+*Volume* in **System** sets how loud Windows programs play, from 0 to 200 %, with 100 %
 as the normal level. The normal level is already louder than before, and setting 200 % adds gain for quiet speakers, videos and
 voice calls; a soft limiter keeps loud parts from cracking. The level is heard at once while the slider moves, *Cancel* or a tap
 outside puts the old level back, and the chosen level is remembered across restarts of Windows. Android's volume keys still set the
 phone's own overall loudness.
 
+## First start
+
+After the license, setup's **Make it yours** page holds the first-start choices:
+
+- **First-start trim:** *Speed up Windows on first start* is on by default, with switches for bloatware/apps, background
+  services and telemetry, and lighter visuals. The first time Windows starts, `ProgramData/NativeNT/firstboot.bat` runs
+  `firstboot.ps1` once, which reads the choices from `setup.ini`, calls `speedup.ps1`, logs to `firstboot.log` and applies the
+  wallpaper. `firstboot.done` marks the root as trimmed, so later starts are left alone. Installing Windows again clears the
+  marker and runs the trim once more for the fresh root.
+- **Wallpaper:** NativeNT monochrome (default) or Windows 11 default. The original `img0.jpg` is saved to
+  `ProgramData/NativeNT/wallpaper-windows.jpg` before the monochrome image replaces it, so either choice can be applied. On a
+  root upgraded from 0.5.8 or earlier, where `img0.jpg` was already replaced, NativeNT keeps another Microsoft wallpaper left in
+  `Windows\Web\Wallpaper`; if the image has none, the Windows choice falls back to monochrome.
+- **Theme:** *Follow phone* (default), *Dark* or *Light*, shared by NativeNT and Windows. It applies at once on Android 12 and
+  later, or as the desktop opens on older versions, and can be changed later in **Desktop → Display**.
+
+Setup stays upright in portrait; when the desktop opens it turns to landscape (or whatever **Display** says). The loading line
+fills completely before the desktop appears, and setup pages and the desktop fade in when Android animations are enabled.
+
 ## The menu
 
-The button with three lines in the taskbar opens it. While the taskbar is covered, by a program with the whole screen, say, a pale handle at the left edge does. What is needed most is on six
-tiles: programs to install, the keyboard, the mouse, the display, keeping the screen on, and help. The rest is below them and under *More*.
+The button with three lines in the taskbar opens it. While the taskbar is covered, by a program with the whole screen, say, a pale handle at the left edge does. The first page has four
+groups: **Controls**, **Desktop**, **System** and **Maintenance**. Each opens its own page with **Back** at the top.
 
-- **Keyboard button on the screen** adds a button that opens the keyboard, and then the keyboard comes only with it.
-- **Free up space** removes Windows' temporary files, what browsers keep of web pages, and what is left of programs that are gone. It says how
-  much that is before it does so. Your files, programs and logins stay. Windows starts again for it.
+- **Controls:** *Keyboard controls* and *Mouse controls* master switches, *Keyboard* and *Mouse and touchpad* subpages, *Keys on
+  the screen*, and *Reset touch controls*. **Keyboard** holds *Built-in Windows keyboard for typing*, *Keyboard button on the
+  screen* (adds a button that opens the keyboard; then the keyboard comes only with it), *Android's Back opens the keyboard*,
+  *Additional Windows keyboards* and *Keys on the screen*. **Mouse and touchpad** holds the mouse mode switch, *Mouse and
+  trackpad for Windows only*, *Mouse dock* and *Pointer size*.
+- **Desktop:** *Get programs*, keyboard and mouse toggles while their controls are on, *Display*, *External screen*, *Window of
+  its own*, *Add to Home screen*, *Start on the Home screen* and *Keep the screen on*.
+- **System:** *Start among Android's apps*, *Phone storage*, *Windows features*, *32-bit programs* when they are still missing,
+  *USB optical drive* while one is connected, *Volume* and *Sleep*.
+- **Maintenance:** *App language* (from Android 13 on), *Free up space*, *Install Windows again*, *Check for a new version*,
+  *About NativeNT*, the GitHub star card or row, *Help and feedback* and *Log*.
 
-- **Keep the screen on** does so while NativeNT is in front. While a program plays a video the screen stays on by itself.
-- **Display** sets how large Windows draws, from 100 to 350 %, once Windows has started again. *How the desktop lies* keeps it in
-  landscape or in portrait, or turns it with the phone.
-- **Window of its own** turns a program's window into an Android window, with its own card among the recent apps.
-- **Add to Home screen** makes an icon that starts the program that way.
-- **App language** is for NativeNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
-- **Phone storage** asks Android for access and gives Windows the phone's files as drive D:. Without it, files can be opened in
-  NativeNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
-- **Disc images** (`.iso`): open one in Explorer, and its files are in drive E:. It stays there until you choose *Eject* in the drive's menu or open
-  another one. Leave the `.iso` where it is meanwhile. Protected video DVDs do not play.
-- **CD and DVD drives on USB** become drive E: with *USB optical drive* under *More* in the menu, which is there while one is connected. Windows
-  starts again for it. Nobody has tried this with a real drive yet.
-- **Install Windows again** gives you a new Windows, in another language if you like. What is on the desktop and in Documents,
-  Downloads, Pictures, Music and Videos stays; programs installed in Program Files, Program Files (x86) and ProgramData stay too,
-  and NativeNT puts its own files and the Office and speed-up scripts back. Windows' own settings start fresh.
-- **Help and feedback** → *Report a problem* shows a report about the phone and the last start of Windows. *Save and open GitHub* puts
-  it into a text file in the phone's `Download/NativeNT` folder, together with the whole logs of the last three starts, to attach to an
-  issue. It asks in a few words what goes wrong, which becomes the title, and fills in the version, the phone and the language of Windows; *Share* hands the file to another app. Names of your files and web addresses are taken out, and nothing is sent by itself.
+*Free up space* removes Windows' temporary files, what browsers keep of web pages, and what is left of programs that are gone. It says how
+much that is before it does so. Your files, programs and logins stay. Windows starts again for it.
+
+*Keep the screen on* does so while NativeNT is in front. While a program plays a video the screen stays on by itself.
+
+*Display* sets how large Windows draws, from 100 to 350 %, once Windows has started again. *How the desktop lies* keeps it in
+landscape or in portrait, or turns it with the phone. *External screen* switches the desktop to a connected display.
+
+*Window of its own* turns a program's window into an Android window, with its own card among the recent apps. *Add to Home
+screen* makes an icon that starts the program that way.
+
+*App language* is for NativeNT's own menus and messages, from Android 13 on. Windows keeps the language it was installed in.
+
+*Phone storage* asks Android for access and gives Windows the phone's files as drive D:. Without it, files can be opened in
+NativeNT from other apps, and handed to them with *Open in Android* and *Share with Android* in Explorer's menu.
+
+*Disc images* (`.iso`): open one in Explorer, and its files are in drive E:. It stays there until you choose *Eject* in the drive's menu or open
+another one. Leave the `.iso` where it is meanwhile. Protected video DVDs do not play.
+
+*CD and DVD drives on USB* become drive E: with *USB optical drive* in **System**, which is there while one is connected. Windows
+starts again for it. Nobody has tried this with a real drive yet.
+
+*Install Windows again* gives you a new Windows, in another language if you like. What is on the desktop and in Documents,
+Downloads, Pictures, Music and Videos stays; programs installed in Program Files, Program Files (x86) and ProgramData stay too,
+and NativeNT puts its own files and the Office and speed-up scripts back. Windows' own settings start fresh.
+
+*Help and feedback* → *Report a problem* shows a report about the phone and the last start of Windows. *Save and open GitHub* puts
+it into a text file in the phone's `Download/NativeNT` folder, together with the whole logs of the last three starts, to attach to an
+issue. It asks in a few words what goes wrong, which becomes the title, and fills in the version, the phone and the language of Windows; *Share* hands the file to another app. Names of your files and web addresses are taken out, and nothing is sent by itself.
 
 ## Programs
 
@@ -159,13 +210,14 @@ The menu's **Get programs** button has a *For college* section with **Microsoft 
 explains what it needs, offers **32-bit programs** if that add-on is still missing, and starts the installer inside Windows;
 once Word, Excel or PowerPoint is found the row says *installed*. On the desktop, **Install Office.bat** does the same.
 Either way it installs Microsoft Office LTSC 2021 Professional Plus — Word, Excel and PowerPoint — and activates it through
-Microsoft's `ospp.vbs` against KMS servers. It needs about 10 GB free and, on the official Windows 11 image, the **32-bit
-programs** add-on (about 1.3 GB); Tiny11 does not have those files, and the installer says so. The settings, setup files and
+Microsoft's `ospp.vbs` against KMS servers. It needs about 10 GB free and the **32-bit programs** add-on (about 1.3 GB);
+the app adds it from the Windows image, on Tiny11 too, or downloads it from Microsoft's server. The settings, setup files and
 logs are in `C:\ProgramData\NativeNT\Office`. Running it again only repeats the activation or puts the shortcuts back. See
 [Microsoft Office](programs.md#microsoft-office).
 
-**Speed Up Windows.bat** on the desktop turns off animations, transparency, background apps, game recording and a few
-services that only cost memory on a phone. It does not touch files, programs or logins.
+**Speed Up Windows.bat** on the desktop turns off animations, transparency, background apps, game recording and unused
+services and built-in apps that only cost memory on a phone. It does not touch files, programs or logins. The first-start
+trim in **Make it yours** runs the same script once automatically; the log is in `C:\ProgramData\NativeNT\firstboot.log`.
 
 ## Camera
 
@@ -182,8 +234,8 @@ cannot promise every Android device or every program works yet.
 
 Hold NativeNT's icon and tap *Start*. It lists the programs of Windows as the desktop's Start does, with those pinned there first. A tap opens one in an Android window of its own,
 or goes back to the window it has; Windows starts for it if it does not run, and the desktop is not shown. A long press puts the
-program on the home screen. *Start on the Home screen*, in the menu below *More*, gives it an icon of its own; until 0.2.7 it had one from the beginning.
-*Start among Android's apps*, below it, shows it in the list of apps as well, as until then.
+program on the home screen. *Start on the Home screen* in **Desktop** gives it an icon of its own; until 0.2.7 it had one from the beginning.
+*Start among Android's apps* in **System** shows it in the list of apps as well, as until then.
 The list comes from Start: it is there after the desktop has started once.
 
 ## Files
@@ -255,7 +307,7 @@ Since 0.2.7 it cannot install other apps, not even its own updates.
 ## New versions
 
 Once a day the app asks GitHub whether there is a new NativeNT. GitHub sees that request like a visit to its website; nothing about you or
-the phone is added to it. *Help and feedback* → *Check for a new version* turns it off. Which version you have is in the menu under *More* → *About NativeNT*.
+the phone is added to it. **Maintenance → Check for a new version** turns it off. Which version you have is in **Maintenance → About NativeNT**.
 *Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and NativeNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
 
 ## Security

@@ -40,7 +40,7 @@ final class KeyRow extends HorizontalScrollView {
             t.setText(NAMES[i]);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             t.setGravity(Gravity.CENTER);
-            t.setMinWidth(Math.round(44 * d));
+            t.setMinWidth(Math.round(48 * d));
             t.setPadding(Math.round(10 * d), 0, Math.round(10 * d), 0);
             t.setFocusable(false);
             t.setOnClickListener(v -> {

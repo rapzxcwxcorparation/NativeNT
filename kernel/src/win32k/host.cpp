@@ -20,6 +20,8 @@
 //   from it:          input lines (input.cpp), and
 //                     z <width> <height> [dpi]             desktop pixels and optional live scale
 //                     r<TAB>program<TAB>argument...          starts a program
+//                     V <percent>                            the master volume of Windows
+//                     K <front> <torch>                      the phone camera side and its flash
 //
 // Without one, input comes from the file or FIFO POCKETNT_INPUT, and the frame is also
 // written to the BMP file POCKETNT_SCREEN when it has changed.
@@ -821,6 +823,15 @@ sound::Shared* sound_shared() {
     return s;
 }
 
+// The camera's shared memory, for the app's camera commands while it is mapped once.
+camera::Shared* camera_shared() {
+    static camera::Shared* s = [] {
+        void* p = mmap(nullptr, camera::kSize, PROT_READ | PROT_WRITE, MAP_SHARED, kCameraFd, 0);
+        return p == MAP_FAILED ? nullptr : static_cast<camera::Shared*>(p);
+    }();
+    return s;
+}
+
 // The program that has Android's audio (driver/sound), next to the kernel under its own name or the
 // one files need to be unpacked from an app. It runs while something plays or records.
 struct SoundProcess {
@@ -1249,6 +1260,18 @@ void take_line(const std::string& line, Client* from = nullptr) {
             percent = std::clamp(percent, 0, 200);
             float boost = percent * (1.45f / 100.0f);
             if (sound::Shared* s = sound_shared()) s->boost.store(std::bit_cast<u32>(boost), std::memory_order_relaxed);
+        }
+        return;
+    }
+    if (line[0] == 'K') {
+        // Which phone camera Windows sees, and whether its flash stays lit.
+        int front = 1, torch = 0;
+        const int n = std::sscanf(line.c_str(), "K %d %d", &front, &torch);
+        if (n >= 1) {
+            if (camera::Shared* c = camera_shared()) {
+                c->want_front.store(front ? 1u : 0u, std::memory_order_relaxed);
+                if (n >= 2) c->want_torch.store(torch ? 1u : 0u, std::memory_order_relaxed);
+            }
         }
         return;
     }

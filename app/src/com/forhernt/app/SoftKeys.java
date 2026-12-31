@@ -1,13 +1,15 @@
 package com.forhernt.app;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.SystemClock;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.MotionEvent;
@@ -25,20 +27,12 @@ import java.util.ArrayList;
  * are held while a finger stays on them; a latched Win key opens Start on a second tap. Keys repeat while held.
  */
 final class SoftKeys extends View {
-    static final String CAST_SAFE_LEFT = "external keyboard safe left";
-    static final String THEME = "keyboard theme";
-    static final String MODE = "keyboard mode";
-    private static final String LIFT = "keyboard lift";
-    private static final String SIZE = "keyboard size";
-    private static final String COLLAPSED = "keyboard collapsed";
-    private static final String X = "keyboard x";
-    private static final String Y = "keyboard y";
-    private static final String AUTO = "portrait soft keyboard";
-    static final String PREFERRED = "prefer built in keyboard";
-    private static final float SIZE_MIN = 0.35f, SIZE_MAX = 1f;
+    private static final float SIZE_MIN = Controls.KEYBOARD_SIZE_MIN, SIZE_MAX = Controls.KEYBOARD_SIZE_MAX,
+            SIZE_DEFAULT = Controls.KEYBOARD_SIZE_DEFAULT;
 
     private static final int NORMAL = 0, MOD = 1, WIN = 2, CAPS = 3, SPACE = 4, SPACE_R = 5;
-    private static final int CHIP_NONE = 0, CHIP_MODE = 1, CHIP_IME = 2, CHIP_HIDE = 3, CHIP_SIZE = 4, CHIP_COLLAPSE = 5;
+    private static final int CHIP_NONE = 0, CHIP_MORE = 1, CHIP_VOICE = 2;
+    private static final float TARGET_DP = 48f;
     private static final float LEFT_MIN = 0f, LEFT_MAX = 8.25f, RIGHT_MIN = 7.5f, RIGHT_MAX = 16f;
     private static final float SPACE_FULL = 5.25f;
 
@@ -138,19 +132,18 @@ final class SoftKeys extends View {
 
     private final PanelActivity host;
     private final PanelView panel;
-    private final SharedPreferences prefs;
+    private final Controls controls;
     private final float density;
     private final int touchSlop;
     private final boolean embedded;
-    private final RectF win = new RectF(), header = new RectF(), modeRect = new RectF(), sizeRect = new RectF(),
-            imeRect = new RectF(), hideRect = new RectF(), collapseRect = new RectF();
+    private final RectF win = new RectF(), header = new RectF(), moreRect = new RectF(), stopRect = new RectF();
     private final RectF[] cells = new RectF[COUNT];
     private final float[] fontPx = new float[COUNT];
     private final SparseArray<Press> presses = new SparseArray<>();
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint title = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint title = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint measure = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF capRect = new RectF();
     private final Runnable repeat = this::repeatTick;
@@ -158,10 +151,13 @@ final class SoftKeys extends View {
     private int windowColor, keyColor, specialColor, lineColor, ink, faint, downBg, downInk, latchedBg, latchedInk;
     private float rowPx, unit;
     private float headerH, navBottom, topPad, boardW, boardH, freeW, freeH;
-    private float sizeFrac, xFrac, yFrac;
+    private float sizeFrac, xFrac, yFrac, minSizeFrac;
     private float pillW, pillH, pillFont;
     private boolean portrait, caps, collapsed;
-    private String fullLabel, splitLabel, imeLabel, pillLabel;
+    private String pillLabel;
+    private VoiceInput voice;
+    private boolean voiceOn;
+    private String voiceStatus = "";
 
     SoftKeys(PanelActivity host, PanelView panel) {
         this(host, panel, false);
@@ -172,17 +168,11 @@ final class SoftKeys extends View {
         this.host = host;
         this.panel = panel;
         this.embedded = embedded;
-        prefs = host.getSharedPreferences("app", Context.MODE_PRIVATE);
+        controls = Controls.of(host);
         density = getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(host).getScaledTouchSlop();
-        sizeFrac = clampSize(prefs.getFloat(SIZE, 1f));
-        collapsed = !embedded && prefs.getBoolean(COLLAPSED, false);
-        xFrac = clamp01(prefs.getFloat(X, 0.5f));
-        yFrac = prefs.contains(Y) ? clamp01(prefs.getFloat(Y, 1f)) : 1f - clamp01(prefs.getFloat(LIFT, 0f));
+        loadPlacement();
         topPad = dpF(4);
-        fullLabel = host.getString(R.string.soft_full);
-        splitLabel = host.getString(R.string.soft_split);
-        imeLabel = host.getString(R.string.soft_ime);
         navBottom = dp(4);
         for (int i = 0; i < COUNT; i++) cells[i] = new RectF();
         fill.setStyle(Paint.Style.FILL);
@@ -200,6 +190,12 @@ final class SoftKeys extends View {
             panel.onLatched(this::invalidate);
             return;
         }
+        voice = new VoiceInput(host, panel, (on, status) -> {
+            voiceOn = on;
+            voiceStatus = status == null ? "" : status;
+            layoutBoard();
+            invalidate();
+        });
         panel.onBuiltInKeyboard(this::openForTyping);
         panel.onLatched(this::invalidate);
         panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -216,7 +212,7 @@ final class SoftKeys extends View {
             invalidate();
             if (portrait == upright) return;
             portrait = upright;
-            if (host instanceof MainActivity && prefs.getBoolean(AUTO, false) && portrait) {
+            if (host instanceof MainActivity && controls.portraitSoftKeyboard() && portrait) {
                 post(() -> {
                     if (portrait && host.keyboardControls() && !host.isExternalOutputActive() && isAttachedToWindow() && getVisibility() != VISIBLE) toggle();
                 });
@@ -244,27 +240,44 @@ final class SoftKeys extends View {
         return Math.max(SIZE_MIN, Math.min(SIZE_MAX, v));
     }
 
+    private void loadPlacement() {
+        collapsed = !embedded && controls.keyboardCollapsed();
+        sizeFrac = clampSize(controls.keyboardSize());
+        xFrac = controls.keyboardX();
+        yFrac = controls.keyboardY();
+        minSizeFrac = SIZE_MIN;
+    }
+
+    /** Reads where the floating keyboard is after the controls were reset. */
+    void reloadFromControls() {
+        if (voice != null) voice.stop();
+        loadPlacement();
+        reset();
+        layoutBoard();
+        invalidate();
+    }
+
     // ---- Preferences shared with the rest of the app ----
 
     // Independent of the Windows desktop theme. 0 follows Android, 1 is light, 2 is dark.
     static boolean light(Context context) {
-        int mode = context.getSharedPreferences("app", Context.MODE_PRIVATE).getInt(THEME, 0);
+        int mode = Controls.of(context).keyboardTheme();
         if (mode != 0) return mode == 1;
         Configuration system = android.content.res.Resources.getSystem().getConfiguration();
         return (system.uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
     }
 
     private boolean splitMode() {
-        return !embedded && prefs.getInt(MODE, 0) == 1;
+        return !embedded && controls.keyboardMode() == 1;
     }
 
     private void applyColors() {
         boolean light = light(host);
         if (light) {
-            windowColor = 0xF7F3F4F6;
-            keyColor = 0xFFFFFFFF;
-            specialColor = 0xFFDCE0E5;
-            lineColor = 0xFFB4B9C1;
+            windowColor = 0x66F7F3F4;
+            keyColor = 0xE8FFFFFF;
+            specialColor = 0xE0DCE0E5;
+            lineColor = 0xB0B4B9C1;
             ink = 0xFF141518;
             faint = 0xFF5A6069;
             downBg = 0xFF2A2D32;
@@ -272,10 +285,10 @@ final class SoftKeys extends View {
             latchedBg = 0xFF1A1C20;
             latchedInk = 0xFFFFFFFF;
         } else {
-            windowColor = 0xF718191B;
-            keyColor = 0xFF2B2E33;
-            specialColor = 0xFF1E2125;
-            lineColor = 0xFF3C4048;
+            windowColor = 0x6618191B;
+            keyColor = 0xE02B2E33;
+            specialColor = 0xDC1E2125;
+            lineColor = 0xB03C4048;
             ink = 0xFFF2F3F5;
             faint = 0xFFA7ACB4;
             downBg = 0xFFE9EAEC;
@@ -294,7 +307,7 @@ final class SoftKeys extends View {
 
     /** Opens the floating Windows keyboard for a text field, unless the user chose Android's keyboard there. */
     private boolean openForTyping() {
-        if (!prefs.getBoolean(PREFERRED, true) || !host.keyboardControls()) return false;
+        if (!controls.preferredBuiltIn() || !host.keyboardControls()) return false;
         if (getVisibility() != VISIBLE) toggle();
         else {
             if (collapsed) setCollapsed(false);
@@ -311,7 +324,7 @@ final class SoftKeys extends View {
         }
         if (collapsed) {
             collapsed = false;
-            prefs.edit().putBoolean(COLLAPSED, false).apply();
+            controls.setKeyboardCollapsed(false);
         }
         applyColors();
         panel.showKeyboard(false);
@@ -325,8 +338,9 @@ final class SoftKeys extends View {
     /** Shrinks the floating keyboard to a small bar in the corner (or brings it back), remembered across sessions. */
     private void setCollapsed(boolean value) {
         if (embedded || collapsed == value) return;
+        if (value && voice != null) voice.stop();
         collapsed = value;
-        prefs.edit().putBoolean(COLLAPSED, value).apply();
+        controls.setKeyboardCollapsed(value);
         reset();
         layoutBoard();
         invalidate();
@@ -336,6 +350,7 @@ final class SoftKeys extends View {
 
     void close() {
         if (getVisibility() != VISIBLE) return;
+        if (voice != null) voice.stop();
         reset();
         setVisibility(GONE);
         if (!embedded) host.softChanged();
@@ -351,18 +366,28 @@ final class SoftKeys extends View {
         invalidate();
     }
 
+    /** The screen has another app or dialog; voice stops unless it is waiting for the microphone permission. */
+    void onFocusLost() {
+        reset();
+        if (voice != null) voice.focusLost();
+    }
+
+    /** The answer to the microphone permission dialog for voice typing. */
+    void micPermission(boolean granted) {
+        if (voice != null) voice.permission(granted);
+    }
+
     @Override protected void onDetachedFromWindow() {
+        if (voice != null) voice.stop();
         reset();
         super.onDetachedFromWindow();
     }
 
     @Override public WindowInsets onApplyWindowInsets(WindowInsets in) {
         int bottom = in.getSystemWindowInsetBottom();
-        if (bottom != navBottom) {
-            navBottom = Math.max(dp(4), bottom);
-            layoutBoard();
-            invalidate();
-        }
+        if (bottom != navBottom) navBottom = Math.max(dp(4), bottom);
+        layoutBoard();
+        invalidate();
         return super.onApplyWindowInsets(in);
     }
 
@@ -379,11 +404,8 @@ final class SoftKeys extends View {
         if (embedded) {
             win.set(0, 0, w, h);
             header.setEmpty();
-            modeRect.setEmpty();
-            sizeRect.setEmpty();
-            imeRect.setEmpty();
-            hideRect.setEmpty();
-            collapseRect.setEmpty();
+            moreRect.setEmpty();
+            stopRect.setEmpty();
             headerH = 0;
             rowPx = h / 6f;
             unit = w / 16f;
@@ -394,65 +416,70 @@ final class SoftKeys extends View {
             layoutPill(w, h);
             return;
         }
-        float fullUnit = w / 16f;
-        float baseRow = Math.max(dpF(33), Math.min(dpF(40), fullUnit * 1.15f));
-        boardW = Math.max(1, Math.round(w * sizeFrac));
+        Insets cut = camera();
+        float availW = Math.max(1, w - cut.left - cut.right);
+        float targetW = TARGET_DP * density * 16f;
+        // The full PC layout has sixteen key units across. Keep every key at a finger-sized target
+        // while the screen has room for it; Android's keyboard is the default for ordinary typing.
+        minSizeFrac = Math.max(SIZE_MIN, Math.min(SIZE_MAX, targetW / availW));
+        float scale = Math.max(clampSize(sizeFrac), minSizeFrac);
+        boardW = Math.max(1, Math.round(Math.min(w * scale, availW)));
         unit = boardW / 16f;
-        rowPx = Math.max(dpF(13), baseRow * sizeFrac);
-        headerH = Math.max(dpF(18), dpF(28) * Math.max(0.62f, sizeFrac));
-        boardH = headerH + rowPx * 6;
+        headerH = dpF(TARGET_DP);
         float bottom = h - navBottom;
-        freeW = Math.max(0, w - boardW);
-        freeH = Math.max(0, bottom - topPad - boardH);
-        float left = freeW * clamp01(xFrac);
-        float top = topPad + freeH * clamp01(yFrac);
+        float topMin = topPad + cut.top;
+        float maxRow = (bottom - topMin - headerH - dpF(2)) / 6f;
+        rowPx = Math.min(dpF(TARGET_DP), Math.max(dpF(20), maxRow));
+        boardH = headerH + rowPx * 6;
+        freeW = Math.max(0, availW - boardW);
+        freeH = Math.max(0, bottom - topMin - boardH);
+        float left = cut.left + freeW * clamp01(xFrac);
+        float top = topMin + freeH * clamp01(yFrac);
         win.set(left, top, left + boardW, top + boardH);
         header.set(win.left, win.top, win.right, win.top + headerH);
-        float chipScale = Math.max(0.45f, Math.min(1f, boardW / dpF(340)));
-        float pad = Math.max(dpF(2), dpF(6) * chipScale), gap = Math.max(dpF(2), dpF(4) * chipScale);
-        float chipH = Math.max(dpF(12), dpF(20) * chipScale);
-        float chipTop = header.top + (headerH - chipH) / 2f, chipBottom = chipTop + chipH;
-        float modeW = dpF(54) * chipScale, sizeW = dpF(40) * chipScale, imeW = dpF(42) * chipScale,
-                colW = dpF(30) * chipScale, hideW = dpF(30) * chipScale;
-        modeRect.set(header.left + pad, chipTop, header.left + pad + modeW, chipBottom);
-        hideRect.set(header.right - pad - hideW, chipTop, header.right - pad, chipBottom);
-        collapseRect.set(hideRect.left - gap - colW, chipTop, hideRect.left - gap, chipBottom);
-        imeRect.set(collapseRect.left - gap - imeW, chipTop, collapseRect.left - gap, chipBottom);
-        sizeRect.set(imeRect.left - gap - sizeW, chipTop, imeRect.left - gap, chipBottom);
+        moreRect.set(header.left, header.top, header.left + dpF(TARGET_DP), header.bottom);
+        if (voiceOn) stopRect.set(header.right - dpF(TARGET_DP), header.top, header.right, header.bottom);
+        else stopRect.setEmpty();
         float boardTop = win.top + headerH;
         if (splitMode()) layoutKeysSplit(boardTop, rowPx, boardW);
         else layoutKeysFull(boardTop, rowPx, boardW);
     }
 
+    /** Space the camera cutout takes at the top and sides of this view, in pixels. */
+    private Insets camera() {
+        WindowInsets in = getRootWindowInsets();
+        return in == null ? Insets.NONE : Older.camera(in);
+    }
+
     /** While collapsed the board is a small draggable bar; a tap brings the whole keyboard back. */
     private void layoutPill(int w, int h) {
         pillLabel = "\u25B4 " + host.getString(R.string.soft_title);
-        float basePx = sp(11);
+        float basePx = sp(13);
         measure.setTextSize(basePx);
         float tw = measure.measureText(pillLabel);
-        pillH = Math.max(dpF(30), basePx + dpF(14));
-        float maxW = Math.max(dpF(40), w * 0.72f);
-        pillW = Math.min(maxW, Math.max(dpF(60), tw + dpF(22)));
-        pillFont = tw + dpF(22) <= maxW ? basePx : Math.max(dpF(6), basePx * (pillW - dpF(18)) / Math.max(1f, tw));
+        Insets cut = camera();
+        float availW = Math.max(1, w - cut.left - cut.right);
+        pillH = dpF(TARGET_DP);
+        float maxW = Math.max(dpF(64), Math.min(availW, w * 0.72f));
+        pillW = Math.min(maxW, Math.max(dpF(72), tw + dpF(24)));
+        pillFont = tw + dpF(24) <= maxW ? basePx : Math.max(dpF(8), basePx * (pillW - dpF(18)) / Math.max(1f, tw));
         float bottom = h - navBottom;
-        freeW = Math.max(0, w - pillW);
-        freeH = Math.max(0, bottom - topPad - pillH);
-        float left = freeW * clamp01(xFrac);
-        float top = topPad + freeH * clamp01(yFrac);
+        float topMin = topPad + cut.top;
+        freeW = Math.max(0, availW - pillW);
+        freeH = Math.max(0, bottom - topMin - pillH);
+        float left = cut.left + freeW * clamp01(xFrac);
+        float top = topMin + freeH * clamp01(yFrac);
         win.set(left, top, left + pillW, top + pillH);
         header.setEmpty();
-        modeRect.setEmpty();
-        sizeRect.setEmpty();
-        imeRect.setEmpty();
-        hideRect.setEmpty();
-        collapseRect.setEmpty();
+        moreRect.setEmpty();
+        stopRect.setEmpty();
         for (RectF c : cells) c.setEmpty();
         boardW = pillW;
         boardH = pillH;
     }
 
     private void layoutKeysFull(float top, float rows, float width) {
-        float u = width / 16f;
+        float u = width / 16f, originX = win.left;
         for (int i = 0; i < COUNT; i++) {
             Key k = keys.get(i);
             RectF c = cells[i];
@@ -461,7 +488,7 @@ final class SoftKeys extends View {
                 continue;
             }
             float kw = k.kind == SPACE ? SPACE_FULL : k.w;
-            c.set(k.x * u, top + k.y * rows, (k.x + kw) * u, top + (k.y + 1) * rows);
+            c.set(originX + k.x * u, top + k.y * rows, originX + (k.x + kw) * u, top + (k.y + 1) * rows);
             fitKey(i, c);
         }
     }
@@ -469,7 +496,7 @@ final class SoftKeys extends View {
     private void layoutKeysSplit(float top, float rows, float width) {
         float side = dpF(4), gap = Math.max(dpF(20), Math.min(dpF(48), width * 0.08f));
         float half = (width - 2 * side - gap) / 2f;
-        float leftX = side, rightX = width - side - half;
+        float leftX = win.left + side, rightX = win.left + width - side - half;
         float scaleL = half / (LEFT_MAX - LEFT_MIN), scaleR = half / (RIGHT_MAX - RIGHT_MIN);
         for (int i = 0; i < COUNT; i++) {
             Key k = keys.get(i);
@@ -484,10 +511,10 @@ final class SoftKeys extends View {
     private void fitKey(int i, RectF c) {
         Key k = keys.get(i);
         float insetX = Math.max(dpF(0.6f), Math.min(dpF(1.5f), rowPx * 0.045f));
-        float maxW = c.width() - 2 * insetX - dpF(1.2f), maxH = Math.max(dpF(6), Math.min(c.height() * 0.5f, dpF(17)));
+        float maxW = c.width() - 2 * insetX - dpF(1.2f), maxH = Math.max(dpF(9), Math.min(c.height() * 0.42f, dpF(20)));
         String longest = k.label.length() >= k.shifted.length() ? k.label : k.shifted;
         if (longest.isEmpty()) longest = "M";
-        fontPx[i] = Math.max(dpF(5.5f), Math.min(maxH, maxW / measureRatio(longest)));
+        fontPx[i] = Math.max(dpF(8), Math.min(maxH, maxW / measureRatio(longest)));
     }
 
     /** How wide a text is in ems, whatever the size of the paint. */
@@ -547,36 +574,37 @@ final class SoftKeys extends View {
         line.setColor(lineColor);
         line.setStrokeWidth(dpF(1));
         canvas.drawLine(header.left, header.bottom, header.right, header.bottom, line);
-        drawChip(canvas, modeRect, splitMode() ? splitLabel : fullLabel);
-        drawChip(canvas, sizeRect, Math.round(sizeFrac * 100f) + "%");
-        drawChip(canvas, imeRect, imeLabel);
-        drawChip(canvas, collapseRect, "\u2013");
-        drawChip(canvas, hideRect, "\u25BE");
-        // The title sits between the chips and is part of what can be dragged.
-        float left = modeRect.right + dp(4), right = sizeRect.left - dp(4);
-        if (right - left > dp(40)) {
-            title.setColor(faint);
-            String label = host.getString(R.string.soft_title);
-            float px = Math.min(sp(11), (right - left) / Math.max(0.3f, measureRatio(label)));
-            title.setTextSize(Math.max(dpF(8), px));
+        drawHeaderButton(canvas, moreRect, "...", false);
+        if (!stopRect.isEmpty()) drawHeaderButton(canvas, stopRect, "\u25A0", true);
+        // The title and voice status are part of the drag handle between the corner button and the stop button.
+        float left = moreRect.right + dp(2), right = (stopRect.isEmpty() ? header.right : stopRect.left) - dp(2);
+        if (right - left > dp(20)) {
+            title.setColor(voiceOn ? ink : faint);
+            String label = voiceOn ? (voiceStatus.isEmpty() ? host.getString(R.string.voice_listening) : voiceStatus)
+                    : host.getString(R.string.soft_title);
+            float px = Math.min(sp(13), (right - left) / Math.max(0.3f, measureRatio(label)));
+            title.setTextSize(Math.max(dpF(9), px));
             Paint.FontMetrics fm = title.getFontMetrics();
-            canvas.drawText(label, (left + right) / 2f, header.centerY() - (fm.ascent + fm.descent) / 2f, title);
+            CharSequence shown = TextUtils.ellipsize(label, title, right - left, TextUtils.TruncateAt.END);
+            canvas.drawText(shown.toString(), (left + right) / 2f, header.centerY() - (fm.ascent + fm.descent) / 2f, title);
         }
     }
 
-    private void drawChip(Canvas canvas, RectF r, String label) {
-        float rad = dp(6);
-        fill.setColor(specialColor);
-        canvas.drawRoundRect(r, rad, rad, fill);
-        line.setColor(lineColor);
+    private void drawHeaderButton(Canvas canvas, RectF r, String label, boolean on) {
+        float inset = dpF(4);
+        capRect.set(r.left + inset, r.top + inset, r.right - inset, r.bottom - inset);
+        float rad = dp(9);
+        fill.setColor(on ? latchedBg : specialColor);
+        canvas.drawRoundRect(capRect, rad, rad, fill);
+        line.setColor(on ? latchedBg : lineColor);
         line.setStrokeWidth(dpF(0.8f));
-        canvas.drawRoundRect(r, rad, rad, line);
-        float inset = Math.max(dpF(1.5f), Math.min(dpF(4), r.width() * 0.12f));
-        float px = Math.min(sp(11), (r.width() - 2 * inset) / Math.max(0.3f, measureRatio(label)));
-        text.setTextSize(Math.max(dpF(5.5f), px));
-        text.setColor(ink);
+        canvas.drawRoundRect(capRect, rad, rad, line);
+        float maxPx = label.equals("...") ? sp(18) : sp(14);
+        float px = Math.min(maxPx, capRect.width() * 0.7f / Math.max(0.3f, measureRatio(label)));
+        text.setTextSize(Math.max(dpF(9), px));
+        text.setColor(on ? latchedInk : ink);
         Paint.FontMetrics fm = text.getFontMetrics();
-        canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, text);
+        canvas.drawText(label, capRect.centerX(), capRect.centerY() - (fm.ascent + fm.descent) / 2f, text);
     }
 
     private void drawKey(Canvas canvas, int i, boolean shift) {
@@ -704,13 +732,13 @@ final class SoftKeys extends View {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
                 int idx = e.getActionIndex(), id = e.getPointerId(idx);
-                down(id, e.getX(idx), e.getY(idx), e.getRawX(), e.getRawY());
+                down(id, e.getX(idx), e.getY(idx), e.getRawX(idx), e.getRawY(idx));
                 return true;
             }
             case MotionEvent.ACTION_MOVE: {
                 for (int p = 0; p < e.getPointerCount(); p++) {
                     Press pr = presses.get(e.getPointerId(p));
-                    if (pr != null && pr.headerDrag && pr.active) dragHeader(pr, e.getRawX(), e.getRawY());
+                    if (pr != null && pr.headerDrag && pr.active) dragHeader(pr, e.getRawX(p), e.getRawY(p));
                 }
                 return true;
             }
@@ -742,33 +770,18 @@ final class SoftKeys extends View {
             p.headerDrag = true;
             p.downRawX = rawX;
             p.downRawY = rawY;
-            p.startX = win.left;
-            p.startY = win.top - topPad;
+            p.startX = xFrac;
+            p.startY = yFrac;
             return;
         }
         if (!embedded) {
-            if (modeRect.contains(x, y)) {
-                p.chip = CHIP_MODE;
+            if (moreRect.contains(x, y)) {
+                p.chip = CHIP_MORE;
                 invalidate();
                 return;
             }
-            if (sizeRect.contains(x, y)) {
-                p.chip = CHIP_SIZE;
-                invalidate();
-                return;
-            }
-            if (imeRect.contains(x, y)) {
-                p.chip = CHIP_IME;
-                invalidate();
-                return;
-            }
-            if (collapseRect.contains(x, y)) {
-                p.chip = CHIP_COLLAPSE;
-                invalidate();
-                return;
-            }
-            if (hideRect.contains(x, y)) {
-                p.chip = CHIP_HIDE;
+            if (!stopRect.isEmpty() && stopRect.contains(x, y)) {
+                p.chip = CHIP_VOICE;
                 invalidate();
                 return;
             }
@@ -776,8 +789,8 @@ final class SoftKeys extends View {
                 p.headerDrag = true;
                 p.downRawX = rawX;
                 p.downRawY = rawY;
-                p.startX = win.left;
-                p.startY = win.top - topPad;
+                p.startX = xFrac;
+                p.startY = yFrac;
                 invalidate();
                 return;
             }
@@ -866,10 +879,11 @@ final class SoftKeys extends View {
 
     private void dragHeader(Press p, float rawX, float rawY) {
         if (freeW <= 0 && freeH <= 0) return;
-        float movedX = freeW > 0 ? clamp01((p.startX + rawX - p.downRawX) / freeW) : xFrac;
-        float movedY = freeH > 0 ? clamp01((p.startY + rawY - p.downRawY) / freeH) : yFrac;
+        // Start from the saved fraction, not from the pixels of the window: the camera cutout shifts both sides.
+        float movedX = freeW > 0 ? clamp01(p.startX + (rawX - p.downRawX) / freeW) : xFrac;
+        float movedY = freeH > 0 ? clamp01(p.startY + (rawY - p.downRawY) / freeH) : yFrac;
         float dx = Math.abs(movedX - xFrac) * freeW, dy = Math.abs(movedY - yFrac) * freeH;
-        if (!p.moving && dx < 1 && dy < 1) return;
+        if (!p.moving && dx < touchSlop * 0.6f && dy < touchSlop * 0.6f) return;
         p.moving = true;
         if (movedX == xFrac && movedY == yFrac) return;
         xFrac = movedX;
@@ -878,7 +892,7 @@ final class SoftKeys extends View {
         invalidate();
     }
 
-    /** The floating keyboard's width as a percentage of the screen, from 35% to 100%, previewed while sliding. */
+    /** The floating keyboard's width as a percentage of the screen, never smaller than finger-sized keys allow. */
     private void showSizeDialog() {
         android.widget.LinearLayout box = new android.widget.LinearLayout(host);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -889,19 +903,23 @@ final class SoftKeys extends View {
         value.setGravity(android.view.Gravity.CENTER);
         box.addView(value);
         android.widget.SeekBar bar = new android.widget.SeekBar(host);
-        int steps = Math.round((SIZE_MAX - SIZE_MIN) * 100f);
+        float low = Math.max(SIZE_MIN, Math.min(SIZE_MAX, minSizeFrac));
+        int lowPct = Math.round(low * 100f);
+        int highPct = Math.round(SIZE_MAX * 100f);
+        final float[] lowFrac = {lowPct / 100f};
+        int steps = Math.max(1, highPct - lowPct);
         bar.setMax(steps);
-        bar.setProgress(Math.max(0, Math.min(steps, Math.round(sizeFrac * 100f) - Math.round(SIZE_MIN * 100f))));
+        int startPct = Math.max(lowPct, Math.min(highPct, Math.round(Math.max(sizeFrac, low) * 100f)));
+        bar.setProgress(startPct - lowPct);
+        value.setText(startPct + "%");
         box.addView(bar);
-        String shown = Math.round(sizeFrac * 100f) + "%";
-        value.setText(shown);
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
-                float next = SIZE_MIN + (float) progress / 100f;
+                float next = lowFrac[0] + (float) progress / 100f;
                 value.setText(Math.round(next * 100f) + "%");
-                if (!fromUser && next == sizeFrac) return;
+                if (!fromUser || next == sizeFrac) return;
                 sizeFrac = clampSize(next);
-                prefs.edit().putFloat(SIZE, sizeFrac).apply();
+                controls.setKeyboardSize(sizeFrac);
                 layoutBoard();
                 invalidate();
             }
@@ -919,31 +937,55 @@ final class SoftKeys extends View {
                 .show();
     }
 
+    /** One compact corner button holds every layout, size, voice and switch action. */
+    private void showMenu() {
+        String[] items = {
+                host.getString(R.string.soft_voice),
+                host.getString(splitMode() ? R.string.soft_full : R.string.soft_split),
+                host.getString(R.string.soft_size),
+                host.getString(R.string.soft_ime),
+                host.getString(R.string.soft_collapse),
+                host.getString(R.string.soft_hide),
+        };
+        new android.app.AlertDialog.Builder(host)
+                .setTitle(R.string.soft_title)
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0:
+                            if (voice != null) voice.toggle();
+                            break;
+                        case 1:
+                            controls.setKeyboardMode(splitMode() ? 0 : 1);
+                            layoutBoard();
+                            invalidate();
+                            break;
+                        case 2:
+                            showSizeDialog();
+                            break;
+                        case 3:
+                            close();
+                            panel.showKeyboard(true);
+                            break;
+                        case 4:
+                            setCollapsed(true);
+                            break;
+                        case 5:
+                            close();
+                            break;
+                        default:
+                            break;
+                    }
+                }).show();
+    }
+
     private void chipUp(Press p, float x, float y) {
         if (p.key >= 0) return;  // key chips never set key
         switch (p.chip) {
-            case CHIP_MODE:
-                if (!modeRect.contains(x, y)) return;
-                prefs.edit().putInt(MODE, splitMode() ? 0 : 1).apply();
-                layoutBoard();
-                invalidate();
+            case CHIP_MORE:
+                if (moreRect.contains(x, y)) showMenu();
                 break;
-            case CHIP_SIZE:
-                if (!sizeRect.contains(x, y)) return;
-                showSizeDialog();
-                break;
-            case CHIP_IME:
-                if (!imeRect.contains(x, y)) return;
-                close();
-                panel.showKeyboard(true);
-                break;
-            case CHIP_COLLAPSE:
-                if (!collapseRect.contains(x, y)) return;
-                setCollapsed(true);
-                break;
-            case CHIP_HIDE:
-                if (!hideRect.contains(x, y)) return;
-                close();
+            case CHIP_VOICE:
+                if (!stopRect.isEmpty() && stopRect.contains(x, y) && voice != null) voice.toggle();
                 break;
             default:
                 break;
@@ -958,7 +1000,7 @@ final class SoftKeys extends View {
             return;
         }
         if (p.headerDrag) {
-            if (p.moving) prefs.edit().putFloat(X, clamp01(xFrac)).putFloat(Y, clamp01(yFrac)).apply();
+            if (p.moving) controls.setKeyboardPosition(xFrac, yFrac);
             else if (collapsed) setCollapsed(false);
             invalidate();
             return;

@@ -106,18 +106,11 @@ public final class ProgramActivity extends PanelActivity {
     }
 
     @Override
-    protected void fillBar() {
-        barTile(R.string.bar_desktop, R.drawable.ic_menu_display, this::toDesktop);
-        if (keyboardControls()) barTile(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, () -> panel.toggleKeyboard());
-        if (mouseControls()) barTile(R.string.bar_mouse, R.drawable.ic_menu_mouse, this::toggleMouseMode);
-        barTile(R.string.bar_shortcut, R.drawable.ic_menu_home, this::addShortcut);
-        addAwakeButton();
-
-        addControlSwitches();
-        addKeyboardSwitches();
-        addScreenKeysButton();
-        addDockButton();
-        addCaptureButton();
+    protected void addDesktopItems() {
+        barButton(R.string.bar_desktop, R.drawable.ic_menu_display, this::toDesktop);
+        if (keyboardControls()) barButton(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, this::toggleKeyboardEntry);
+        if (mouseControls()) barButton(R.string.bar_mouse, R.drawable.ic_menu_mouse, this::toggleMouseMode);
+        barButton(R.string.bar_shortcut, R.drawable.ic_menu_home, this::addShortcut);
     }
 
     /** The window is there. */

@@ -20,17 +20,24 @@ struct Sha1 {
     u8 b[20];
     bool operator==(const Sha1& o) const { return __builtin_memcmp(b, o.b, 20) == 0; }
 };
+// SHA-1 is in rust/src/sha1.rs. The opaque buffer is large enough and aligned for its state on every target.
+extern "C" {
+void nativent_sha1_init(void* ctx);
+void nativent_sha1_add(void* ctx, const unsigned char* data, size_t n);
+void nativent_sha1_done(void* ctx, unsigned char* out);
+}
 class Sha1Sum {
 public:
-    void add(const void* data, size_t n);
-    Sha1 done();
+    Sha1Sum() { nativent_sha1_init(state_); }
+    void add(const void* data, size_t n) { nativent_sha1_add(state_, static_cast<const unsigned char*>(data), n); }
+    Sha1 done() {
+        Sha1 r;
+        nativent_sha1_done(state_, r.b);
+        return r;
+    }
 
 private:
-    void block(const u8* p);
-    u32 h_[5] = {0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0};
-    u8 rest_[64];
-    size_t have_ = 0;
-    u64 total_ = 0;
+    alignas(8) unsigned char state_[128];
 };
 
 inline u16 le16(const u8* p) { return static_cast<u16>(p[0] | p[1] << 8); }

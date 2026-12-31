@@ -24,7 +24,9 @@ The app contains no Windows files. It gets them from Microsoft.
    Android asks first whether your browser may install apps.
 2. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
    The app checks the phone first, as above.
-3. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
+3. On **Make it yours**, pick the one-time first-start trim options, the wallpaper (NativeNT monochrome or Windows 11 default)
+   and the theme (follow phone, dark or light). The theme can be changed later in Display.
+4. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
    hash and installs it. Setup keeps running in the background while you use other apps, and a download that was interrupted goes on
    where it stopped. When it finishes, the Windows desktop opens straight away.
 
@@ -32,12 +34,13 @@ If you would rather download on a computer, *Copy link* has the address, and *Ch
 ISO in your phone's `Download/NativeNT` folder: save it there under the name the app shows and it is picked up without a file picker.
 [The Windows image](windows-image.md) has the details.
 
-Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part of Windows. The official Microsoft image can add it
-from the NativeNT menu (*32-bit programs*); **Tiny11 does not include those files**, so Office setup cannot run there. LibreOffice
-(ARM64) installs on either.
+Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part of Windows. Both the official Microsoft image and
+Tiny11 can add it from the NativeNT menu (*32-bit programs*); the app takes the files from the Windows image (the Tiny11 ISO or
+Microsoft's server). LibreOffice (ARM64) installs on either.
 
-The first start of the desktop takes longer, since Windows creates its accounts then. Windows keeps running with the screen off, and
-shows again over the lock screen when you wake the phone.
+The first start of the desktop takes longer, since Windows creates its accounts and runs the chosen first-start trim once
+(`C:\ProgramData\NativeNT\firstboot.log`). Windows keeps running with the screen off, and shows again over the lock screen when you
+wake the phone.
 
 ## Afterwards
 

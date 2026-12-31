@@ -55,7 +55,7 @@ final class ScreenKeys {
 
     private final FrameLayout frame;
     private final PanelView panel;
-    private final SharedPreferences prefs;
+    private final Controls controls;
     private final float density;
     private final List<Key> keys = new ArrayList<>();
     private final TextView done;
@@ -66,12 +66,13 @@ final class ScreenKeys {
         this.frame = frame;
         this.panel = panel;
         Context ctx = frame.getContext();
-        prefs = ctx.getSharedPreferences("app", Context.MODE_PRIVATE);
+        controls = Controls.of(ctx);
         density = ctx.getResources().getDisplayMetrics().density;
         done = new TextView(ctx);
         done.setGravity(Gravity.CENTER);
         done.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         done.setPadding(dp(18), dp(12), dp(18), dp(12));
+        done.setMinHeight(dp(48));
         done.setOnClickListener(v -> move(false));
         done.setVisibility(View.GONE);
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
@@ -85,7 +86,7 @@ final class ScreenKeys {
         release();
         for (Key k : keys) frame.removeView(k);
         keys.clear();
-        for (String one : prefs.getString("screen keys", "").split(";")) {
+        for (String one : controls.screenKeys().split(";")) {
             String[] part = one.split(":");
             if (part.length != 4) continue;
             try {
@@ -102,11 +103,11 @@ final class ScreenKeys {
     private void keep() {
         StringBuilder all = new StringBuilder();
         for (Key k : keys) all.append(k.vk).append(':').append(k.placeX).append(':').append(k.placeY).append(':').append(k.size).append(';');
-        prefs.edit().putString("screen keys", all.toString()).apply();
+        controls.setScreenKeys(all.toString());
     }
 
     boolean wanted() {
-        return prefs.getBoolean("screen keys shown", false) && !keys.isEmpty();
+        return controls.screenKeysShown() && !keys.isEmpty();
     }
 
     private Key add(int which, float x, float y, int size) {
@@ -168,13 +169,13 @@ final class ScreenKeys {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.screen_keys_place, (dlg, which) -> {
                     take(on);
-                    prefs.edit().putBoolean("screen keys shown", !keys.isEmpty()).apply();
+                    controls.setScreenKeysShown(!keys.isEmpty());
                     move(!keys.isEmpty());
                     keep();
                     changed.run();
                 });
         if (wanted()) d.setNeutralButton(R.string.screen_keys_hide, (dlg, which) -> {
-            prefs.edit().putBoolean("screen keys shown", false).apply();
+            controls.setScreenKeysShown(false);
             changed.run();
         });
         d.show();

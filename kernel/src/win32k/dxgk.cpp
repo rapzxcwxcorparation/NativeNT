@@ -938,10 +938,15 @@ static std::shared_ptr<Frame> new_frame(size_t pixels, u64 surface, Stamp& has) 
     };
     static auto& mu = *new std::mutex;  // never destroyed: frames may outlive everything
     static auto& spare = *new std::vector<Spare>;
+    // A phone tight on memory keeps fewer whole frames around; two still let the next frame reuse a buffer.
+    static const size_t most = [] {
+        const char* low = std::getenv("POCKETNT_LOW_RAM");
+        return low && *low && *low != '0' ? size_t{2} : size_t{4};
+    }();
     auto f = std::shared_ptr<Frame>(new Frame, [](Frame* old) {
         if (!old->pixels.empty()) {
             std::lock_guard lk(mu);
-            if (spare.size() >= 4) spare.erase(spare.begin());
+            if (spare.size() >= most) spare.erase(spare.begin());
             spare.push_back({std::move(old->pixels), old->stamp()});
         }
         delete old;

@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Runs the user-mode NT kernel, as a child of the app.
@@ -71,6 +72,8 @@ final class Kernel {
         if (root().exists() && !root().renameTo(oldRoot())) throw new IOException("rename " + root());
         if (!made.renameTo(root())) throw new IOException("rename " + made);
         tidy();
+        // A fresh Windows gets the first-start trimming again, even if the old root had it already.
+        new File(root(), "ProgramData/NativeNT/firstboot.done").delete();
         updatePrograms();
         WindowsDocuments.changed(ctx);
     }
@@ -162,6 +165,7 @@ final class Kernel {
         // The folder Android and Windows share, which C:/Users/user/Shared and the Start menu shortcut lead to.
         if (installed()) new File(root(), "Users/user/Shared").mkdirs();
         migrateOldData();
+        keepStockWallpaper();
         // Paths are below the root (drive C:), where the kernel looks for them.
         String[][] ours = {
             {"pntshell.exe", "Windows/System32/pntshell.exe"}, {"pntd3d.dll", "Windows/System32/pntd3d.dll"}, {"pntaudio.dll", "Windows/System32/pntaudio.dll"},
@@ -175,14 +179,19 @@ final class Kernel {
             {"pntshell.exe", "Windows/SysWOW64/pntshell.exe"}, {"pntd3d32.dll", "Windows/SysWOW64/pntd3d.dll"}, {"pntaudio32.dll", "Windows/SysWOW64/pntaudio.dll"},
             {"pntsxs32.dll", "Windows/SysWOW64/pntsxs.dll"}, {"pntui32.dll", "Windows/SysWOW64/pntui.dll"}, {"pntgl32.dll", "Windows/SysWOW64/pntgl.dll"},
             {"pntcam32.dll", "Windows/SysWOW64/pntcam.dll"},
-            // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp.
+            // Monochrome desktop picture; also the fallback in shell/wallpaper.cpp. The image's own picture is kept
+            // in ProgramData so setup can choose between the two.
             {"nativent-wallpaper.jpg", "Windows/Web/Wallpaper/Windows/img0.jpg"},
+            {"nativent-wallpaper.jpg", "ProgramData/NativeNT/wallpaper-nativent.jpg"},
             // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.
             {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
             {"office-install.ps1", "ProgramData/NativeNT/Office/install.ps1"},
             {"office-default.xml", "ProgramData/NativeNT/Office/office-default.xml"},
             {"speedup.bat", "Users/user/Desktop/Speed Up Windows.bat"},
             {"speedup.ps1", "ProgramData/NativeNT/speedup.ps1"},
+            // Runs once on the first Windows start with setup.ini's choices.
+            {"firstboot.bat", "ProgramData/NativeNT/firstboot.bat"},
+            {"firstboot.ps1", "ProgramData/NativeNT/firstboot.ps1"},
         };
         File stamp = new File(root(), ".nativent-assets");
         String version = "";
@@ -202,7 +211,10 @@ final class Kernel {
                 }
             }
         }
-        if (current) return;
+        if (current) {
+            FirstBoot.write(ctx, root());
+            return;
+        }
         boolean complete = !version.isEmpty();
         for (String[] one : ours) {
             String name = one[0];
@@ -241,6 +253,60 @@ final class Kernel {
                 Log.i(TAG, "assets stamp: " + e);
             }
         }
+        FirstBoot.write(ctx, root());
+    }
+
+    /** Keeps the image's own wallpaper before our monochrome one takes img0.jpg's place. */
+    private void keepStockWallpaper() {
+        File dir = new File(root(), "ProgramData/NativeNT");
+        File stock = new File(dir, "wallpaper-windows.jpg");
+        if (stock.isFile()) return;
+        File image = new File(root(), "Windows/Web/Wallpaper/Windows/img0.jpg");
+        try {
+            byte[] mono;
+            try (InputStream in = ctx.getAssets().open("nativent-wallpaper.jpg")) {
+                mono = readAll(in);
+            }
+            if (image.isFile()) {
+                byte[] now = Files.readAllBytes(image.toPath());
+                if (now.length > 0 && !Arrays.equals(now, mono)) {
+                    if (!dir.isDirectory() && !dir.mkdirs()) return;
+                    Files.write(stock.toPath(), now);
+                    return;
+                }
+            }
+            // Roots from 0.5.8 and earlier already had img0.jpg replaced by ours. Use another stock picture the image
+            // left in Windows\Web\Wallpaper so the Windows wallpaper choice still gives a Microsoft wallpaper there.
+            byte[] other = findStockWallpaper(new File(root(), "Windows/Web/Wallpaper"), mono, 0);
+            if (other == null) return;
+            if (!dir.isDirectory() && !dir.mkdirs()) return;
+            Files.write(stock.toPath(), other);
+        } catch (IOException e) {
+            Log.i(TAG, "wallpaper: " + e);
+        }
+    }
+
+    /** Another stock wallpaper, bounded and sorted by name; null when the root has none besides ours. */
+    private static byte[] findStockWallpaper(File folder, byte[] mono, int depth) {
+        if (depth > 4 || !folder.isDirectory()) return null;
+        File[] files = folder.listFiles();
+        if (files == null) return null;
+        Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+        for (File f : files) {
+            if (Files.isSymbolicLink(f.toPath())) continue;
+            if (f.isDirectory()) {
+                byte[] found = findStockWallpaper(f, mono, depth + 1);
+                if (found != null) return found;
+            } else if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".jpg")
+                    && f.length() > 0 && f.length() <= 16L * 1024 * 1024) {
+                try {
+                    byte[] data = Files.readAllBytes(f.toPath());
+                    if (!Arrays.equals(data, mono)) return data;
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        return null;
     }
 
     /** Moves 0.5.7's ProgramData/ForHerNT files (7-Zip, Office logs and scripts) to ProgramData/NativeNT. */
@@ -250,9 +316,10 @@ final class Kernel {
         if (carry(old, new File(root(), "ProgramData/NativeNT"))) deleteTree(old);
     }
 
-    /** Assets whose folder the app makes itself: the wallpaper, the Office files and the speed-up script. */
+    /** Assets whose folder the app makes itself: the wallpaper, the Office files and the speed-up scripts. */
     private static boolean creates(String name) {
-        return name.equals("nativent-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.");
+        return name.equals("nativent-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.")
+                || name.startsWith("firstboot.");
     }
 
     /** Whether this file belongs in the root: its folder exists, or it is one whose folder can be made. */
@@ -349,6 +416,7 @@ final class Kernel {
         pb.environment().put("POCKETNT_DPI", String.valueOf(dpi));
         pb.environment().put("POCKETNT_LOG_LIMIT", "2000000");
         pb.environment().put("POCKETNT_SERVICES", Services.setting(ctx));
+        if (LowRam.is(ctx)) pb.environment().put("POCKETNT_LOW_RAM", "1");
         pb.environment().put("POCKETNT_KEYBOARD_EXTRA", KeyboardLayouts.setting(ctx));
         pb.environment().put("POCKETNT_CTRL_SHIFT_LAYOUT", KeyboardLayouts.switchWithCtrlShift(ctx) ? "1" : "0");
         pb.environment().put("POCKETNT_LOGTIME", "1");

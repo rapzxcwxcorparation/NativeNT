@@ -35,6 +35,27 @@
     <string name="agree_first">Accept the terms to continue.</string>
     <string name="agree_read">Read the terms</string>
 
+    <!-- Setup: first start -->
+    <string name="setup_look_title">Make it yours</string>
+    <string name="setup_look_about">A few choices for the first Windows start. The theme can be changed later in Display.</string>
+    <string name="setup_opt_title">First-start trim</string>
+    <string name="setup_opt_on">Speed up Windows on first start</string>
+    <string name="setup_opt_on_about">Runs once, when Windows starts for the first time. Later starts are not touched.</string>
+    <string name="setup_opt_bloat">Remove bloatware and built-in apps</string>
+    <string name="setup_opt_services">Turn off background services and telemetry</string>
+    <string name="setup_opt_visuals">Lighter effects and faster response</string>
+    <string name="setup_opt_note">Edits the registry, disables unneeded services and scheduled tasks, and removes built-in apps.</string>
+    <string name="setup_wallpaper_title">Wallpaper</string>
+    <string name="setup_wallpaper_nativent">NativeNT monochrome</string>
+    <string name="setup_wallpaper_nativent_about">Dark and minimal, made for OLED screens.</string>
+    <string name="setup_wallpaper_windows">Windows 11 default</string>
+    <string name="setup_wallpaper_windows_about">The bright Microsoft wallpaper that comes with Windows.</string>
+    <string name="setup_theme_title">Theme</string>
+    <string name="setup_theme_follow">Follow phone</string>
+    <string name="setup_theme_dark">Dark</string>
+    <string name="setup_theme_light">Light</string>
+    <string name="setup_theme_note">NativeNT and Windows use the same dark or light theme.</string>
+
     <!-- Setup: the file -->
     <string name="get_title">Get Windows 11</string>
     <string name="get_about">Windows 11 Pro %1$s for Arm, %2$s. This is the version NativeNT is made for.</string>
@@ -113,6 +134,11 @@
     <string name="awake_on">The screen stays on while NativeNT is open.</string>
     <string name="awake_off">The screen turns off as set in Android, but not while a program such as a video player needs it.</string>
     <string name="bar_keyboard">Keyboard</string>
+    <string name="group_controls">Controls</string>
+    <string name="group_desktop">Desktop</string>
+    <string name="group_system">System</string>
+    <string name="group_maintenance">Maintenance</string>
+    <string name="mouse_pad">Mouse and touchpad</string>
     <string name="keyboard_layouts">Additional Windows keyboards</string>
     <string name="keyboard_ctrl_shift">Ctrl+Shift switches keyboards: Right Shift next, Left Shift previous</string>
     <string name="keyboard_layouts_restart">Save your work before restarting Windows. Alt+Shift changes languages. Ctrl+Right Shift goes to the next keyboard, Ctrl+Left Shift to the previous one, as on Windows.</string>
@@ -122,6 +148,8 @@
     <string name="keyboard_back_on">Back opens the keyboard now. Android\'s Home leaves NativeNT.</string>
     <string name="controls_keyboard">Keyboard controls</string>
     <string name="controls_mouse">Mouse controls</string>
+    <string name="controls_reset">Reset touch controls</string>
+    <string name="controls_reset_done">Touch controls are back to their defaults</string>
     <string name="screen_keys">Keys on the screen</string>
     <string name="screen_keys_place">Put in place</string>
     <string name="screen_keys_hide">Hide</string>
@@ -231,7 +259,7 @@
     <!-- New versions, and the report -->
     <string name="help_updates">Check for a new version (this is %1$s)</string>
     <string name="help_touch">How to use it by touch</string>
-    <string name="help_touch_body">Touch the desktop as on Windows: a tap clicks, a long press or a two-finger tap right-clicks, long press then move drags, two fingers scroll and zoom, three fingers switch windows or show the desktop, and four fingers snap or resize a window. Tap with three fingers for Start and four for notifications.\n\nTyping opens NativeNT\'s built-in PC keyboard when you tap a text box; tap Ctrl, Shift or Alt to latch it for the next key. Drag the keyboard header to move it, or choose IME for Android\'s keyboard. Mouse in the menu turns the screen into a trackpad with large buttons.\n\nThe clipboard is shared with Android. For college, open Get programs in the menu to install Microsoft Office; keep NativeNT on the screen while it installs.</string>
+    <string name="help_touch_body">Touch the desktop as on Windows: a tap clicks, a long press or a two-finger tap right-clicks, long press then move drags, two fingers scroll and zoom, three fingers switch windows or show the desktop, and four fingers snap or resize a window. Tap with three fingers for Start and four for notifications.\n\nTyping opens NativeNT\'s built-in PC keyboard when you tap a text box; tap Ctrl, Shift or Alt to latch it for the next key. Drag the keyboard header to move it, tap Voice to dictate into Windows and tap it again to stop, or choose IME for Android\'s keyboard. Mouse in the menu turns the screen into a trackpad with large buttons.\n\nThe clipboard is shared with Android. For college, open Get programs in the menu to install Microsoft Office; keep NativeNT on the screen while it installs.</string>
     <string name="report_title">Check it, then send it</string>
     <string name="report_github">Save and open GitHub</string>
     <string name="report_share">Share</string>
@@ -266,7 +294,7 @@
     <string name="program_office">Write documents, spreadsheets and slides</string>
     <string name="program_office_title">Microsoft Office LTSC 2021</string>
     <string name="program_office_size">about 4.5 GB download</string>
-    <string name="program_office_about">Installs Word, Excel and PowerPoint inside Windows from Microsoft\'s servers and activates them. Needs the official Windows 11 image with 32-bit programs added, about 10 GB free on C:, and 15 to 20 minutes. Keep NativeNT on the screen while it runs.</string>
+    <string name="program_office_about">Installs Word, Excel and PowerPoint inside Windows from Microsoft\'s servers and activates them. Needs 32-bit programs added, about 10 GB free on C:, and 15 to 20 minutes. Keep NativeNT on the screen while it runs.</string>
     <string name="program_office_32">Microsoft Office needs 32-bit program support in this Windows. Add it first, then run the Office installer again.</string>
     <string name="program_office_missing">The Office installer files are missing. Update or reinstall NativeNT, then try again.</string>
     <string name="programs_basics">Basics</string>
@@ -313,7 +341,7 @@
 
     <string name="bar_32">32-bit programs</string>
     <string name="add32_here">Windows can run 32-bit programs too now. What it needs for them is in the Windows file on this phone and takes %1$s of space.</string>
-    <string name="add32_download">Windows can run 32-bit programs too now. For that, %1$s are downloaded from Microsoft\'s server; on the phone they take %2$s. You can go on using Windows meanwhile.</string>
+    <string name="add32_download">Windows can run 32-bit programs too now. For that, %1$s are taken from the Windows image; on the phone they take %2$s. You can go on using Windows meanwhile.</string>
     <string name="add32_add">Add</string>
     <string name="add32_begins">Adding what 32-bit programs need. You can go on using Windows.</string>
     <string name="add32_done">32-bit programs can run now.</string>
@@ -393,7 +421,7 @@
     <string name="choice_tiny_about">Community build of Windows 11 Pro 25H2 by NTDEV. English only, 5.6 GB, no Edge and fewer built-in apps.</string>
     <string name="choice_pick">Choose</string>
     <string name="agree_windows_tiny">Tiny11 is a modified Windows 11 Pro for Arm by NTDEV, not from Microsoft. It is not part of this app.</string>
-    <string name="agree_lite_tiny">Lite install: File Explorer, Command Prompt, PowerShell, Task Manager, Registry Editor, Control Panel and Character Map. 32-bit (x86) programs are left out.</string>
+    <string name="agree_lite_tiny">Lite install: File Explorer, Command Prompt, PowerShell, Task Manager, Registry Editor, Control Panel and Character Map. 32-bit (x86) programs are left out; the 32-bit part can be added later.</string>
     <string name="get_title_tiny">Get Tiny11</string>
     <string name="get_about_tiny">Tiny11 %1$s for Arm, %2$s. A community build of Windows 11 Pro; not from Microsoft.</string>
     <string name="get_download_tiny">Download from archive.org</string>
@@ -410,7 +438,16 @@
     <string name="soft_split">Split</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">Keyboard size</string>
+    <string name="soft_voice">Voice</string>
+    <string name="soft_collapse">Collapse to bar</string>
+    <string name="soft_hide">Hide keyboard</string>
+    <string name="voice_listening">Listening...</string>
+    <string name="voice_permission">Allow the microphone to use voice typing.</string>
+    <string name="voice_unavailable">Voice typing is not available on this phone.</string>
+    <string name="voice_network">Voice typing needs a connection or the speech service.</string>
+    <string name="voice_failed">Voice typing stopped. Tap Voice to try again.</string>
     <string name="keyboard_builtin">Built-in Windows keyboard for typing</string>
+    <string name="keyboard_builtin_about">The floating PC keyboard opens when you tap a text box. Turn off to use Android\'s keyboard.</string>
 
     <!-- Volume -->
     <string name="bar_volume">Volume</string>

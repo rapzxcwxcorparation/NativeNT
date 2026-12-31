@@ -3,7 +3,16 @@
 ## Build
 
 This takes a macOS or Linux computer with the Android NDK, SDK build tools, CMake, Ninja,
-[Zig](https://ziglang.org), Python 3 and a JDK.
+[Zig](https://ziglang.org), Rust (cargo with the `aarch64-linux-android` and `x86_64-linux-android` targets),
+Python 3 and a JDK.
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo test --manifest-path rust/Cargo.toml
+```
+
+The kernel's pixel blending and the image unpacker's SHA-1 live in `rust/` (`nativent_fast`, `no_std`); the kernel CMake
+build invokes cargo for Android and Linux. The Linux desktop build does not use Rust.
 
 ```bash
 git clone https://github.com/rapzxcwxcorparation/NativeNT.git && cd NativeNT

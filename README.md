@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-NativeNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download NativeNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/NativeNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.8-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.9-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.8-111111?style=flat-square" alt="Version 0.5.8">
+    <img src="https://img.shields.io/badge/version-0.5.9-111111?style=flat-square" alt="Version 0.5.9">
   </p>
 </div>
 
@@ -93,8 +93,8 @@ Pro for Arm image. Tiny11 is currently selectable in the Android app only.
 | **Source server** | Microsoft delivery servers | archive.org (`tiny11_25H2_Oct25_arm64.iso`) |
 | **Integrity** | SHA-256 | SHA-1 + MD5 published by archive.org |
 | **Image file** | `.esd` | `.iso` (UDF, UEFI-bootable installer) |
-| **32-bit (x86) add-on** | Yes, from the app after install | No |
-| **Office LTSC 2021** | Yes, with the 32-bit add-on | No (its setup is a 32-bit program) |
+| **32-bit (x86) add-on** | Yes, from the app after install | Yes, from the Tiny11 ISO after install |
+| **Office LTSC 2021** | Yes, with the 32-bit add-on | Yes, with the 32-bit add-on |
 | **Included apps** | Full Windows | No Edge, no OneDrive setup, fewer built-in apps |
 
 In the Android app, both options install into `storage/Download/NativeNT/`. NativeNT verifies the exact size and
@@ -128,7 +128,7 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 
 - Native ARM64 Windows 11 without a virtual machine.
 - x64 programs through Windows 11 for Arm's Prism translation layer.
-- 32-bit (x86) programs when the 32-bit part is present (official image; `add x86` via `pntsetup`).
+- 32-bit (x86) programs when the 32-bit part is present (official image or Tiny11; `add x86` via `pntsetup`).
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
 - Sound playback and recording through Android's audio system, with a **Volume** tile (0–200 %, default 100 % already boosted)
   and a soft limiter so Windows programs sound louder without cracking.
@@ -141,19 +141,27 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - **One-tap Office for college:** **Get programs** lists Microsoft Office LTSC 2021 (Word, Excel, PowerPoint) first under *For college*;
   it checks for 32-bit program support, offers to add it, and starts the Office installer inside Windows. It shows *installed* once
   Word, Excel or PowerPoint is found.
-- **New monochrome desktop:** flowing graphite contour wallpaper with the NativeNT heart-prompt mark and wordmark; the old wallpaper is
-  replaced on update.
+- **Desktop wallpaper choice:** the flowing graphite contour wallpaper with the NativeNT heart-prompt mark and wordmark, or
+  Windows 11's bright Microsoft wallpaper. The original `img0.jpg` is kept before the monochrome image takes its place, and
+  setup writes the choice to `ProgramData/NativeNT/setup.ini` for the shell and first-start script to apply. On roots upgraded
+  from 0.5.8 or earlier, where `img0.jpg` was already replaced, another Microsoft wallpaper left in `Windows\Web\Wallpaper`
+  is kept instead; if none is there, the Windows choice falls back to monochrome.
 - **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
   There is a *Shared* shortcut in the Start menu.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
 - **Office LTSC 2021 on the desktop:** `Install Office.bat` downloads Microsoft's Office Deployment Tool (pinned URL and SHA-256),
   installs Word, Excel and PowerPoint from Office LTSC 2021 Professional Plus and activates them through `ospp.vbs` against KMS hosts.
-  Needs the official Windows image with the 32-bit add-on and about 10 GB free; Tiny11 cannot run the 32-bit setup.
-  `Speed Up Windows.bat` turns off animations, background apps and unused services.
-
+  Needs the 32-bit add-on (added from the stock image or Tiny11) and about 10 GB free.
 **Setup and background**
 
 - Guided setup in 25 app languages; 19 Windows UI languages for the official image.
+- **Make it yours page:** chooses first-start trim options (bloatware, services/telemetry, visuals), wallpaper and theme
+  before downloading; setup stays upright in portrait and the desktop turns to landscape, with a fully filled loading bar,
+  fading setup pages and a desktop fade-in when animations are enabled.
+- **One-time first-start trim:** speed-up on first Windows start (registry, unneeded services, scheduled tasks,
+  bloatware/apps, lighter visuals) runs once per root from the shell; `firstboot.ps1` logs to
+  `ProgramData/NativeNT/firstboot.log` and leaves later starts alone. `Speed Up Windows.bat` remains on the desktop to run
+  the trim manually.
 - **Phone check first:** Android version, ARM64, 4 KB pages, RAM, storage and GPU are checked before anything is downloaded.
 - Resumable Windows image download over 8 HTTP range connections, with pause, retry, metered-network warning and notification progress.
 - Background setup with a foreground service and wake lock: keeps running when switching apps, locking the screen
@@ -164,6 +172,9 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   and Character Map, without Edge or the 32-bit part.
 - Local image picker that opens `Download/NativeNT` and selects the ISO or ESD already there; copied official link and
   `rootfs.tar` import for advanced testing.
+- **Tight-memory defaults:** on phones Android marks as low-RAM or with 4 GB or less of RAM, NativeNT starts at 75% render
+  resolution and with smooth zoom off unless the user picks otherwise, sets `POCKETNT_LOW_RAM=1` for the kernel, and keeps
+  a smaller spare frame pool in the graphics driver.
 
 **Desktop (beta)**
 
@@ -178,9 +189,11 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 **Phone experience**
 
 - **Built-in Windows keyboard:** 84-key 75% layout (function row, arrows, navigation cluster), comes up when you tap a text field
-  instead of Android's keyboard, floats anywhere by dragging its header, adjustable from 35% to 100% of the screen width with a
-  slider that scales keys and labels, folds to a small draggable pill with the minus chip and comes back with a tap, Full or Split
-  for two thumbs, an IME chip that switches to Android's keyboard, and a hide key. A menu switch puts Android's keyboard back.
+  instead of Android's keyboard. It is compact and translucent, floats over the desktop without reserving screen space, starts at
+  82% width near the bottom, stays clear of camera cutouts and corners, and can be dragged anywhere by its slim header. Adjustable
+  from 50% to 100% of the screen width with a slider that scales keys and labels, folds to a small draggable pill with the minus
+  chip and comes back with a tap, Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key.
+  A menu switch puts Android's keyboard back.
 - Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
@@ -225,11 +238,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.8` (versionCode `62`) |
-| **Build** | Kernel, shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
-| **Verified** | Translation/tree check, API-level check, APK alignment and v2/v3 signature. |
+| **Version** | `0.5.9` (versionCode `63`) |
+| **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
+| **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, first-start trim on a real root, setup options, wallpaper/theme sync, orientation and transitions, low-RAM behavior, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source
@@ -238,7 +251,8 @@ read "PocketNT" there as the upstream project.
 <summary><b>Requirements, commands and environment variables</b></summary>
 
 **Requirements:** Android SDK (build-tools 36+, platform 36/37), Android NDK 29, JDK 20 (Java 17 bytecode), Zig
-0.14.x, CMake, Ninja, Python 3, Git and Bash (Git Bash works on Windows), plus a debug or release keystore.
+0.14.x, Rust (cargo with `aarch64-linux-android` and `x86_64-linux-android` targets), CMake, Ninja, Python 3, Git and
+Bash (Git Bash works on Windows), plus a debug or release keystore.
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
@@ -247,6 +261,8 @@ export JAVA_HOME=/path/to/jdk-20
 export POCKETNT_KEYSTORE=/path/to/keystore
 export POCKETNT_KS_PASS=android          # default: android
 export PATH="/path/to/zig:$PATH"
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo test --manifest-path rust/Cargo.toml
 
 # Optional: build each part separately
 ./scripts/build_kernel.sh                # kernel + pntgpu, pntsound, pntsetup (ARM64 device binaries)
@@ -312,6 +328,7 @@ pntsetup verify  IMAGE EDITION DIR
 | --- | --- |
 | `app/` | Android app: Java sources, 25-language strings, icons, monochrome wallpaper |
 | `kernel/` | User-mode NT kernel for Android, drivers and platform glue |
+| `rust/` | `nativent_fast` no_std crate: NEON/scalar blend rows and SHA-1 for kernel, `pntsetup` and the macOS guest |
 | `driver/` | Windows-side DLLs: Direct3D, audio, camera virtual camera, SxS, UI, GL, Vulkan; Android camera daemon |
 | `shell/` | Windows shell: desktop, Start, taskbar, notifications, wallpaper |
 | `setup/` | Native image reader and unpacker (`pntsetup`, `libpntsetup.so`) |

@@ -4,8 +4,8 @@
 They are read from WindowsImage.java, so there is one list only. Nothing is downloaded.
 
 With --x86 it also checks the numbers that the app knows the 32-bit part of an image by. They change with what setup/main.cpp takes for
-that part, and with an old number nobody can add it to a Windows that was installed without it. This needs a C++ compiler, and loads the
-directories of these images, about 60 MB each.
+that part, and with an old number nobody can add it to a Windows that was installed without it. This needs a C++ compiler and the Rust
+toolchain (cargo builds rust/ for the host), and loads the directories of these images, about 60 MB each.
 """
 import pathlib
 import re
@@ -94,8 +94,11 @@ if "--x86" in sys.argv[1:]:
     with tempfile.TemporaryDirectory() as t:
         folder = pathlib.Path(t)
         setup = folder / "pntsetup"
-        sources = sorted((SOURCE.parents[5] / "setup").glob("*.cpp"))
-        subprocess.run(["c++", "-std=c++20", "-O2", "-w", "-pthread", "-o", setup, *sources], check=True)
+        root = SOURCE.parents[5]
+        subprocess.run(["cargo", "build", "--release", "--quiet", "--no-default-features", "--manifest-path", str(root / "rust/Cargo.toml")], check=True)
+        sources = sorted((root / "setup").glob("*.cpp"))
+        rust = root / "rust/target/release/libnativent_fast.a"
+        subprocess.run(["c++", "-std=c++20", "-O2", "-w", "-pthread", "-o", setup, *sources, str(rust)], check=True)
         for language, url, size, x86 in images():
             if not x86:
                 continue

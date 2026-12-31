@@ -98,6 +98,40 @@ public:
 };
 __CRT_UUID_DECL(IMFSensorProfileCollection, 0xC95EA55B, 0x0187, 0x48BE, 0x93, 0x53, 0x8D, 0x25, 0x07, 0x66, 0x23, 0x51)
 
+// Extended camera controls (ksmedia.h): torch and flash of the phone camera.
+static const GUID PNT_KSPROPERTYSETID_ExtendedCameraControl = {0x1CB79112, 0xC0D2, 0x4213, {0x9C, 0xA6, 0xCD, 0x4F, 0xDB, 0x92, 0x79, 0x72}};
+constexpr ULONG PNT_KSPROPERTY_CAMERACONTROL_EXTENDED_TORCHMODE = 8;
+constexpr ULONG PNT_KSPROPERTY_CAMERACONTROL_EXTENDED_FLASHMODE = 9;
+constexpr ULONG PNT_KSCAMERA_EXTENDEDPROP_FILTERSCOPE = 0xFFFFFFFFu;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_OFF = 0;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON = 1;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON_ADJUSTABLEPOWER = 2;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_FLASH_OFF = 0;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON = 1;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON_ADJUSTABLEPOWER = 2;
+constexpr ULONGLONG PNT_KSCAMERA_EXTENDEDPROP_FLASH_AUTO = 4;
+
+struct PntExtendedPropHeader {
+    ULONG Version;
+    ULONG PinId;
+    ULONG Size;
+    ULONG Result;
+    ULONGLONG Flags;
+    ULONGLONG Capability;
+};
+struct PntExtendedPropValue {
+    union {
+        double dbl;
+        ULONGLONG ull;
+        ULONG ul;
+        LONG l;
+    } Value;
+};
+struct PntExtendedProp {
+    PntExtendedPropHeader Header;
+    PntExtendedPropValue Value;
+};
+
 // The frame our source offers Windows: 720p NV12 at 30 fps.
 constexpr UINT32 kFrameWidth = 1280, kFrameHeight = 720;
 constexpr UINT32 kFrameBytes = kFrameWidth * kFrameHeight * 3 / 2;

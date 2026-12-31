@@ -1,6 +1,8 @@
 package com.forhernt.app;
 
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
+import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -14,6 +16,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.net.ConnectivityManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
@@ -26,10 +29,13 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -52,7 +58,7 @@ final class Setup {
     private static final String TERMS = "https://www.microsoft.com/useterms";
     private static final long ROOT = 5_200_000_000L;  // the files of the Lite root, with some room to start
 
-    private enum Page { CHOICE, LANGUAGE, AGREE, GET, WORK }
+    private enum Page { CHOICE, LANGUAGE, AGREE, LOOK, GET, WORK }
 
     private static Setup active;  // the install there is, also while no screen shows it
 
@@ -181,6 +187,8 @@ final class Setup {
             case CHOICE: back.run(); break;
             case LANGUAGE: show(Page.CHOICE); break;
             case AGREE: show(image == WindowsImage.TINY11 ? Page.CHOICE : Page.LANGUAGE); break;
+            case LOOK: show(Page.AGREE); break;
+            case GET: show(Page.LOOK); break;
             default: show(Page.AGREE); break;
         }
         return true;
@@ -214,11 +222,18 @@ final class Setup {
             case CHOICE: choice(); break;
             case LANGUAGE: language(); break;
             case AGREE: agree(); break;
+            case LOOK: lookPage(); break;
             case GET: get(); break;
             case WORK: work(); break;
         }
         scroll.removeAllViews();
         scroll.addView(col);
+        scroll.scrollTo(0, 0);
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            col.setAlpha(0f);
+            col.setTranslationY(dp(14));
+            col.animate().alpha(1f).translationY(0f).setDuration(260).setInterpolator(new DecelerateInterpolator()).start();
+        }
     }
 
     /** The Microsoft image or Tiny11. */
@@ -320,8 +335,113 @@ final class Setup {
                 return;
             }
             prefs.edit().putBoolean("terms accepted", true).apply();
-            show(Page.GET);
+            show(Page.LOOK);
         }), button(R.string.agree_read, v -> open(TERMS)), button(R.string.back, v -> goBack()));
+    }
+
+    /** First-start trimming: registry, services, bloatware, wallpaper and theme. */
+    private void lookPage() {
+        title(R.string.setup_look_title);
+        about(string(R.string.setup_look_about));
+
+        LinearLayout trim = card();
+        trim.addView(section(R.string.setup_opt_title));
+        CheckBox master = check(R.string.setup_opt_on, FirstBoot.optimize(app));
+        trim.addView(master);
+        TextView onAbout = text(string(R.string.setup_opt_on_about), 13, R.color.faint);
+        onAbout.setPadding(0, 0, 0, dp(8));
+        trim.addView(onAbout);
+        int[] labels = {R.string.setup_opt_bloat, R.string.setup_opt_services, R.string.setup_opt_visuals};
+        boolean[] on = {FirstBoot.bloat(app), FirstBoot.services(app), FirstBoot.visuals(app)};
+        CheckBox[] subs = new CheckBox[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            CheckBox sub = check(labels[i], on[i]);
+            sub.setPadding(dp(12), 0, 0, 0);
+            sub.setEnabled(master.isChecked());
+            sub.setAlpha(master.isChecked() ? 1f : 0.45f);
+            trim.addView(sub);
+            subs[i] = sub;
+        }
+        master.setOnCheckedChangeListener((b, checked) -> {
+            for (CheckBox sub : subs) {
+                sub.setEnabled(checked);
+                sub.setAlpha(checked ? 1f : 0.45f);
+            }
+        });
+        TextView optNote = text(string(R.string.setup_opt_note), 12, R.color.faint);
+        optNote.setPadding(0, dp(6), 0, 0);
+        trim.addView(optNote);
+
+        LinearLayout wallCard = card();
+        wallCard.addView(section(R.string.setup_wallpaper_title));
+        RadioGroup walls = new RadioGroup(activity);
+        RadioButton mono = radio(R.string.setup_wallpaper_nativent, 1);
+        RadioButton stockWall = radio(R.string.setup_wallpaper_windows, 2);
+        walls.addView(mono);
+        walls.addView(stockWall);
+        wallCard.addView(walls);
+        TextView wallAbout = text("", 13, R.color.faint);
+        wallAbout.setPadding(0, dp(2), 0, 0);
+        wallCard.addView(wallAbout);
+        Runnable wallNote = () -> wallAbout.setText(string(walls.getCheckedRadioButtonId() == 2
+                ? R.string.setup_wallpaper_windows_about : R.string.setup_wallpaper_nativent_about));
+        walls.setOnCheckedChangeListener((g, id) -> wallNote.run());
+        walls.check(FirstBoot.WINDOWS.equals(FirstBoot.wallpaper(app)) ? 2 : 1);
+        wallNote.run();
+
+        LinearLayout look = card();
+        look.addView(section(R.string.setup_theme_title));
+        RadioGroup themes = new RadioGroup(activity);
+        int current = prefs.getInt("theme", UiModeManager.MODE_NIGHT_AUTO);
+        int[] modes = {UiModeManager.MODE_NIGHT_AUTO, UiModeManager.MODE_NIGHT_YES, UiModeManager.MODE_NIGHT_NO};
+        int[] names = {R.string.setup_theme_follow, R.string.setup_theme_dark, R.string.setup_theme_light};
+        for (int i = 0; i < modes.length; i++) {
+            RadioButton b = radio(names[i], i + 1);
+            themes.addView(b);
+            if (modes[i] == current) themes.check(i + 1);
+        }
+        if (themes.getCheckedRadioButtonId() < 0) themes.check(1);
+        look.addView(themes);
+        TextView themeNote = text(string(R.string.setup_theme_note), 13, R.color.faint);
+        themeNote.setPadding(0, dp(2), 0, 0);
+        look.addView(themeNote);
+
+        row(col, mainButton(R.string.next, v -> {
+            String chosenWall = walls.getCheckedRadioButtonId() == 2 ? FirstBoot.WINDOWS : FirstBoot.NATIVENT;
+            FirstBoot.save(app, master.isChecked(), subs[0].isChecked(), subs[1].isChecked(), subs[2].isChecked(), chosenWall);
+            int checked = themes.getCheckedRadioButtonId();
+            int chosen = modes[checked >= 1 && checked <= modes.length ? checked - 1 : 0];
+            prefs.edit().putInt("theme", chosen).apply();
+            show(Page.GET);
+            // Before Android 12 a theme change restarts the screen; showDesktop() does that once the setup is done.
+            if (activity != null && Build.VERSION.SDK_INT >= 31) Older.theme(activity, chosen);
+        }), button(R.string.back, v -> goBack()));
+    }
+
+    private TextView section(int label) {
+        TextView t = text(string(label), 13, R.color.faint);
+        t.setPadding(0, 0, 0, dp(2));
+        return t;
+    }
+
+    private CheckBox check(int label, boolean on) {
+        CheckBox b = new CheckBox(activity);
+        b.setText(string(label));
+        b.setTextColor(color(R.color.ink));
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setMinHeight(dp(44));
+        b.setChecked(on);
+        return b;
+    }
+
+    private RadioButton radio(int label, int id) {
+        RadioButton b = new RadioButton(activity);
+        b.setId(id);
+        b.setText(string(label));
+        b.setTextColor(color(R.color.ink));
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setMinHeight(dp(44));
+        return b;
     }
 
     private void get() {

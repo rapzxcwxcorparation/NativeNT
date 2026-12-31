@@ -75,9 +75,9 @@ first KMS server is busy the script tries the others. To use a KMS server of you
 logs are in `C:\ProgramData\NativeNT\Office`. Running `Install Office.bat` again overwrites `office.xml`, repeats the activation or puts the
 shortcuts back.
 
-Microsoft's Office Deployment Tool and setup are 32-bit (x86) programs. On the official Windows 11 image, add **32-bit programs** in
-the NativeNT menu first (about 1.3 GB on the phone); Tiny11 does not include those files, and the installer says so when they are missing.
-The Office programs themselves are ARM64. Installation and activation on a real phone are **not tried yet**: there was no phone attached
+Microsoft's Office Deployment Tool and setup are 32-bit (x86) programs. Add **32-bit programs** in the NativeNT menu first
+(about 1.3 GB on the phone); it works on both the official Windows 11 image and Tiny11, taking the files from that image, and the
+installer says so when they are missing. The Office programs themselves are ARM64. Installation and activation on a real phone are **not tried yet**: there was no phone attached
 when this was built, so the script, the product ID and the KMS list are the best information available and may need adjusting.
 
 ## For the console

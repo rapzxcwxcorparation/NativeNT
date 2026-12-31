@@ -1,7 +1,6 @@
 package com.forhernt.app;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -37,7 +36,7 @@ final class MouseDock extends View {
     private boolean dragging;
     private float downX, downY, lastX, lastY;
 
-    private final SharedPreferences prefs;
+    private final Controls controls;
     private int back, edge, ink, key, wheel, ridge, accent, onAccent;  // colours
     private boolean folded, onGrip, onKeys, moving;
     private float placeX, placeY;          // where in the room it has, 0 to 1
@@ -67,17 +66,17 @@ final class MouseDock extends View {
         setFocusable(false);
         setFocusableInTouchMode(false);
         setContentDescription(ctx.getString(R.string.mouse_dock));
-        prefs = ctx.getSharedPreferences("app", Context.MODE_PRIVATE);
-        folded = prefs.getBoolean("dock folded", false);
-        placeX = prefs.getFloat("dock x", 0.5f);
-        placeY = prefs.getFloat("dock y", 0.9f);
+        controls = Controls.of(ctx);
+        folded = controls.dockFolded();
+        placeX = controls.dockX();
+        placeY = controls.dockY();
         addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place());
         color();
     }
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        setMeasuredDimension(resolveSize(Math.round(dp(folded ? 46 : 288)), widthSpec), resolveSize(Math.round(dp(folded ? 46 : 66)), heightSpec));
+        setMeasuredDimension(resolveSize(Math.round(dp(folded ? 48 : 288)), widthSpec), resolveSize(Math.round(dp(folded ? 48 : 66)), heightSpec));
     }
 
     /** Where the user has put it, also after the phone was turned. */
@@ -107,7 +106,17 @@ final class MouseDock extends View {
     }
 
     private void keep() {
-        prefs.edit().putBoolean("dock folded", folded).putFloat("dock x", placeX).putFloat("dock y", placeY).apply();
+        controls.setDockState(folded, placeX, placeY);
+    }
+
+    /** Back to its first place and open, after a reset. */
+    void reload() {
+        folded = controls.dockFolded();
+        placeX = controls.dockX();
+        placeY = controls.dockY();
+        requestLayout();
+        place();
+        invalidate();
     }
 
     private void layout() {
@@ -120,8 +129,8 @@ final class MouseDock extends View {
             keysRect.setEmpty();
             return;
         }
-        float pad = dp(6), gap = dp(5), wheelW = dp(28), keysW = dp(34), top = dp(6);
-        gripRect.set(0, 0, dp(38), getHeight());
+        float pad = dp(6), gap = dp(4), wheelW = dp(48), keysW = dp(48), top = dp(6);
+        gripRect.set(0, 0, dp(48), getHeight());
         float side = Math.max(0, (getWidth() - gripRect.right - pad - wheelW - keysW - 4 * gap) / 2);
         float bottom = getHeight() - top;
         float x = gripRect.right + gap;

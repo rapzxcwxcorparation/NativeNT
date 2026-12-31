@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.9
+
+**First start and setup**
+
+- **Make it yours:** the setup adds a page before download for the one-time first-start trim (registry, services/telemetry, scheduled tasks, bloatware/apps, lighter visuals), wallpaper (NativeNT monochrome or Windows 11 default) and theme (follow phone, dark or light).
+- **The trim runs once per Windows root:** the shell launches `ProgramData/NativeNT/firstboot.bat` on the first desktop start, `firstboot.ps1` applies the choices from `setup.ini`, logs to `firstboot.log` and marks `firstboot.done`; installing Windows again resets it.
+- **Original wallpaper kept:** the stock `img0.jpg` is saved before the monochrome wallpaper replaces it so the Windows wallpaper option works. Roots upgraded from 0.5.8 or earlier keep another Microsoft wallpaper from `Windows\Web\Wallpaper` when available, otherwise they fall back to monochrome.
+
+**Desktop and phone**
+
+- **Grouped menu:** the bar is now four groups (Controls, Desktop, System, Maintenance) with Keyboard and Mouse subpages and Back navigation instead of the old six tiles and More page.
+- **Portrait setup, landscape desktop:** setup stays upright, then turns the desktop to the configured orientation.
+- **Smoother loading and transitions:** the loading line fills to 100 %, setup pages fade and rise, the desktop fades in, and the Start intro stops continuous redraws when it ends.
+- **Lighter on budget phones:** Android low-RAM phones and phones with 4 GB of RAM or less start at 75 % render resolution with smooth zoom off unless changed in Display, pass `POCKETNT_LOW_RAM=1` to the kernel and cap the graphics spare frame pool at two frames.
+
+**Speed and build**
+
+- **Rust fast paths:** pixel-row blending in the kernel and SHA-1 in `pntsetup` now come from the `no_std` `nativent_fast` crate (NEON on arm64, scalar elsewhere), used by the kernel, setup and macOS guest builds. Building the kernel now requires cargo with the Android Rust targets.
+- **CI:** checks run `cargo test` and the APK job installs the Android Rust targets.
+- **Tiny11 32-bit add-on:** the x86 add-on is recognized for Tiny11 and Office LTSC 2021 can be added from the Tiny11 ISO as well.
+
 ## 0.5.1
 
 **Files and network**

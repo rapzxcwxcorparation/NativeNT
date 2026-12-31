@@ -44,6 +44,10 @@ struct Shared {
     std::atomic<uint32_t> width, height;             // of the frames being written
     std::atomic<uint32_t> want_width, want_height;   // what the reader asked for
     std::atomic<uint32_t> want_front;                // 1: the side that faces the user
+    std::atomic<uint32_t> want_torch;                // 1: the flash is to stay lit
+    std::atomic<uint32_t> torch_available;           // the chosen camera has a flash unit
+    std::atomic<uint32_t> torch_on;                  // the flash is lit as a torch now
+    std::atomic<uint32_t> sides;                     // bit 0: back camera, bit 1: front camera
     std::atomic<uint32_t> sequence;                  // of the newest complete frame
     std::atomic<uint32_t> latest;                    // its slot
     std::atomic<uint32_t> error;                     // camera::Error
@@ -62,15 +66,19 @@ inline const uint8_t* slot_data(const Shared* s, uint32_t slot) {
 
 // Requests to the device, as control codes: {Request} in, and frames or a Status out.
 constexpr uint32_t code(uint32_t n) { return 0x00228000 | n << 2; }
-constexpr uint32_t kStart = code(1);   // StartRequest in
+constexpr uint32_t kStart = code(1);     // StartRequest in
 constexpr uint32_t kStop = code(2);
-constexpr uint32_t kRead = code(3);    // ReadHeader and NV12 out; only when there is a newer frame
-constexpr uint32_t kStatus = code(4);  // Status out
+constexpr uint32_t kRead = code(3);      // ReadHeader and NV12 out; only when there is a newer frame
+constexpr uint32_t kStatus = code(4);    // Status out
+constexpr uint32_t kConfigure = code(5); // ConfigureRequest in: change side or torch without asking Android again
 
 struct StartRequest {
     uint32_t width, height;  // 0: what the camera offers, up to kMaxWidth x kMaxHeight
     uint32_t front;          // 1: front, 0: back
-    uint32_t reserved;
+    uint32_t torch;          // 1: torch on, where the camera has a flash
+};
+struct ConfigureRequest {
+    uint32_t front, torch;
 };
 struct ReadHeader {
     uint32_t width, height;
@@ -79,6 +87,7 @@ struct ReadHeader {
 };
 struct Status {
     uint32_t running, width, height, error, sequence, pid;
+    uint32_t want_front, want_torch, torch_available, torch_on, sides;
 };
 
 }  // namespace camera

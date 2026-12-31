@@ -7,8 +7,38 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# Rust fast paths (rust/): pixel rows for the kernel and SHA-1 for pntsetup. The crate is no_std, so the
+# static library brings no runtime along. The kernel must not touch x18 when it is linked for aarch64.
+find_program(CARGO_EXECUTABLE cargo REQUIRED)
+if(ANDROID)
+  if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
+    set(NATIVENT_RUST_TARGET aarch64-linux-android)
+  elseif(CMAKE_ANDROID_ARCH_ABI STREQUAL "x86_64")
+    set(NATIVENT_RUST_TARGET x86_64-linux-android)
+  else()
+    message(FATAL_ERROR "No Rust target for Android ABI ${CMAKE_ANDROID_ARCH_ABI}")
+  endif()
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+  set(NATIVENT_RUST_TARGET aarch64-unknown-linux-gnu)
+else()
+  set(NATIVENT_RUST_TARGET x86_64-unknown-linux-gnu)
+endif()
+# aarch64-linux-android reserves x18 by itself, as Android's ABI and the Windows TEB need.
+set(NATIVENT_RUST_LIB "${CMAKE_BINARY_DIR}/rust/${NATIVENT_RUST_TARGET}/release/libnativent_fast.a")
+file(GLOB NATIVENT_RUST_SOURCES CONFIGURE_DEPENDS ../rust/src/*.rs)
+add_custom_command(
+  OUTPUT "${NATIVENT_RUST_LIB}"
+  COMMAND "${CARGO_EXECUTABLE}" build --release --no-default-features
+          --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/../rust/Cargo.toml" --target "${NATIVENT_RUST_TARGET}" --target-dir "${CMAKE_BINARY_DIR}/rust"
+  DEPENDS ${NATIVENT_RUST_SOURCES} "${CMAKE_CURRENT_SOURCE_DIR}/../rust/Cargo.toml"
+  COMMENT "Building nativent_fast (Rust) for ${NATIVENT_RUST_TARGET}"
+  VERBATIM)
+add_custom_target(nativent_fast DEPENDS "${NATIVENT_RUST_LIB}")
+
 file(GLOB POCKETNT_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.S src/nt/*.cpp src/win32k/*.cpp)
 add_executable(pocketnt ${POCKETNT_SOURCES})
+add_dependencies(pocketnt nativent_fast)
+target_link_libraries(pocketnt PRIVATE "${NATIVENT_RUST_LIB}")
 
 # x18 holds the Windows TEB while Windows code runs; the kernel must never use it.
 if(NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
@@ -23,6 +53,8 @@ target_link_options(pocketnt PRIVATE -static -Wl,-z,noexecstack -Wl,--image-base
 # Makes the root filesystem from an image, in the app and on a computer.
 file(GLOB PNTSETUP_SOURCES CONFIGURE_DEPENDS ../setup/*.cpp)
 add_executable(pntsetup ${PNTSETUP_SOURCES})
+add_dependencies(pntsetup nativent_fast)
+target_link_libraries(pntsetup PRIVATE "${NATIVENT_RUST_LIB}")
 target_compile_options(pntsetup PRIVATE -O2 -Wall -Wextra)
 if(ANDROID)
   target_link_options(pntsetup PRIVATE -static)

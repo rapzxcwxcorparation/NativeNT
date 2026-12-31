@@ -91,11 +91,83 @@ void start_camera() {
     }
 }
 
+// The wallpaper chosen in setup, read from setup.ini: "windows" or "nativent".
+static std::wstring wanted_wallpaper(const std::wstring &ini) {
+    HANDLE f = CreateFileW(ini.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return L"nativent";
+    char buf[2048];
+    DWORD got = 0;
+    ReadFile(f, buf, sizeof buf - 1, &got, nullptr);
+    CloseHandle(f);
+    const std::string text(buf, buf + got);
+    const std::string key = "wallpaper=";
+    size_t at = 0;
+    while ((at = text.find(key, at)) != std::string::npos) {
+        if (at == 0 || text[at - 1] == '\n' || text[at - 1] == '\r') {
+            size_t start = at + key.size(), end = text.find_first_of("\r\n", start);
+            std::string value = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+            return value == "windows" ? L"windows" : L"nativent";
+        }
+        at += key.size();
+    }
+    return L"nativent";
+}
+
+// Sets the picture before the script runs, so a wall without PowerShell's helper still gets the chosen one now.
+static void apply_wallpaper(const std::wstring &base) {
+    std::wstring chosen = wanted_wallpaper(base + L"\\setup.ini");
+    std::wstring wall = base + (chosen == L"windows" ? L"\\wallpaper-windows.jpg" : L"\\wallpaper-nativent.jpg");
+    if (GetFileAttributesW(wall.c_str()) == INVALID_FILE_ATTRIBUTES) wall = base + L"\\wallpaper-nativent.jpg";
+    if (GetFileAttributesW(wall.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Control Panel\\Desktop", 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr))
+        return;
+    auto put = [&](const wchar_t *name, const std::wstring &value) {
+        RegSetValueExW(key, name, 0, REG_SZ, reinterpret_cast<const BYTE *>(value.c_str()),
+                       static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t)));
+    };
+    put(L"WallPaper", wall);
+    put(L"WallpaperStyle", L"10");
+    put(L"TileWallPaper", L"0");
+    RegCloseKey(key);
+    SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, const_cast<wchar_t *>(wall.c_str()), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+}
+
+// Runs the setup choices once: trims Windows and sets the wallpaper. The marker keeps it from running on later starts.
+static void first_boot() {
+    wchar_t dir[MAX_PATH];
+    DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
+    if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
+    const std::wstring base = std::wstring(dir) + L"\\NativeNT";
+    const std::wstring bat = base + L"\\firstboot.bat", ini = base + L"\\setup.ini", done = base + L"\\firstboot.done";
+    if (GetFileAttributesW(done.c_str()) != INVALID_FILE_ATTRIBUTES) return;
+    if (GetFileAttributesW(bat.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(ini.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    // The wallpaper is immediate; the trim script runs in the background and can take a while.
+    apply_wallpaper(base);
+    wchar_t cmd[MAX_PATH], line[2048];
+    UINT cn = GetSystemDirectoryW(cmd, MAX_PATH);
+    if (!cn || cn >= MAX_PATH) lstrcpynW(cmd, L"C:\\Windows\\System32", MAX_PATH);
+    wsprintfW(line, L"\"%s\\cmd.exe\" /c \"\"%s\"\"", cmd, bat.c_str());
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    if (CreateProcessW(nullptr, line, nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_DEFAULT_ERROR_MODE, nullptr, nullptr, &si, &pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        // Marked once launched, not before: a failed start gets another try on the next boot.
+        HANDLE marker = CreateFileW(done.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                                    CREATE_ALWAYS, FILE_ATTRIBUTE_HIDDEN, nullptr);
+        if (marker != INVALID_HANDLE_VALUE) CloseHandle(marker);
+    }
+}
+
 void start() {
     HANDLE t = CreateThread(nullptr, 0, [](void *) -> DWORD {
         Sleep(2000);  // the desktop first
         wake_network_list();
         start_camera();
+        first_boot();
         run_list(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY, L"Run");
         run_list(HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY, L"Run32");
         run_list(HKEY_CURRENT_USER, 0, L"Run");

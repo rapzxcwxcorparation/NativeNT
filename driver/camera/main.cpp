@@ -58,6 +58,8 @@ struct Engine {
     int width = 0, height = 0;
     int orientation = 90;
     bool front = false;
+    bool flash = false;
+    bool torch = false;
     bool closing = false;
     std::atomic<bool> failed{false};
     std::atomic<int> error{0};
@@ -230,31 +232,53 @@ void close_device(Engine& e) {
 bool choose_camera(Engine& e, bool front) {
     ACameraIdList* ids = nullptr;
     if (ACameraManager_getCameraIdList(e.manager, &ids) != ACAMERA_OK || !ids) return false;
-    bool found = false;
-    for (int i = 0; i < ids->numCameras && !found; ++i) {
+    bool found = false, haveFirst = false;
+    std::string firstId;
+    int firstOrient = 90, firstSide = -1;
+    bool firstFlash = false;
+    uint32_t sides = 0;
+    for (int i = 0; i < ids->numCameras; ++i) {
         ACameraMetadata* meta = nullptr;
         if (ACameraManager_getCameraCharacteristics(e.manager, ids->cameraIds[i], &meta) != ACAMERA_OK || !meta) continue;
-        ACameraMetadata_const_entry facing{}, orient{};
+        ACameraMetadata_const_entry facing{}, orient{}, flash{};
         int side = -1, degrees = 90;
+        bool hasFlash = false;
         if (ACameraMetadata_getConstEntry(meta, ACAMERA_LENS_FACING, &facing) == ACAMERA_OK && facing.count > 0)
             side = facing.data.u8[0];
         if (ACameraMetadata_getConstEntry(meta, ACAMERA_SENSOR_ORIENTATION, &orient) == ACAMERA_OK && orient.count > 0)
             degrees = orient.data.i32[0];
+        if (ACameraMetadata_getConstEntry(meta, ACAMERA_FLASH_INFO_AVAILABLE, &flash) == ACAMERA_OK && flash.count > 0)
+            hasFlash = flash.data.u8[0] != 0;
         ACameraMetadata_free(meta);
-        if (side == (front ? ACAMERA_LENS_FACING_FRONT : ACAMERA_LENS_FACING_BACK)) {
+        if (side == ACAMERA_LENS_FACING_FRONT) sides |= 2;
+        else if (side == ACAMERA_LENS_FACING_BACK) sides |= 1;
+        if (!haveFirst) {
+            firstId = ids->cameraIds[i];
+            firstOrient = degrees;
+            firstSide = side;
+            firstFlash = hasFlash;
+            haveFirst = true;
+        }
+        if (!found && side == (front ? ACAMERA_LENS_FACING_FRONT : ACAMERA_LENS_FACING_BACK)) {
             e.id = ids->cameraIds[i];
             e.orientation = degrees;
-            e.front = front;
+            e.front = side == ACAMERA_LENS_FACING_FRONT;
+            e.flash = hasFlash;
             found = true;
         }
     }
-    if (!found && ids->numCameras > 0) {
-        e.id = ids->cameraIds[0];
-        e.orientation = 90;
-        e.front = front;
+    if (!found && haveFirst) {
+        e.id = firstId;
+        e.orientation = firstOrient;
+        e.front = firstSide == ACAMERA_LENS_FACING_FRONT;
+        e.flash = firstFlash;
         found = true;
     }
     ACameraManager_deleteCameraIdList(ids);
+    if (found) {
+        g_shared->sides.store(sides, std::memory_order_relaxed);
+        g_shared->torch_available.store(e.flash && sides ? 1u : 0u, std::memory_order_relaxed);
+    }
     return found;
 }
 
@@ -314,6 +338,9 @@ int run_camera(uint32_t want_w, uint32_t want_h, bool front) {
             ACaptureRequest_setEntry_i32(e.request, ACAMERA_CONTROL_AE_MODE, 1, &aeOn);
             const int32_t afVideo = ACAMERA_CONTROL_AF_MODE_CONTINUOUS_VIDEO;
             ACaptureRequest_setEntry_i32(e.request, ACAMERA_CONTROL_AF_MODE, 1, &afVideo);
+            e.torch = g_shared->want_torch.load(std::memory_order_relaxed) != 0 && e.flash;
+            const uint8_t flashMode = e.torch ? ACAMERA_FLASH_MODE_TORCH : ACAMERA_FLASH_MODE_OFF;
+            ACaptureRequest_setEntry_u8(e.request, ACAMERA_FLASH_MODE, 1, &flashMode);
             ACameraCaptureSession_stateCallbacks sessionCallbacks{&e, on_closed, on_ready, on_active};
             ok = ACameraDevice_createCaptureSession(e.device, e.outputs, &sessionCallbacks, &e.session) == ACAMERA_OK &&
                  e.session &&
@@ -322,22 +349,36 @@ int run_camera(uint32_t want_w, uint32_t want_h, bool front) {
         if (!ok) {
             close_stream(e);
             last = kFailed;
+            g_shared->torch_on.store(0, std::memory_order_relaxed);
             continue;
         }
         g_shared->width.store(static_cast<uint32_t>(e.width), std::memory_order_relaxed);
         g_shared->height.store(static_cast<uint32_t>(e.height), std::memory_order_relaxed);
         g_shared->error.store(kOk);
         g_shared->running.store(1);
+        g_shared->torch_on.store(e.torch ? 1u : 0u, std::memory_order_relaxed);
         while (g_shared->wanted.load(std::memory_order_relaxed) && !e.failed.load()) {
             if (!config_matches(want_w, want_h, front)) break;
+            const bool torch = g_shared->want_torch.load(std::memory_order_relaxed) != 0 && e.flash;
+            if (torch != e.torch) {
+                const uint8_t mode = torch ? ACAMERA_FLASH_MODE_TORCH : ACAMERA_FLASH_MODE_OFF;
+                if (ACaptureRequest_setEntry_u8(e.request, ACAMERA_FLASH_MODE, 1, &mode) == ACAMERA_OK &&
+                    ACameraCaptureSession_setRepeatingRequest(e.session, nullptr, 1, &e.request, nullptr) == ACAMERA_OK) {
+                    e.torch = torch;
+                    g_shared->torch_on.store(torch ? 1u : 0u, std::memory_order_relaxed);
+                }
+            }
             usleep(20000);
         }
         g_shared->running.store(0);
+        g_shared->torch_on.store(0, std::memory_order_relaxed);
+        g_shared->torch_available.store(e.flash ? 1u : 0u, std::memory_order_relaxed);
         last = e.failed.load() ? e.error.load() : kOk;
         close_stream(e);
         close_device(e);
         return last;
     }
+    g_shared->torch_on.store(0, std::memory_order_relaxed);
     close_device(e);
     return last;
 }
@@ -356,6 +397,7 @@ int main() {
     g_shared->running.store(0);
     g_shared->width.store(0);
     g_shared->height.store(0);
+    g_shared->torch_on.store(0);
     g_shared->error.store(kOk);
     g_shared->pid.store(static_cast<uint32_t>(getpid()));
     g_shared->alive.store(1);

@@ -259,7 +259,7 @@ function Activate-Office([string]$Root) {
 
 Say 'NativeNT - Microsoft Office LTSC 2021 installer' 'White'
 Say 'Installs Office LTSC 2021 Professional Plus: Word, Excel and PowerPoint only, then activates it.'
-Say 'Needs about 10 GB free and the official Windows 11 image with the 32-bit add-on.'
+Say 'Needs about 10 GB free and 32-bit program support, added from the Windows image.'
 
 if (-not (Test-Path -LiteralPath $OfficeDir)) {
     New-Item -ItemType Directory -Path $OfficeDir -Force | Out-Null
@@ -287,8 +287,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'SysWOW64\ntdll.dll'
     Say ''
     Say '32-bit (x86) program support is not installed in this Windows yet.' 'Yellow'
     Say 'Microsoft''s Office Deployment Tool is a 32-bit program and needs it.' 'Yellow'
-    Say 'On the official Windows 11 image, open the NativeNT menu, choose "32-bit programs" and add it.' 'Yellow'
-    Say 'Then run Install Office.bat again. Tiny11 does not include the 32-bit files.' 'Yellow'
+    Say 'Open the NativeNT menu, choose "32-bit programs" and add it from the Windows image.' 'Yellow'
+    Say 'Then run Install Office.bat again.' 'Yellow'
     exit 2
 }
 

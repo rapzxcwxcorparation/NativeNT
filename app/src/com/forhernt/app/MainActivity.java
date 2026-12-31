@@ -1,6 +1,7 @@
 package com.forhernt.app;
 
 import android.Manifest;
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
@@ -29,6 +30,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.text.Editable;
@@ -58,7 +60,6 @@ public final class MainActivity extends PanelActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         KeyboardLayouts.ensureDefaults(this);
-        turn();
         boolean fresh = state == null && !session.running();
         session.attach(this);
         pretend(getIntent());
@@ -80,11 +81,11 @@ public final class MainActivity extends PanelActivity {
             session.kernel.killStrays();
             showSetup(reimport, false);
         }
-        if (fresh) {
+        // Setup gets a quick wordmark as it opens; the desktop loading screen is added by showDesktop().
+        if (fresh && (setup != null || gate)) {
             StartView v = new StartView(this);
             addContentView(v, new ViewGroup.LayoutParams(-1, -1));
-            if (setup != null || gate) v.ready();
-            else start = v;
+            v.ready();
         }
         if (setup != null) main.postDelayed(() -> {
             if (!isDestroyed()) Updates.look(this);
@@ -214,6 +215,7 @@ public final class MainActivity extends PanelActivity {
 
     /** The phone's checks, before anything is downloaded: only a pass saves the way on to setup. */
     private void showRequirements() {
+        setupOrientation();
         setup = null;
         panel = null;
         bar = null;
@@ -239,6 +241,7 @@ public final class MainActivity extends PanelActivity {
 
     /** Takes over the install there is, or begins the one just made. When it is done, the desktop opens by itself. */
     private void attachSetup(Setup s, boolean reimport) {
+        setupOrientation();
         setup = s;
         panel = null;
         bar = null;
@@ -265,8 +268,42 @@ public final class MainActivity extends PanelActivity {
 
     // ---- The desktop ----
 
+    /** Setup is always upright; Windows takes the orientation chosen in Display. */
+    private void setupOrientation() {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+    }
+
+    /** Whether the app's chosen dark or light mode is not the one this activity was built with. */
+    private boolean themeNeedsRestart() {
+        int mode = getSharedPreferences("app", MODE_PRIVATE).getInt(PREF_THEME, UiModeManager.MODE_NIGHT_AUTO);
+        int system = getApplicationContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        int wanted = mode == UiModeManager.MODE_NIGHT_YES ? Configuration.UI_MODE_NIGHT_YES
+                : mode == UiModeManager.MODE_NIGHT_NO ? Configuration.UI_MODE_NIGHT_NO : system;
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != wanted;
+    }
+
     private void showDesktop() {
+        // Before Android 12 the chosen app theme only takes effect after the activity is made again.
+        if (Build.VERSION.SDK_INT < 31 && themeNeedsRestart()) {
+            Older.theme(this, getSharedPreferences("app", MODE_PRIVATE).getInt(PREF_THEME, UiModeManager.MODE_NIGHT_AUTO));
+            return;
+        }
+        turn();
         showPanel();
+        // Windows is about to start: keep the heart over its black screen until the first desktop frame is there.
+        if (!session.running()) {
+            seen = false;
+            firstFrame = 0;
+            if (start == null) {
+                StartView v = new StartView(this);
+                addContentView(v, new ViewGroup.LayoutParams(-1, -1));
+                start = v;
+            }
+        }
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            panel.setAlpha(0f);
+            panel.animate().alpha(1f).setDuration(420).setInterpolator(new DecelerateInterpolator()).start();
+        }
         panel.typingHeight(typingHeight());
         makeBar();
         ProgramActivity.offerApps(this);
@@ -311,38 +348,36 @@ public final class MainActivity extends PanelActivity {
     }
 
     @Override
-    protected void fillBar() {
-        barTile(R.string.bar_programs, R.drawable.ic_menu_programs, () -> Programs.show(this, session.kernel.root()));
-        if (keyboardControls()) barTile(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, () -> panel.toggleKeyboard());
-        if (mouseControls()) barTile(R.string.bar_mouse, R.drawable.ic_menu_mouse, this::toggleMouseMode);
-        barTile(R.string.bar_display, R.drawable.ic_menu_display, this::showDisplaySettings);
-        externalTile = barTile(R.string.bar_external, R.drawable.ic_menu_external, this::onSwitchDisplayPressed);
-        addAwakeButton();
-        barTile(R.string.help, R.drawable.ic_menu_help, () -> Help.show(this));
+    protected void addDesktopItems() {
+        barButton(R.string.bar_programs, R.drawable.ic_menu_programs, () -> Programs.show(this, session.kernel.root()));
+        if (keyboardControls()) barButton(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, this::toggleKeyboardEntry);
+        if (mouseControls()) barButton(R.string.bar_mouse, R.drawable.ic_menu_mouse, this::toggleMouseMode);
+        barButton(R.string.bar_display, R.drawable.ic_menu_display, this::showDisplaySettings);
+        externalTile = barButton(R.string.bar_external, R.drawable.ic_menu_external, this::onSwitchDisplayPressed);
         matchExternalTile();
-
-        addControlSwitches();
-        addKeyboardSwitches();
-        if (keyboardControls()) barButton(R.string.keyboard_layouts, R.drawable.ic_menu_keyboard, () -> KeyboardLayouts.show(this));
-        addScreenKeysButton();
-        addDockButton();
         barButton(R.string.bar_own_window, R.drawable.ic_menu_window, this::popOut);
         barButton(R.string.bar_shortcut, R.drawable.ic_menu_home, () -> {
             Session.Window w = session.frontWindow();
             if (w == null) Toast.makeText(this, R.string.no_window, Toast.LENGTH_SHORT).show();
             else ProgramActivity.makeShortcut(this, w);
         });
-        barButton(R.string.bar_start_home, R.drawable.ic_menu_programs, () -> ProgramActivity.pinApps(this));
         addStartSwitch();
-        View storage = barButton(R.string.bar_storage, R.drawable.ic_menu_storage, this::askForStorage);
-        storage.setVisibility(Older.mayUseFiles(this) ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    protected void addSystemItems() {
+        barButton(R.string.bar_start_home, R.drawable.ic_menu_programs, () -> ProgramActivity.pinApps(this));
+        View files = barButton(R.string.bar_storage, R.drawable.ic_menu_storage, this::askForStorage);
+        files.setVisibility(Older.mayUseFiles(this) ? View.GONE : View.VISIBLE);
         barButton(R.string.bar_features, R.drawable.ic_menu_features, () -> Services.show(this));
         if (Programs32.missing(session.kernel)) barButton(R.string.bar_32, R.drawable.ic_menu_chip, () -> Programs32.show(this));
         usbLine = barButton(R.string.bar_usb_optical, R.drawable.ic_menu_features, this::connectUsbOptical);
-        addCaptureButton();
+    }
+
+    @Override
+    protected void addMaintenanceItems() {
         if (Language.canChoose()) barButton(R.string.language_app, R.drawable.ic_menu_language, () -> Language.choose(this));
         barButton(R.string.bar_clean, R.drawable.ic_menu_clean, () -> Cleanup.show(this));
-        barButton(R.string.bar_log, R.drawable.ic_menu_log, this::showLog);
         barButton(R.string.bar_again, R.drawable.ic_menu_again, () -> showSetup(false, true));
         updateLine = barButton(R.string.about_updates, R.drawable.ic_menu_update, () -> Updates.lookNow(this));
         barButton(R.string.about, R.drawable.ic_menu_about, () -> About.show(this))
@@ -1215,12 +1250,13 @@ public final class MainActivity extends PanelActivity {
                             .putBoolean("display_stretch", stretchBox.isChecked())
                             .putInt(PREF_THEME, mode)
                             .putInt(profile + PREF_SHAPE, shapes.getCheckedRadioButtonId() - 1)
-                            .putBoolean(PREF_ZOOM, zoomBox.isChecked())
-                            .putBoolean(PREF_THREE_FINGER_MENU, threeFingerMenuBox.isChecked())
                             .putInt("lies", ways.getCheckedRadioButtonId() - 1)
                             .putInt(profile + TYPING_HEIGHT, heightChoice[0])
                             .putBoolean("stay clear", clearBox.isChecked())
                             .apply();
+                    Controls c = Controls.of(this);
+                    c.setZoom(zoomBox.isChecked());
+                    c.setThreeFingerMenu(threeFingerMenuBox.isChecked());
                     boolean autoExt = autoExternalBox.isChecked();
                     ExternalOutput.setAutoEnabled(this, autoExt);
                     ExternalOutput.setFillEnabled(this, fillExternalBox.isChecked());

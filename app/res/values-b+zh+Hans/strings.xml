@@ -28,6 +28,26 @@
     <string name="agree_first">请先接受条款。</string>
     <string name="agree_read">查看条款</string>
 
+    <string name="setup_look_title">按你的方式设置</string>
+    <string name="setup_look_about">首次启动 Windows 的几个选择。主题之后可在“显示”中更改。</string>
+    <string name="setup_opt_title">首次启动精简</string>
+    <string name="setup_opt_on">首次启动时优化 Windows</string>
+    <string name="setup_opt_on_about">仅在 Windows 第一次启动时运行一次，之后的启动不会改动。</string>
+    <string name="setup_opt_bloat">移除臃肿软件和内置应用</string>
+    <string name="setup_opt_services">关闭后台服务和遥测</string>
+    <string name="setup_opt_visuals">更轻的视觉效果和更快响应</string>
+    <string name="setup_opt_note">修改注册表，禁用不需要的服务和计划任务，并移除内置应用。</string>
+    <string name="setup_wallpaper_title">壁纸</string>
+    <string name="setup_wallpaper_nativent">NativeNT 单色</string>
+    <string name="setup_wallpaper_nativent_about">深色极简，适合 OLED 屏幕。</string>
+    <string name="setup_wallpaper_windows">Windows 11 默认</string>
+    <string name="setup_wallpaper_windows_about">Windows 自带的明亮微软壁纸。</string>
+    <string name="setup_theme_title">主题</string>
+    <string name="setup_theme_follow">跟随手机</string>
+    <string name="setup_theme_dark">深色</string>
+    <string name="setup_theme_light">浅色</string>
+    <string name="setup_theme_note">NativeNT 和 Windows 使用相同的深色或浅色主题。</string>
+
     <string name="get_title">获取 Windows 11</string>
     <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 NativeNT 支持的版本。</string>
     <string name="get_change">更改语言</string>
@@ -101,6 +121,11 @@
     <string name="awake_on">NativeNT 打开时屏幕保持常亮。</string>
     <string name="awake_off">屏幕按 Android 的设置关闭；视频播放器等程序需要时仍保持常亮。</string>
     <string name="bar_keyboard">键盘</string>
+    <string name="group_controls">控制</string>
+    <string name="group_desktop">桌面</string>
+    <string name="group_system">系统</string>
+    <string name="group_maintenance">维护</string>
+    <string name="mouse_pad">鼠标与触控板</string>
     <string name="keyboard_layouts">更多 Windows 键盘</string>
     <string name="keyboard_ctrl_shift">Ctrl+Shift 切换键盘：右 Shift 下一个，左 Shift 上一个</string>
     <string name="keyboard_layouts_restart">重启 Windows 前请先保存。Alt+Shift 切换语言。和 Windows 上一样，Ctrl+右 Shift 切到下一个键盘，Ctrl+左 Shift 切到上一个。</string>
@@ -110,6 +135,8 @@
     <string name="keyboard_back_on">现在返回键用来打开键盘。离开 NativeNT 请按主屏幕键。</string>
     <string name="controls_keyboard">键盘控制</string>
     <string name="controls_mouse">鼠标控制</string>
+    <string name="controls_reset">重置触控设置</string>
+    <string name="controls_reset_done">触控设置已恢复默认值</string>
     <string name="screen_keys">屏幕上的按键</string>
     <string name="screen_keys_place">摆放</string>
     <string name="screen_keys_hide">隐藏</string>
@@ -210,7 +237,7 @@
     <string name="gpu_next_start">下次启动 Windows 时生效</string>
     <string name="help_updates">检查新版本（当前 %1$s）</string>
     <string name="help_touch">如何用触摸操作</string>
-    <string name="help_touch_body">像在 Windows 上一样触摸桌面：轻点即单击，长按或双指轻点为右键，长按后移动为拖动，双指滚动和缩放，三指切换窗口或显示桌面，四指贴靠或调整窗口大小。三指轻点打开开始菜单，四指轻点打开通知。\n\n轻点文本框会打开 NativeNT 内置的 PC 键盘；轻点 Ctrl、Shift 或 Alt 可锁定到下一个按键。拖动键盘顶栏可移动它，或选择 IME 使用 Android 键盘。菜单中的鼠标会把屏幕变成带大按钮的触控板。\n\n剪贴板与 Android 共享。大学学习时，可在菜单打开获取程序来安装 Microsoft Office；安装期间请让 NativeNT 保持在前台。</string>
+    <string name="help_touch_body">像在 Windows 上一样触摸桌面：轻点即单击，长按或双指轻点为右键，长按后移动为拖动，双指滚动和缩放，三指切换窗口或显示桌面，四指贴靠或调整窗口大小。三指轻点打开开始菜单，四指轻点打开通知。\n\n轻点文本框会打开 NativeNT 内置的 PC 键盘；轻点 Ctrl、Shift 或 Alt 可锁定到下一个按键。拖动键盘顶栏可移动它，点按语音可向 Windows 口述输入，再点一下即可停止；或选择 IME 使用 Android 键盘。菜单中的鼠标会把屏幕变成带大按钮的触控板。\n\n剪贴板与 Android 共享。大学学习时，可在菜单打开获取程序来安装 Microsoft Office；安装期间请让 NativeNT 保持在前台。</string>
     <string name="report_title">请先查看，再发送</string>
     <string name="report_github">保存并打开 GitHub</string>
     <string name="report_share">分享</string>
@@ -247,7 +274,7 @@
     <string name="program_office">编写文档、电子表格和演示文稿</string>
     <string name="program_office_title">Microsoft Office LTSC 2021</string>
     <string name="program_office_size">约 4.5 GB 下载</string>
-    <string name="program_office_about">从微软服务器在 Windows 中安装 Word、Excel 和 PowerPoint 并激活。需要已添加 32 位程序支持的官方 Windows 11 镜像、C: 盘约 10 GB 可用空间，以及 15–20 分钟。运行期间请保持 NativeNT 在前台。</string>
+    <string name="program_office_about">从微软服务器在 Windows 中安装 Word、Excel 和 PowerPoint 并激活。需要先添加 32 位程序支持、C: 盘约 10 GB 可用空间，以及 15–20 分钟。运行期间请保持 NativeNT 在前台。</string>
     <string name="program_office_32">Microsoft Office 需要此 Windows 支持 32 位程序。请先添加支持，然后重新运行 Office 安装程序。</string>
     <string name="program_office_missing">缺少 Office 安装文件。请更新或重新安装 NativeNT，然后再试。</string>
     <string name="programs_basics">基本程序</string>
@@ -294,7 +321,7 @@
 
     <string name="bar_32">32 位程序</string>
     <string name="add32_here">Windows 现在也能运行 32 位程序了。所需的文件就在手机上的 Windows 安装文件里，会占用 %1$s 空间。</string>
-    <string name="add32_download">Windows 现在也能运行 32 位程序了。需要从微软的服务器下载 %1$s，安装后占用 %2$s 空间。期间可以继续使用 Windows。</string>
+    <string name="add32_download">Windows 现在也能运行 32 位程序了。需要从 Windows 镜像中获取 %1$s，安装后占用 %2$s 空间。期间可以继续使用 Windows。</string>
     <string name="add32_add">添加</string>
     <string name="add32_begins">正在添加 32 位程序所需的文件，您可以继续使用 Windows。</string>
     <string name="add32_done">现在可以运行 32 位程序了。</string>
@@ -373,7 +400,7 @@
     <string name="choice_tiny_about">NTDEV 制作的 Windows 11 专业版 25H2 精简社区版。仅英语，5.6 GB，不含 Edge，内置应用更少。</string>
     <string name="choice_pick">选择</string>
     <string name="agree_windows_tiny">Tiny11 是 NTDEV 修改的面向 Arm 的 Windows 11 专业版，并非来自微软。它不包含在本应用中。</string>
-    <string name="agree_lite_tiny">精简安装：文件资源管理器、命令提示符、PowerShell、任务管理器、注册表编辑器、控制面板和字符映射表。不包含 32 位 (x86) 程序。</string>
+    <string name="agree_lite_tiny">精简安装：文件资源管理器、命令提示符、PowerShell、任务管理器、注册表编辑器、控制面板和字符映射表。不包含 32 位 (x86) 程序；32 位部分可稍后添加。</string>
     <string name="get_title_tiny">获取 Tiny11</string>
     <string name="get_about_tiny">面向 Arm 的 Tiny11 %1$s，%2$s。Windows 11 专业版的社区精简版，并非来自微软。</string>
     <string name="get_download_tiny">从 archive.org 下载</string>
@@ -390,7 +417,16 @@
     <string name="soft_split">分体</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">键盘大小</string>
+    <string name="soft_voice">语音</string>
+    <string name="soft_collapse">收起到小条</string>
+    <string name="soft_hide">隐藏键盘</string>
+    <string name="voice_listening">正在听...</string>
+    <string name="voice_permission">请允许使用麦克风进行语音输入。</string>
+    <string name="voice_unavailable">此手机不支持语音输入。</string>
+    <string name="voice_network">语音输入需要网络或语音服务。</string>
+    <string name="voice_failed">语音输入已停止。点按“语音”重试。</string>
     <string name="keyboard_builtin">输入时使用内置 Windows 键盘</string>
+    <string name="keyboard_builtin_about">点击文本框时打开 NativeNT 的浮动电脑键盘。关闭后使用 Android 键盘。</string>
 
     <!-- 音量 -->
     <string name="bar_volume">音量</string>

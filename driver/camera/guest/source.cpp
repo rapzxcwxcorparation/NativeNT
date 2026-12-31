@@ -53,7 +53,7 @@ void cam_log(const wchar_t* text, HRESULT hr = S_OK, bool with_hr = false) {
 
 class PntCameraSource;
 
-class PntCameraStream final : public Object<IMFMediaStream2, IKsControl> {
+class PntCameraStream final : public Object<IMFMediaStream2, IKsControl, IMFGetService> {
 public:
     explicit PntCameraStream(PntCameraSource* source) : source_(source) { InitializeCriticalSection(&lock_); }
     ~PntCameraStream() override {
@@ -94,7 +94,18 @@ public:
         if (IsEqualIID(id, __uuidof(IMFMediaStream))) return static_cast<IMFMediaStream*>(this);
         if (IsEqualIID(id, __uuidof(IMFMediaEventGenerator))) return static_cast<IMFMediaEventGenerator*>(this);
         if (IsEqualIID(id, __uuidof(IKsControl))) return static_cast<IKsControl*>(this);
+        if (IsEqualIID(id, __uuidof(IMFGetService))) return static_cast<IMFGetService*>(this);
         return nullptr;
+    }
+
+    // IMFGetService
+    HRESULT STDMETHODCALLTYPE GetService(REFGUID service, REFIID iid, LPVOID* out) override {
+        if (!out) return E_POINTER;
+        *out = nullptr;
+        if ((IsEqualGUID(service, GUID_NULL) || IsEqualGUID(service, __uuidof(IKsControl))) &&
+            IsEqualIID(iid, __uuidof(IKsControl)))
+            return QueryInterface(iid, out);
+        return MF_E_UNSUPPORTED_SERVICE;
     }
 
     void detach_source() { source_ = nullptr; }
@@ -115,7 +126,8 @@ public:
             fallback_logged_ = false;
             HRESULT opened = ensure_device_locked();
             if (SUCCEEDED(opened)) {
-                camera::StartRequest ask{kFrameWidth, kFrameHeight, 1, 0};  // front camera
+                refresh_status_locked();
+                camera::StartRequest ask{kFrameWidth, kFrameHeight, front_ ? 1u : 0u, torch_ ? 1u : 0u};
                 DWORD got = 0;
                 if (!DeviceIoControl(device_, camera::kStart, &ask, sizeof ask, nullptr, 0, &got, nullptr))
                     cam_log(L"camera Start ioctl failed", HRESULT_FROM_WIN32(GetLastError()), true);
@@ -128,6 +140,15 @@ public:
             close_device_locked();
         }
         LeaveCriticalSection(&lock_);
+    }
+
+    // Extended camera controls: Windows programs set the phone's flash through these, and the
+    // source reports which side is in use and whether it has a flash at all.
+    HRESULT flash_property(PKSPROPERTY property, LPVOID data, ULONG length, ULONG* written) {
+        EnterCriticalSection(&lock_);
+        const HRESULT hr = flash_property_locked(property, data, length, written);
+        LeaveCriticalSection(&lock_);
+        return hr;
     }
 
     HRESULT fire_started(const PROPVARIANT* position) {
@@ -176,6 +197,10 @@ public:
             return MF_E_MEDIA_SOURCE_WRONGSTATE;
         }
         HRESULT hr = S_OK;
+        if (++status_poll_ >= 10) {
+            status_poll_ = 0;
+            refresh_status_locked();
+        }
         // The first request goes out at once with a black frame: the pipeline should not wait for the
         // phone's camera to wake up before it has a sample. Later requests wait for a new frame.
         if (delivered_) {
@@ -215,9 +240,9 @@ public:
         return S_OK;
     }
 
-    // IKsControl: the source has no kernel streaming properties.
-    HRESULT STDMETHODCALLTYPE KsProperty(PKSPROPERTY, ULONG, LPVOID, ULONG, ULONG*) override {
-        return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
+    // IKsControl
+    HRESULT STDMETHODCALLTYPE KsProperty(PKSPROPERTY property, ULONG, LPVOID data, ULONG length, ULONG* written) override {
+        return flash_property(property, data, length, written);
     }
     HRESULT STDMETHODCALLTYPE KsMethod(PKSMETHOD, ULONG, LPVOID, ULONG, ULONG*) override {
         return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
@@ -280,6 +305,91 @@ private:
         DeviceIoControl(device_, camera::kStop, nullptr, 0, nullptr, 0, &got, nullptr);
         CloseHandle(device_);
         device_ = INVALID_HANDLE_VALUE;
+        torch_ = false;
+    }
+
+    void refresh_status_locked() {
+        if (device_ == INVALID_HANDLE_VALUE) return;
+        camera::Status st{};
+        DWORD got = 0;
+        if (DeviceIoControl(device_, camera::kStatus, nullptr, 0, &st, sizeof st, &got, nullptr) && got >= sizeof st) {
+            front_ = st.want_front != 0;
+            torch_ = st.want_torch != 0;
+            flash_ = st.torch_available != 0;
+            sides_ = st.sides;
+        }
+    }
+
+    void configure_torch_locked(bool on) {
+        if (device_ == INVALID_HANDLE_VALUE) {
+            torch_ = on;
+            return;
+        }
+        camera::Status st{};
+        DWORD got = 0;
+        uint32_t front = front_ ? 1u : 0u;
+        if (DeviceIoControl(device_, camera::kStatus, nullptr, 0, &st, sizeof st, &got, nullptr) && got >= sizeof st) {
+            front = st.want_front;
+            sides_ = st.sides;
+            flash_ = st.torch_available != 0;
+        }
+        camera::ConfigureRequest cfg{front, on ? 1u : 0u};
+        if (DeviceIoControl(device_, camera::kConfigure, &cfg, sizeof cfg, nullptr, 0, &got, nullptr))
+            torch_ = on && flash_;
+    }
+
+    HRESULT flash_property_locked(PKSPROPERTY property, LPVOID data, ULONG length, ULONG* written) {
+        if (!property || !written) return E_POINTER;
+        *written = 0;
+        if (!IsEqualGUID(property->Set, PNT_KSPROPERTYSETID_ExtendedCameraControl)) return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
+        const bool torchProp = property->Id == PNT_KSPROPERTY_CAMERACONTROL_EXTENDED_TORCHMODE;
+        const bool flashProp = property->Id == PNT_KSPROPERTY_CAMERACONTROL_EXTENDED_FLASHMODE;
+        if (!torchProp && !flashProp) return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
+        if (SUCCEEDED(ensure_device_locked())) refresh_status_locked();
+        const bool known = sides_ != 0;
+        const bool hasFlash = flash_ || !known;
+        const ULONGLONG capability = hasFlash ? (torchProp ? PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON : PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON) : 0;
+        const ULONGLONG onFlag = torchProp ? PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON : PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON;
+        auto fill = [&](void* dst, ULONG bytes) {
+            if (!dst || bytes < sizeof(PntExtendedPropHeader)) return;
+            PntExtendedProp out{};
+            out.Header.Version = 1;
+            out.Header.PinId = PNT_KSCAMERA_EXTENDEDPROP_FILTERSCOPE;
+            out.Header.Size = sizeof(PntExtendedProp);
+            out.Header.Result = 0;
+            out.Header.Flags = torch_ && hasFlash ? onFlag : 0;
+            out.Header.Capability = capability;
+            memcpy(dst, &out, bytes < sizeof out ? bytes : sizeof out);
+        };
+        if (property->Flags & KSPROPERTY_TYPE_GET) {
+            if (!data || length < sizeof(PntExtendedProp)) return HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+            fill(data, length);
+            *written = sizeof(PntExtendedProp);
+            return S_OK;
+        }
+        if (property->Flags & KSPROPERTY_TYPE_SET) {
+            if (!data || length < sizeof(PntExtendedPropHeader)) return E_INVALIDARG;
+            PntExtendedPropHeader in{};
+            memcpy(&in, data, sizeof in);
+            bool on;
+            if (torchProp) {
+                on = (in.Flags & (PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON | PNT_KSCAMERA_EXTENDEDPROP_VIDEOTORCH_ON_ADJUSTABLEPOWER)) != 0;
+            } else {
+                on = (in.Flags & (PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON | PNT_KSCAMERA_EXTENDEDPROP_FLASH_ON_ADJUSTABLEPOWER)) != 0;
+            }
+            configure_torch_locked(on && hasFlash);
+            fill(data, length);
+            if (length >= sizeof(PntExtendedProp)) *written = sizeof(PntExtendedProp);
+            else *written = sizeof(PntExtendedPropHeader);
+            return S_OK;
+        }
+        if (property->Flags & KSPROPERTY_TYPE_BASICSUPPORT) {
+            if (!data || length < sizeof(ULONG)) return HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+            *reinterpret_cast<ULONG*>(data) = KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_SET;
+            *written = sizeof(ULONG);
+            return S_OK;
+        }
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
     }
 
     // Takes the newest frame from the device, if one is there within the device's short wait. A 720p
@@ -445,6 +555,11 @@ private:
     bool device_frame_ = false;  // io_ holds the newest 720p frame
     bool read_failed_ = false;
     bool fallback_logged_ = false;
+    bool front_ = true;
+    bool torch_ = false;
+    bool flash_ = false;
+    uint32_t sides_ = 0;
+    int status_poll_ = 0;
     uint32_t last_seq_ = 0;
     uint32_t map_sw_ = 0, map_sh_ = 0;
     std::vector<uint16_t> xmap_, ymap_, cxmap_, cymap_;
@@ -726,15 +841,19 @@ public:
     }
 
     // IMFGetService
-    HRESULT STDMETHODCALLTYPE GetService(REFGUID, REFIID, LPVOID* out) override {
+    HRESULT STDMETHODCALLTYPE GetService(REFGUID service, REFIID iid, LPVOID* out) override {
         if (!out) return E_POINTER;
         *out = nullptr;
+        if ((IsEqualGUID(service, GUID_NULL) || IsEqualGUID(service, __uuidof(IKsControl))) &&
+            IsEqualIID(iid, __uuidof(IKsControl)))
+            return QueryInterface(iid, out);
         return MF_E_UNSUPPORTED_SERVICE;
     }
 
-    // IKsControl
-    HRESULT STDMETHODCALLTYPE KsProperty(PKSPROPERTY, ULONG, LPVOID, ULONG, ULONG*) override {
-        return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
+    // IKsControl: the pipeline routes camera controls through the source as well as the stream.
+    HRESULT STDMETHODCALLTYPE KsProperty(PKSPROPERTY property, ULONG, LPVOID data, ULONG length, ULONG* written) override {
+        if (!stream_) return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
+        return stream_->flash_property(property, data, length, written);
     }
     HRESULT STDMETHODCALLTYPE KsMethod(PKSMETHOD, ULONG, LPVOID, ULONG, ULONG*) override {
         return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);

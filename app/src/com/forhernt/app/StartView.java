@@ -6,36 +6,45 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
 /**
- * What is seen while the app starts: NativeNT's white heart with the prompt cut out of it on a black ground.
- * It fades in once, rests without redrawing, and fades away when Windows is ready or the user touches it.
- *
- * The picture is a function of the time alone, in units of its own, the heart's middle at x = 200, y = 217.
+ * The app's opening: NativeNT's heart inside a fine instrument ring, the wordmark and a quiet loading line
+ * on pure black. It draws a fixed timeline with no allocations, rests once started and fades away when the
+ * desktop is there or the user touches it.
  */
 final class StartView extends View {
-    private static final float MIDDLE = 200, CENTER_Y = 217, SCALE = 3.5f;
-    /** The heart's middle in the icon's 108 units; the marks below are the same as ic_launcher_foreground.xml. */
-    private static final float ICON_X = 54, ICON_Y = 55.25f;
-    private static final float ENTER = 0.75f, SHINE_END = 1.2f, HOLD = 0.65f, FADE = 0.22f;
+    private static final float STILL = 1.30f, WORD_AT = 0.26f, WORD_END = 0.94f;
+    private static final float SHINE_START = 0.30f, SHINE_END = 1.28f;
+    private static final float READY_HOLD = 0.55f, FADE = 0.36f;
+    private static final float RING = 110f;
+    private static final String NAME = "NativeNT";
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint heartPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shimmerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint wordPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path heart = new Path(), light = new Path();
-    private final Shader fill = new LinearGradient(x(30), y(28), x(80), y(84), 0xFFFFFFFF, 0xFFBFBFBF, Shader.TileMode.CLAMP);
+    private final RectF ringRect = new RectF(-RING, -RING, RING, RING);
+    private final Shader fill = new LinearGradient(-86, -84, 86, 84, 0xFFFFFFFF, 0xFFB6B6B6, Shader.TileMode.CLAMP);
     private final boolean moves = ValueAnimator.areAnimatorsEnabled();
+
     private long since;        // when the first picture was drawn
     private boolean ready;
-    private float leaving = -1;  // since when, in seconds
+    private float leaving = -1;  // seconds on the timeline
 
     StartView(Context c) {
         super(c);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setBackgroundColor(0xFF000000);
+
         heart.setFillType(Path.FillType.EVEN_ODD);
         heart.moveTo(x(54), y(82));
         heart.cubicTo(x(54), y(82), x(24), y(65), x(24), y(45.5f));
@@ -45,7 +54,7 @@ final class StartView extends View {
         heart.cubicTo(x(76), y(28.5f), x(84), y(35.5f), x(84), y(45.5f));
         heart.cubicTo(x(84), y(65), x(54), y(82), x(54), y(82));
         heart.close();
-        // The prompt mark: a chevron and an underscore, cut out of the heart.
+        // The prompt mark: a chevron and an underscore cut out of the heart.
         heart.moveTo(x(44), y(50));
         heart.lineTo(x(52), y(56));
         heart.lineTo(x(44), y(62));
@@ -58,11 +67,26 @@ final class StartView extends View {
         heart.lineTo(x(64.5f), y(64.1f));
         heart.lineTo(x(55.5f), y(64.1f));
         heart.close();
-        light.moveTo(0, 70);
-        light.lineTo(42, 70);
-        light.lineTo(-10, 370);
-        light.lineTo(-52, 370);
+        // The shine that crosses the heart, in the same coordinates.
+        light.moveTo(-64, 98);
+        light.lineTo(-25, 98);
+        light.lineTo(40, -98);
+        light.lineTo(1, -98);
         light.close();
+
+        heartPaint.setShader(fill);
+        shimmerPaint.setColor(0xA6FFFFFF);
+        ringPaint.setStyle(Paint.Style.STROKE);
+        ringPaint.setStrokeWidth(1.05f);
+        ringPaint.setColor(0xFFFFFFFF);
+        wordPaint.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        wordPaint.setTextSize(17.5f);
+        wordPaint.setLetterSpacing(0.26f);
+        wordPaint.setColor(0xFFFFFFFF);
+        linePaint.setStyle(Paint.Style.STROKE);
+        linePaint.setStrokeWidth(1.4f);
+        linePaint.setStrokeCap(Paint.Cap.ROUND);
+        linePaint.setColor(0xFFFFFFFF);
     }
 
     /** What is behind this can be seen; from any thread. */
@@ -75,19 +99,17 @@ final class StartView extends View {
     }
 
     private static float x(float icon) {
-        return MIDDLE + (icon - ICON_X) * SCALE;
+        return (icon - 54f) * 3.2f;
     }
 
     private static float y(float icon) {
-        return CENTER_Y + (icon - ICON_Y) * SCALE;
+        return (icon - 55.25f) * 3.2f;
     }
 
-    /** How far t is from a to b, 0 to 1. */
     private static float part(float t, float a, float b) {
         return Math.max(0, Math.min(1, (t - a) / (b - a)));
     }
 
-    /** The same with a soft start and end. */
     private static float soft(float t, float a, float b) {
         float v = part(t, a, b);
         return v * v * (3 - 2 * v);
@@ -99,11 +121,12 @@ final class StartView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
-        if (e.getAction() == MotionEvent.ACTION_DOWN && leaving < 0) {
+        if (leaving >= 0) return false;
+        if (e.getAction() == MotionEvent.ACTION_DOWN) {
             if (since == 0) since = SystemClock.uptimeMillis();
-            leaving = seconds();
+            leaving = Math.min(seconds(), 0.9f);
+            invalidate();
         }
-        invalidate();
         return true;
     }
 
@@ -115,52 +138,98 @@ final class StartView extends View {
     protected void onDraw(Canvas canvas) {
         if (since == 0) since = SystemClock.uptimeMillis();
         float now = seconds();
-        if (leaving < 0 && ready && (now >= HOLD || !moves)) leaving = now;
+        if (leaving < 0 && ready && (now >= READY_HOLD || !moves)) leaving = now;
         if (leaving >= 0) {
             float gone = moves ? part(now, leaving, leaving + FADE) : 1;
             setAlpha(1 - gone);
             if (gone >= 1) {
                 setAlpha(0);
+                setVisibility(GONE);
                 post(() -> {
                     if (getParent() instanceof ViewGroup) ((ViewGroup) getParent()).removeView(this);
                 });
                 return;
             }
+            postInvalidateOnAnimation();
         }
+
         canvas.drawColor(0xFF000000);
-        float t = moves ? now : ENTER;
-        float unit = Math.min(getHeight() * .35f, getWidth() * .5f) / 270;
+        float t = moves ? now : STILL;
+        float unit = Math.min(getWidth(), getHeight()) / 560f;
+        float cx = getWidth() / 2f, cy = getHeight() / 2f;
         canvas.save();
-        canvas.translate(getWidth() / 2f, getHeight() / 2f);
+        if (leaving >= 0) {
+            float gone = moves ? part(now, leaving, leaving + FADE) : 1;
+            float s = 1f - 0.035f * gone * gone;
+            canvas.scale(s, s, cx, cy);
+        }
+        canvas.translate(cx, cy - 3f * unit);
         canvas.scale(unit, unit);
-        canvas.translate(-MIDDLE, -CENTER_Y);
-        drawHeart(canvas, t);
+
+        drawMark(canvas, t);
+        drawWord(canvas, t);
+        drawLine(canvas, t);
         canvas.restore();
-        if (leaving >= 0 || (moves && t < SHINE_END)) postInvalidateOnAnimation();
+
+        // Only the short opening moves; after it the screen rests until Windows is ready or it is touched.
+        if (leaving < 0 && moves && t < SHINE_END) postInvalidateOnAnimation();
     }
 
-    private void drawHeart(Canvas c, float t) {
-        float pop = soft(t, 0, 0.6f);
-        float arrived = 1 - (1 - pop) * (1 - pop) * (1 - pop);
-        c.save();
-        c.translate(MIDDLE, CENTER_Y - 24 * (1 - arrived));
-        float s = mix(1.06f, 1, arrived);
-        c.scale(s, s);
-        c.translate(-MIDDLE, -CENTER_Y);
-        paint.setShader(fill);
-        paint.setAlpha(Math.round(255 * soft(t, 0, ENTER)));
-        c.drawPath(heart, paint);
-        paint.setShader(null);
-        paint.setAlpha(255);
-        float shine = part(t, 0.35f, SHINE_END);
+    private void drawMark(Canvas canvas, float t) {
+        float arrived = soft(t, 0, 0.78f);
+        float alpha = soft(t, 0, 0.42f);
+        canvas.save();
+        canvas.translate(0, -28f);
+
+        // A thin instrument ring with two brighter arcs.
+        float rot = mix(-24, 8, arrived);
+        ringPaint.setAlpha(Math.round(42 * alpha));
+        canvas.drawCircle(0, 0, RING, ringPaint);
+        canvas.save();
+        canvas.rotate(rot);
+        ringPaint.setAlpha(Math.round(150 * alpha));
+        canvas.drawArc(ringRect, -52, 68, false, ringPaint);
+        ringPaint.setAlpha(Math.round(96 * alpha));
+        canvas.drawArc(ringRect, 142, 46, false, ringPaint);
+        canvas.restore();
+
+        // The heart rises and settles; a soft mirror shine passes over it.
+        float rise = 1 - arrived;
+        float scale = mix(0.84f, 1f, arrived);
+        canvas.translate(0, 26f * rise * rise * rise);
+        canvas.scale(scale, scale);
+        int heartAlpha = Math.round(255 * alpha);
+        heartPaint.setAlpha(heartAlpha);
+        canvas.drawPath(heart, heartPaint);
+        float shine = part(t, SHINE_START, SHINE_END);
         if (shine > 0 && shine < 1) {
-            c.save();
-            c.clipPath(heart);
-            c.translate(mix(70, 350, shine), 0);
-            paint.setColor(0x99FFFFFF);
-            c.drawPath(light, paint);
-            c.restore();
+            canvas.save();
+            canvas.clipPath(heart);
+            canvas.translate(mix(-190, 190, shine), 0);
+            shimmerPaint.setAlpha(Math.round(166 * (1 - Math.abs(shine * 2 - 1))));
+            canvas.drawPath(light, shimmerPaint);
+            canvas.restore();
         }
-        c.restore();
+        canvas.restore();
+    }
+
+    private void drawWord(Canvas canvas, float t) {
+        float a = soft(t, WORD_AT, WORD_END);
+        float rise = 1 - soft(t, WORD_AT, WORD_END);
+        wordPaint.setAlpha(Math.round(236 * a));
+        float width = wordPaint.measureText(NAME);
+        canvas.drawText(NAME, -width / 2f, 128f + 7f * rise * rise, wordPaint);
+    }
+
+    private void drawLine(Canvas canvas, float t) {
+        float a = soft(t, 0.40f, 1.05f);
+        float half = 54f;
+        linePaint.setAlpha(Math.round(36 * a));
+        canvas.drawLine(-half, 148f, half, 148f, linePaint);
+        float target = ready ? 1f : 0.74f;
+        float done = soft(t, 0.38f, 1.12f) * target;
+        if (done <= 0) return;
+        linePaint.setAlpha(Math.round(198 * a));
+        canvas.drawLine(-half, 148f, -half + 2f * half * done, 148f, linePaint);
     }
 }
