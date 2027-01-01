@@ -3,6 +3,16 @@
 This page is about phones and tablets. The keys, the clipboard and the files on a computer are on the pages for [Linux](linux.md#the-desktop) and
 [the Mac](macos.md#the-app), both in beta.
 
+## Permissions
+
+When NativeNT opens and any permission is missing, a checklist comes first, before setup or the Windows desktop. It has
+four items: **Camera**, **Microphone**, **Notifications** and **Phone files**. Tap an item to allow it in Android; **Allow
+all** asks for everything still missing, and Phone files opens Android's all-files page on Android 11 and later. A box is
+ticked only once Android really allows it, and **Next** turns on when all four are allowed. If a permission is revoked
+later in Android Settings, the checklist comes back the next time NativeNT returns to the front. The items say what each
+permission is used for: the phone's camera in Windows programs, recording and voice typing, the notice that keeps Windows
+running, and the phone's storage as drive D:.
+
 ## Touch
 
 | You do | Windows gets |
@@ -28,7 +38,7 @@ top all of it. Dragged away, it has its size back.
 
 When you tap where text goes, in Edge too, the **built-in Windows keyboard** comes up instead of Android's. It is a 75% PC
 keyboard of 84 keys drawn by NativeNT itself: Esc and F1–F12, the number row, the modifiers on both sides, the arrow keys and the
-navigation cluster. It is compact and translucent, floats over the desktop without reserving any screen space, starts at 82% width
+navigation cluster. By default it is compact and translucent, floats over the desktop without reserving any screen space, starts at 82% width
 near the bottom, and stays clear of the camera cutout when you drag it to the top or sides: drag its slim header to move it
 anywhere. The *Full / Split* chip switches between one
 board and two halves for two thumbs; the percentage chip (for example *100%*) opens a slider from 50% to 100% of the screen width so
@@ -37,6 +47,12 @@ folds the keyboard into a small draggable pill with its name, and a tap on the p
 *IME* puts it away and opens Android's own keyboard for languages that need one; the × chip hides it. Modifiers stay held while a
 finger rests on them and latch for the next key when tapped. Its colours follow the theme of the app.
 
+The **Separate keyboard screen** item in the keyboard's *…* menu (or the switch in **Controls → Keyboard**) puts the keyboard in
+its own pane below Windows instead of floating over the desktop. The screen is then divided in two: the Windows desktop gets its
+own area above and keeps its full resolution, fitted there with the chosen screen mode (Fit, Full screen, Stretch or 1:1), while the
+keyboard fills the lower pane, with no dragging or folding. Closing the keyboard gives the whole screen back to Windows; choose
+*Floating keyboard* in the same menu to return to the movable translucent keyboard.
+
 The *Voice* chip in the header types by speaking: tap it, allow the microphone on the first use, and what you say goes into
 Windows as typed text with a space between phrases. The header shows what is being heard. It keeps listening until you tap
 the stop chip (■), fold, hide or close the keyboard, or leave the app. Android's speech service does the listening and
@@ -44,7 +60,8 @@ decides the language; Windows needs no microphone for this, and depending on the
 connection.
 
 *Built-in Windows keyboard for typing* in **Controls → Keyboard** turns the automatic switch to the built-in keyboard on or off; off brings back
-Android's keyboard when you tap a text field. Android's Back closes either keyboard. The same page has two other ways to open the
+Android's keyboard when you tap a text field. *Keyboard on its own screen* on the same page chooses the separated two-pane layout
+(the same as the keyboard menu's *Separate keyboard screen*). Android's Back closes either keyboard. The same page has two other ways to open the
 Android keyboard: *Keyboard button on the screen*, a button that can be drawn to where you like it, and *Android's Back opens the
 keyboard*. With the latter, Android's Home leaves NativeNT. If Back is a swipe on your phone, Android takes the first one to show its
 bars, and the second opens the keyboard. With a keyboard connected, Back leaves NativeNT as before.
@@ -119,8 +136,12 @@ Shaking works where Android can make the controller shake. Older games that only
 
 - *How the desktop lies*: in landscape, in portrait, or as the phone is held;
 - *Shape of the desktop*: as the screen, or 16:9, 16:10 or 4:3 as on a PC, with black bars beside it;
-- the resolution Windows draws in: a lower one makes slow phones and games faster, and is stretched to the screen. On phones Android
+- the resolution Windows draws in: a lower one makes slow phones and games faster, and is scaled to the screen. On phones Android
   marks as low-RAM, or with 4 GB of RAM or less, NativeNT starts at 75% and with *Zoom with two fingers* off unless you choose otherwise;
+- *Screen mode*: *Fit* keeps the whole desktop with black bars when the shapes differ; *Full screen* fills the screen and cuts
+  the edges; *Stretch* fills the screen and widens shapes; *1:1* maps one Windows pixel to one screen pixel. It only changes
+  the picture on the phone and applies at once, without restarting Windows. With *Zoom with two fingers* on, drag with two
+  fingers (or three in Mouse mode) to pan when the picture is larger than the screen;
 - *Theme*, for the app, Start, the taskbar and the programs that ask Windows for it: as Android is, light or dark;
 - *Zoom with two fingers*: without it they only scroll;
 - *Three-finger tap opens menu*: opens NativeNT's menu instead of Start on a three-finger tap, off by default;
@@ -139,17 +160,33 @@ phone's own overall loudness.
 
 ## First start
 
-After the license, setup's **Make it yours** page holds the first-start choices:
+The OS choice page already has an **Optimize Windows brutally** box, on by default (shown as *Brutally optimize Windows on
+first start* on **Make it yours** with its parts). After the license, setup's **Make it yours** page holds the first-start
+choices:
 
-- **First-start trim:** *Speed up Windows on first start* is on by default, with switches for bloatware/apps, background
-  services and telemetry, and lighter visuals. The first time Windows starts, `ProgramData/NativeNT/firstboot.bat` runs
-  `firstboot.ps1` once, which reads the choices from `setup.ini`, calls `speedup.ps1`, logs to `firstboot.log` and applies the
-  wallpaper. `firstboot.done` marks the root as trimmed, so later starts are left alone. Installing Windows again clears the
-  marker and runs the trim once more for the fresh root.
-- **Wallpaper:** NativeNT monochrome (default) or Windows 11 default. The original `img0.jpg` is saved to
-  `ProgramData/NativeNT/wallpaper-windows.jpg` before the monochrome image replaces it, so either choice can be applied. On a
-  root upgraded from 0.5.8 or earlier, where `img0.jpg` was already replaced, NativeNT keeps another Microsoft wallpaper left in
-  `Windows\Web\Wallpaper`; if the image has none, the Windows choice falls back to monochrome.
+- **First-start trim:** *Brutally optimize Windows on first start* is on by default, with switches for bloatware/ads/apps,
+  heavy services/telemetry/background tasks, and lighter effects/faster input. The first time Windows starts,
+  `ProgramData/NativeNT/firstboot.bat` runs `firstboot.ps1` once, which reads the choices from `setup.ini`, calls
+  `speedup.ps1`, logs to `firstboot.log` and applies the wallpaper. `speedup.ps1` sets foreground and MMCSS game/audio
+  priority, turns off power throttling, Game DVR, background apps, Copilot, Recall, telemetry, consumer ads and suggestions,
+  disables unneeded services, diagnostics, telemetry, update and maintenance tasks, trims built-in bloatware, caps Defender's
+  scan CPU at 20 %, stops Store auto-updates, tunes TCP latency and clears temp caches. `firstboot.done` marks the root as
+  trimmed, so later starts are left alone. Installing Windows again clears the marker and runs the trim once more for the
+  fresh root.
+- **Wallpaper:** 15 choices. NativeNT monochrome is the default; 13 more dark monochrome designs follow (Ribbons, Tidal,
+  Ridges, Contour, Dunes, Halo, Lattice, Strata, Pulse, Mist, Shards, Orbits and Grain), and Windows 11 default is last. The
+  chosen design is applied at once by the shell and again by `firstboot.ps1`; the monochrome files live in
+  `ProgramData/NativeNT/wallpaper-<id>.jpg`. The original `img0.jpg` is saved to `ProgramData/NativeNT/wallpaper-windows.jpg`
+  before the monochrome image replaces it. On a root upgraded from 0.5.8 or earlier, where `img0.jpg` was already replaced,
+  NativeNT keeps another Microsoft wallpaper left in `Windows\Web\Wallpaper`; if the image has none, the Windows choice
+  falls back to monochrome.
+- **Programs for Tiny11:** a checklist shown when Tiny11 is the chosen image. LibreOffice (Writer, Calc, Impress) is ticked
+  by default, along with Google Chrome and 7-Zip; VLC, Notepad++ and Everything can be ticked too. On the first desktop start
+  `firstboot.ps1` hands the list to `firstboot-programs.ps1`, which downloads each from its maker, checks SHA-256, installs
+  it and puts desktop and Start shortcuts in place. LibreOffice is the native ARM64 MSI (about 362 MB) and is the Office
+  alternative that runs on Tiny11 without the 32-bit add-on or activation. The log is
+  `C:\ProgramData\NativeNT\programs.log`; keep NativeNT on screen until it shows the programs are installed. Stock Windows
+  shows no Tiny11 checklist and installs nothing by itself; use **Get programs** there.
 - **Theme:** *Follow phone* (default), *Dark* or *Light*, shared by NativeNT and Windows. It applies at once on Android 12 and
   later, or as the desktop opens on older versions, and can be changed later in **Desktop → Display**.
 
@@ -217,9 +254,18 @@ the app adds it from the Windows image, on Tiny11 too, or downloads it from Micr
 logs are in `C:\ProgramData\NativeNT\Office`. Running it again only repeats the activation or puts the shortcuts back. See
 [Microsoft Office](programs.md#microsoft-office).
 
-**Speed Up Windows.bat** on the desktop turns off animations, transparency, background apps, game recording and unused
-services and built-in apps that only cost memory on a phone. It does not touch files, programs or logins. The first-start
-trim in **Make it yours** runs the same script once automatically; the log is in `C:\ProgramData\NativeNT\firstboot.log`.
+For Tiny11 the *For college* section lists **LibreOffice** instead of Microsoft Office, because it runs natively on ARM64
+without the 32-bit add-on and needs no activation. **Get programs** on stock Windows lists both LibreOffice and Microsoft
+Office LTSC 2021. LibreOffice installs Writer, Calc and Impress from the native ARM64 MSI (about 362 MB, 15 minutes or so)
+and puts their shortcuts on the desktop and in Start. On Tiny11 the same choice can be made before the first start in
+**Make it yours**, under **Programs for Tiny11**; the first-start script installs the ticked programs in the background and
+logs to `C:\ProgramData\NativeNT\programs.log`.
+
+**Speed Up Windows.bat** on the desktop applies the same brutal trim as the first start: animations, transparency,
+background apps, Game DVR, power throttling, Copilot/Recall, telemetry, ads, unused services and diagnostic/maintenance
+tasks, built-in bloatware, Defender scan CPU cap, Store auto-updates and TCP latency. It does not touch files, programs or
+logins. The first-start trim in **Make it yours** runs the same script once automatically; the log is in
+`C:\ProgramData\NativeNT\firstboot.log`.
 
 ## Camera
 

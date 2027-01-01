@@ -22,11 +22,16 @@ The app contains no Windows files. It gets them from Microsoft.
 
 1. Download `NativeNT.apk` from the [NativeNT releases](https://github.com/rapzxcwxcorparation/NativeNT/releases/latest) and open it on the phone.
    Android asks first whether your browser may install apps.
-2. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
-   The app checks the phone first, as above.
-3. On **Make it yours**, pick the one-time first-start trim options, the wallpaper (NativeNT monochrome or Windows 11 default)
-   and the theme (follow phone, dark or light). The theme can be changed later in Display.
-4. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
+2. Allow NativeNT's four permissions on the checklist: Camera, Microphone, Notifications and Phone files. **Allow all**
+   asks for them in turn (Phone files opens Android's all-files page on Android 11 and later); **Next** turns on once every
+   box is ticked. The checklist comes back whenever a permission is missing again.
+3. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
+   The app checks the phone first, as above. The choice page also has **Optimize Windows brutally**, on by default.
+4. On **Make it yours**, pick the one-time first-start trim options, one of the 15 wallpapers (NativeNT monochrome, 13
+   more monochrome designs, or Windows 11 default) and the theme (follow phone, dark or light). With Tiny11, tick the
+   programs to install on first start: LibreOffice, Chrome, 7-Zip, VLC, Notepad++ and Everything. The theme can be changed
+   later in Display.
+5. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
    hash and installs it. Setup keeps running in the background while you use other apps, and a download that was interrupted goes on
    where it stopped. When it finishes, the Windows desktop opens straight away.
 
@@ -36,11 +41,14 @@ ISO in your phone's `Download/NativeNT` folder: save it there under the name the
 
 Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part of Windows. Both the official Microsoft image and
 Tiny11 can add it from the NativeNT menu (*32-bit programs*); the app takes the files from the Windows image (the Tiny11 ISO or
-Microsoft's server). LibreOffice (ARM64) installs on either.
+Microsoft's server). **LibreOffice** is the Office alternative built for Tiny11: its native ARM64 MSI needs no 32-bit add-on
+and no activation, installs from **Get programs** on either image, and can be ticked under **Programs for Tiny11** to install
+on the first desktop start. It provides Writer, Calc and Impress and opens Microsoft Office documents.
 
 The first start of the desktop takes longer, since Windows creates its accounts and runs the chosen first-start trim once
-(`C:\ProgramData\NativeNT\firstboot.log`). Windows keeps running with the screen off, and shows again over the lock screen when you
-wake the phone.
+(`C:\ProgramData\NativeNT\firstboot.log`). On Tiny11 the ticked programs are fetched and installed in the background, logging
+to `C:\ProgramData\NativeNT\programs.log`; keep NativeNT on screen until they finish. Windows keeps running with the screen off,
+and shows again over the lock screen when you wake the phone.
 
 ## Afterwards
 

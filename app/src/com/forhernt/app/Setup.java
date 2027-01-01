@@ -252,6 +252,14 @@ final class Setup {
                     remember(WindowsImage.TINY11);
                     show(Page.AGREE);
                 }));
+        LinearLayout trim = card();
+        CheckBox optimize = check(R.string.choice_opt, FirstBoot.optimize(app));
+        trim.addView(optimize);
+        TextView optAbout = text(string(R.string.choice_opt_about), 13, R.color.faint);
+        optAbout.setPadding(dp(30), 0, 0, 0);
+        trim.addView(optAbout);
+        optimize.setOnCheckedChangeListener((b, on) ->
+                FirstBoot.save(app, on, FirstBoot.bloat(app), FirstBoot.services(app), FirstBoot.visuals(app), FirstBoot.wallpaper(app)));
         if (reinstall && back != null) row(col, button(R.string.again_back, v -> back.run()));
     }
 
@@ -375,18 +383,24 @@ final class Setup {
         LinearLayout wallCard = card();
         wallCard.addView(section(R.string.setup_wallpaper_title));
         RadioGroup walls = new RadioGroup(activity);
-        RadioButton mono = radio(R.string.setup_wallpaper_nativent, 1);
-        RadioButton stockWall = radio(R.string.setup_wallpaper_windows, 2);
-        walls.addView(mono);
-        walls.addView(stockWall);
+        int[] wallLabels = {R.string.setup_wallpaper_nativent, R.string.setup_wallpaper_w02,
+                R.string.setup_wallpaper_w03, R.string.setup_wallpaper_w04, R.string.setup_wallpaper_w05,
+                R.string.setup_wallpaper_w06, R.string.setup_wallpaper_w07, R.string.setup_wallpaper_w08,
+                R.string.setup_wallpaper_w09, R.string.setup_wallpaper_w10, R.string.setup_wallpaper_w11,
+                R.string.setup_wallpaper_w12, R.string.setup_wallpaper_w13, R.string.setup_wallpaper_w14,
+                R.string.setup_wallpaper_windows};
+        for (int i = 0; i < wallLabels.length; i++) walls.addView(radio(wallLabels[i], i + 1));
         wallCard.addView(walls);
         TextView wallAbout = text("", 13, R.color.faint);
         wallAbout.setPadding(0, dp(2), 0, 0);
         wallCard.addView(wallAbout);
-        Runnable wallNote = () -> wallAbout.setText(string(walls.getCheckedRadioButtonId() == 2
-                ? R.string.setup_wallpaper_windows_about : R.string.setup_wallpaper_nativent_about));
+        Runnable wallNote = () -> wallAbout.setText(string(walls.getCheckedRadioButtonId() == wallLabels.length
+                ? R.string.setup_wallpaper_windows_about : R.string.setup_wallpaper_mono_about));
         walls.setOnCheckedChangeListener((g, id) -> wallNote.run());
-        walls.check(FirstBoot.WINDOWS.equals(FirstBoot.wallpaper(app)) ? 2 : 1);
+        String savedWall = FirstBoot.wallpaper(app);
+        int wallPick = 0;
+        for (int i = 0; i < FirstBoot.WALLPAPERS.length; i++) if (FirstBoot.WALLPAPERS[i].equals(savedWall)) wallPick = i;
+        walls.check(wallPick + 1);
         wallNote.run();
 
         LinearLayout look = card();
@@ -406,9 +420,41 @@ final class Setup {
         themeNote.setPadding(0, dp(2), 0, 0);
         look.addView(themeNote);
 
+        CheckBox[] picked = null;
+        if (image == WindowsImage.TINY11) {
+            LinearLayout prog = card();
+            prog.addView(section(R.string.setup_prog_title));
+            TextView progAbout = text(string(R.string.setup_prog_about), 13, R.color.faint);
+            progAbout.setPadding(0, 0, 0, dp(4));
+            prog.addView(progAbout);
+            int[] progLabels = {R.string.setup_prog_libre, R.string.setup_prog_chrome, R.string.setup_prog_7zip,
+                    R.string.setup_prog_vlc, R.string.setup_prog_npp, R.string.setup_prog_everything};
+            picked = new CheckBox[progLabels.length];
+            for (int i = 0; i < progLabels.length; i++) {
+                CheckBox b = check(progLabels[i], FirstBoot.hasProgram(app, FirstBoot.ALL_PROGRAMS[i]));
+                prog.addView(b);
+                picked[i] = b;
+            }
+            TextView progNote = text(string(R.string.setup_prog_note), 12, R.color.faint);
+            progNote.setPadding(0, dp(4), 0, 0);
+            prog.addView(progNote);
+        }
+        final CheckBox[] chosenPrograms = picked;
+
         row(col, mainButton(R.string.next, v -> {
-            String chosenWall = walls.getCheckedRadioButtonId() == 2 ? FirstBoot.WINDOWS : FirstBoot.NATIVENT;
+            int wallId = walls.getCheckedRadioButtonId();
+            String chosenWall = wallId >= 1 && wallId <= FirstBoot.WALLPAPERS.length
+                    ? FirstBoot.WALLPAPERS[wallId - 1] : FirstBoot.NATIVENT;
             FirstBoot.save(app, master.isChecked(), subs[0].isChecked(), subs[1].isChecked(), subs[2].isChecked(), chosenWall);
+            if (chosenPrograms != null) {
+                StringBuilder list = new StringBuilder();
+                for (int i = 0; i < chosenPrograms.length; i++) {
+                    if (!chosenPrograms[i].isChecked()) continue;
+                    if (list.length() > 0) list.append(',');
+                    list.append(FirstBoot.ALL_PROGRAMS[i]);
+                }
+                FirstBoot.savePrograms(app, list.toString());
+            }
             int checked = themes.getCheckedRadioButtonId();
             int chosen = modes[checked >= 1 && checked <= modes.length ? checked - 1 : 0];
             prefs.edit().putInt("theme", chosen).apply();

@@ -1,5 +1,5 @@
-# NativeNT: makes Windows 11 lighter on a phone.
-# Applies registry tweaks, turns off unneeded services, scheduled tasks and built-in bloatware.
+# NativeNT: makes Windows 11 lighter and faster on a phone.
+# Applies aggressive but safe registry tweaks, turns off unneeded services, scheduled tasks and built-in bloatware.
 # Run through "Speed Up Windows.bat" on the desktop, or by firstboot.ps1 on the first Windows start.
 
 param(
@@ -101,43 +101,93 @@ if ($Visuals) {
         'ExtendedUIHoverTime' = '0'
         'TaskbarDa' = '0'
         'EnableSnapAssistFlyout' = '0'
+        'SnapAssist' = '0'
     }
     Set-Many 'HKCU:\Control Panel\Desktop' @{
         'MinAnimate' = '0'
         'DragFullWindows' = '0'
         'MenuShowDelay' = '0'
         'MouseHoverTime' = '0'
-        'ForegroundLockTimeout' = '0'
     } 'String'
+    Set-Value 'HKCU:\Control Panel\Desktop' 'ForegroundLockTimeout' '0'
     Set-Value 'HKCU:\Control Panel\Desktop\WindowMetrics' 'MinAnimate' '0' 'String'
+    Set-Value 'HKCU:\Control Panel\Keyboard' 'KeyboardDelay' '0' 'String'
     Set-Value 'HKCU:\Software\Microsoft\Windows\DWM' 'EnableAeroPeek' '0'
+    Set-Value 'HKCU:\Software\Microsoft\Windows\DWM' 'AlwaysHibernateThumbnails' '0'
     Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize' 'StartupDelayInMSec' '0'
-    Say '  animations, transparency and hover delays off' 'DarkGray'
+    Say '  animations, transparency, hover and menu delays off' 'DarkGray'
 }
 
 if ($Services) {
     Step 'Responsiveness and memory'
     Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' '38'
-    Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'ClearPageFileAtShutdown' '0'
-    Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'LargeSystemCache' '0'
-    Set-Value 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'NetworkThrottlingIndex' '4294967295'
-    Set-Value 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'SystemResponsiveness' '0'
-    Set-Value 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'NoLazyMode' '1'
-    Say '  foreground priority on, network throttling off' 'DarkGray'
+    Set-Many 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' @{
+        'ClearPageFileAtShutdown' = '0'
+        'LargeSystemCache' = '0'
+        'DisablePagingExecutive' = '1'
+    }
+    Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' @{
+        'NetworkThrottlingIndex' = '4294967295'
+        'SystemResponsiveness' = '0'
+        'NoLazyMode' = '1'
+    }
+    Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' @{
+        'Affinity' = '0'
+        'Clock Rate' = '10000'
+        'GPU Priority' = '8'
+        'Priority' = '6'
+    }
+    Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' @{
+        'Background Only' = 'False'
+        'Scheduling Category' = 'High'
+        'SFIO Priority' = 'High'
+    } 'String'
+    Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio' @{
+        'Affinity' = '0'
+        'Clock Rate' = '10000'
+        'GPU Priority' = '8'
+        'Priority' = '6'
+    }
+    Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio' @{
+        'Background Only' = 'False'
+        'Scheduling Category' = 'High'
+        'SFIO Priority' = 'High'
+    } 'String'
+    Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling' 'PowerThrottlingOff' '1'
+    Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' 'HiberbootEnabled' '0'
+    Set-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' '2'
+    Say '  foreground priority, MMCSS games/audio, no power throttling' 'DarkGray'
 
     Step 'Background apps and Game DVR'
     Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' 'GlobalUserDisabled' '1'
     Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' 'BackgroundAppGlobalToggle' '0'
-    Set-Value 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' '0'
-    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' '0'
-    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' 'HistoricalCaptureEnabled' '0'
+    Set-Many 'HKCU:\System\GameConfigStore' @{
+        'GameDVR_Enabled' = '0'
+        'GameDVR_FSEBehaviorMode' = '2'
+        'GameDVR_FSEBehavior' = '2'
+        'GameDVR_HonorUserFSEBehaviorMode' = '1'
+        'GameDVR_DXGIHonorFSEWindowsCompatible' = '1'
+        'GameDVR_EFSEFeatureFlags' = '0'
+    }
+    Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' @{
+        'AppCaptureEnabled' = '0'
+        'HistoricalCaptureEnabled' = '0'
+    }
     Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' '0'
-    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'BackgroundModeEnabled' '0'
-    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'StartupBoostEnabled' '0'
+    Set-Many 'HKCU:\Software\Microsoft\GameBar' @{
+        'AutoGameModeEnabled' = '1'
+        'AllowAutoGameMode' = '1'
+        'UseNexusForGameBarEnabled' = '0'
+    }
+    Set-Many 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' @{
+        'BackgroundModeEnabled' = '0'
+        'StartupBoostEnabled' = '0'
+        'HideFirstRunExperience' = '1'
+    }
     Set-Value 'HKLM:\SOFTWARE\Policies\Google\Chrome' 'BackgroundModeEnabled' '0'
-    Say '  background apps, Game DVR and browser background work off' 'DarkGray'
+    Say '  background apps, Game DVR, fullscreen optimizations and browser background work off' 'DarkGray'
 
-    Step 'Telemetry and privacy'
+    Step 'Telemetry, privacy and AI'
     Set-Many 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' @{
         'AllowTelemetry' = '0'
         'AllowDeviceNameInTelemetry' = '0'
@@ -145,10 +195,12 @@ if ($Services) {
         'DisableOneSettingsDownloads' = '1'
         'LimitDiagnosticLogCollection' = '1'
         'LimitDumpCollection' = '1'
+        'DoNotShowFeedbackNotifications' = '1'
     }
     Set-Many 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' @{
         'AllowTelemetry' = '0'
         'AllowTelemetry_1' = '0'
+        'AllowTelemetry_0' = '0'
     }
     Set-Many 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' @{
         'EnableActivityFeed' = '0'
@@ -161,31 +213,50 @@ if ($Services) {
         'AllowSearchToUseLocation' = '0'
         'DisableWebSearch' = '1'
         'ConnectedSearchUseWeb' = '0'
+        'AllowCloudSearch' = '0'
     }
     Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' @{
         'BingSearchEnabled' = '0'
         'CortanaConsent' = '0'
         'DisableWebSearch' = '1'
         'ConnectedSearchUseWeb' = '0'
+        'DisableSearchBoxSuggestions' = '1'
     }
-    Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' @{
-        'Enabled' = '0'
-    }
-    Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement' @{
-        'ScoobeSystemSettingEnabled' = '0'
-    }
+    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' '0'
+    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement' 'ScoobeSystemSettingEnabled' '0'
     Set-Many 'HKCU:\Software\Microsoft\Siuf\Rules' @{
         'NumberOfSIUFInPeriod' = '0'
         'PeriodInNanoSeconds' = '0'
     }
-    Say '  telemetry, suggestions and web search off' 'DarkGray'
+    Set-Many 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppCompat' @{
+        'AITEnable' = '0'
+        'DisableInventory' = '1'
+        'DisableUAR' = '1'
+    }
+    Set-Value 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting' 'Disabled' '1'
+    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting' 'Disabled' '1'
+    Set-Value 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' '1'
+    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' '1'
+    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowCopilotButton' '0'
+    Set-Value 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableAIDataAnalysis' '1'
+    Set-Many 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' @{
+        'DisableAIDataAnalysis' = '1'
+        'AllowRecallEnablement' = '0'
+    }
+    Say '  telemetry, suggestions, web search, Copilot and Recall off' 'DarkGray'
 
     Step 'Services'
     Disable-Service @(
         'SysMain', 'WSearch', 'DiagTrack', 'dmwappushservice', 'MapsBroker', 'RetailDemo',
         'Fax', 'WMPNetworkSvc', 'WerSvc', 'wisvc', 'DoSvc', 'Spooler', 'PrintNotify',
         'XblAuthManager', 'XblGameSave', 'XboxGipSvc', 'XboxNetApiSvc', 'XboxAutoUpdate',
-        'TrkWks', 'lfsvc', 'SCardSvr', 'SCPolicySvc', 'storagesensordata', 'diagsvc'
+        'GamingServices', 'GamingServicesNet',
+        'TrkWks', 'lfsvc', 'SCardSvr', 'SCPolicySvc', 'storagesensordata', 'diagsvc',
+        'BITS', 'CscService', 'DPS', 'WdiServiceHost', 'WdiSystemHost', 'SEMgrSvc', 'PhoneSvc',
+        'RmSvc', 'SensorService', 'SensorDataService', 'SensrSvc', 'WpcMonSvc', 'OneSyncSvc',
+        'MessagingService', 'TapiSrv', 'seclogon', 'RemoteRegistry', 'TermService', 'SessionEnv',
+        'UmRdpService', 'SsdpDiscovery', 'upnphost', 'fdPHost', 'FDResPub', 'NetTcpPortSharing',
+        'CDPUserSvc', 'WalletService', 'PimIndexMaintenanceSvc'
     )
     Say '  unneeded services disabled' 'DarkGray'
 
@@ -194,6 +265,9 @@ if ($Services) {
         '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
         '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
         '\Microsoft\Windows\Application Experience\StartupAppTask',
+        '\Microsoft\Windows\Application Experience\AitAgent',
+        '\Microsoft\Windows\Application Experience\PcaPatchDbTask',
+        '\Microsoft\Windows\Application Experience\SdbinstMergeDbTask',
         '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
         '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip',
         '\Microsoft\Windows\Customer Experience Improvement Program\Uploader',
@@ -207,11 +281,26 @@ if ($Services) {
         '\Microsoft\Windows\Location\Notifications',
         '\Microsoft\Windows\Maps\MapsToastTask',
         '\Microsoft\Windows\Maps\MapsUpdateTask',
-        '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary'
+        '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary',
+        '\Microsoft\Windows\Defrag\ScheduledDefrag',
+        '\Microsoft\Windows\Diagnosis\Scheduled',
+        '\Microsoft\Windows\Flighting\FeatureConfig\ReconcileFeatures',
+        '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataFlushing',
+        '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReporting',
+        '\Microsoft\Windows\Flighting\OneSettings\RefreshCache',
+        '\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents',
+        '\Microsoft\Windows\MemoryDiagnostic\RunFullMemoryDiagnostic',
+        '\Microsoft\Windows\PI\Sqm-Tasks',
+        '\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem',
+        '\Microsoft\Windows\WDI\ResolutionHost',
+        '\Microsoft\Windows\WindowsColorSystem\Calibration Loader',
+        '\Microsoft\Windows\XblGameSave\XblGameSaveTask',
+        '\Microsoft\Windows\XblGameSave\XblGameSaveTaskLogon',
+        '\Microsoft\Windows\SettingSync\BackgroundUploadTask'
     )
-    Say '  telemetry and maintenance tasks disabled' 'DarkGray'
+    Say '  telemetry, diagnostics, defrag and maintenance tasks disabled' 'DarkGray'
 
-    Step 'Startup and disk'
+    Step 'Startup, disk and network'
     foreach ($name in @('OneDrive', 'MicrosoftEdgeAutoLaunch', 'Teams', 'Skype', 'Cortana', 'SecurityHealth')) {
         Remove-RunValue 'HKCU' $name
         Remove-RunValue 'HKLM' $name
@@ -222,9 +311,43 @@ if ($Services) {
     )
     & powercfg.exe /h off *> $null
     if ($LASTEXITCODE -eq 0) { $script:powerOk = 1 } else { Failed 'powercfg hibernation' }
+    & powercfg.exe /setactive SCHEME_MIN *> $null
+    if ($LASTEXITCODE -eq 0) {
+        $script:powerOk = 1
+    } else {
+        & powercfg.exe /setactive SCHEME_BALANCED *> $null
+        if ($LASTEXITCODE -eq 0) { $script:powerOk = 1 }
+    }
     & fsutil.exe behavior set disablelastaccess 1 *> $null
     if ($LASTEXITCODE -eq 0) { $script:fsutilOk = 1 } else { Failed 'fsutil last access' }
-    Say '  startup entries and hibernation trimmed' 'DarkGray'
+    & fsutil.exe behavior set disable8dot3 1 *> $null
+    Set-Many 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' @{
+        'MaxUserPort' = '65534'
+        'TcpTimedWaitDelay' = '30'
+        'EnableICMPRedirect' = '0'
+    }
+    Set-Many 'HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters' @{
+        'NegativeCacheTime' = '0'
+        'NetFailureCacheTime' = '0'
+        'NegativeSOACacheTime' = '0'
+    }
+    # Per-interface TCP acknowledgement and Nagle tweaks. Enumerated with reg.exe, which the first-start mock can stub.
+    $ifKey = 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
+    $ifList = & reg.exe query $ifKey 2>$null | Out-String
+    if ($LASTEXITCODE -eq 0 -and $ifList) {
+        $ifSeen = 0
+        foreach ($line in ($ifList -split "`r?`n")) {
+            $t = $line.Trim()
+            if ($t -notmatch '^HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\[^\\]+$') { continue }
+            $sub = $t -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\'
+            Set-Value $sub 'TcpAckFrequency' '1'
+            Set-Value $sub 'TCPNoDelay' '1'
+            Set-Value $sub 'TcpDelAckTicks' '0'
+            $ifSeen++
+        }
+        Say ('  low-latency TCP on ' + $ifSeen + ' interfaces') 'DarkGray'
+    }
+    Say '  startup entries, hibernation, NTFS indexing and TCP tuned' 'DarkGray'
 }
 
 if ($Bloat) {
@@ -233,14 +356,30 @@ if ($Bloat) {
         'DisableWindowsConsumerFeatures' = '1'
         'DisableConsumerAccountStateContent' = '1'
         'DisableCloudOptimizedContent' = '1'
+        'DisableWindowsSpotlightFeatures' = '1'
+        'DisableWindowsSpotlightWindowsWelcomeExperience' = '1'
+        'DisableWindowsSpotlightOnSettings' = '1'
+        'DisableWindowsSpotlightOnActionCenter' = '1'
+        'DisableThirdPartySuggestions' = '1'
+        'DisableSoftLanding' = '1'
     }
     Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' 'AllowNewsAndInterests' '0'
-    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowSyncProviderNotifications' '0'
-    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackProgs' '0'
-    Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackDocs' '0'
+    Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' @{
+        'ShowSyncProviderNotifications' = '0'
+        'Start_TrackProgs' = '0'
+        'Start_TrackDocs' = '0'
+        'Start_IrisRecommendations' = '0'
+        'Start_AccountNotifications' = '0'
+    }
+    Set-Value 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' '1'
     Set-Many 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' @{
         'SubscribedContent-338388Enabled' = '0'
         'SubscribedContent-338389Enabled' = '0'
+        'SubscribedContent-338387Enabled' = '0'
+        'SubscribedContent-338390Enabled' = '0'
+        'SubscribedContent-338392Enabled' = '0'
+        'SubscribedContent-338393Enabled' = '0'
+        'SubscribedContent-353698Enabled' = '0'
         'SubscribedContent-310093Enabled' = '0'
         'SubscribedContent-353694Enabled' = '0'
         'SubscribedContent-353696Enabled' = '0'
@@ -249,15 +388,20 @@ if ($Bloat) {
         'PreInstalledAppsEnabled' = '0'
         'OemPreInstalledAppsEnabled' = '0'
         'SoftLandingEnabled' = '0'
+        'RotatingLockScreenEnabled' = '0'
         'RotatingLockScreenOverlayEnabled' = '0'
+        'FeatureManagementEnabled' = '0'
         'ContentDeliveryAllowed' = '0'
     }
     Set-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer' 'EnableDynamicContentInWSB' '0'
     Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' '1'
     Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSync' '1'
+    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' 'ScanAvgCPULoadFactor' '20'
+    Set-Value 'HKLM:\SOFTWARE\Microsoft\Windows Defender' 'ScanAvgCPULoadFactor' '20'
+    Set-Value 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore' 'AutoDownload' '2'
     & taskkill.exe /f /im OneDrive.exe *> $null
 
-    $bloatPattern = '^(Microsoft\.BingWeather|Microsoft\.BingNews|Microsoft\.BingFinance|Microsoft\.BingSports|Microsoft\.BingSearch|Microsoft\.GetHelp|Microsoft\.Getstarted|Microsoft\.Microsoft3DViewer|Microsoft\.OfficeHub|Microsoft\.MicrosoftSolitaireCollection|Microsoft\.Teams|Microsoft\.OneConnect|Microsoft\.People|Microsoft\.SkypeApp|Microsoft\.Todos|Microsoft\.WindowsFeedbackHub|Microsoft\.WindowsMaps|Microsoft\.WindowsSoundRecorder|Microsoft\.YourPhone|Microsoft\.ZuneMusic|Microsoft\.ZuneVideo|Microsoft\.Xbox|Microsoft\.XboxGameOverlay|Microsoft\.XboxGamingOverlay|Microsoft\.XboxSpeechToTextOverlay|Microsoft\.XboxGameCallableUI|Microsoft\.GamingApp|Microsoft\.Clipchamp|Microsoft\.MixedReality\.Portal|Microsoft\.MicrosoftNews|Microsoft\.PowerAutomateDesktop|Microsoft\.Windows\.Client\.WebExperience|Microsoft\.Windows\.DevHome|Microsoft\.WindowsCommunicationsApps|Microsoft\.MicrosoftStickyNotes|Microsoft\.Bing)'
+    $bloatPattern = '^(Microsoft\.BingWeather|Microsoft\.BingNews|Microsoft\.BingFinance|Microsoft\.BingSports|Microsoft\.BingSearch|Microsoft\.GetHelp|Microsoft\.Getstarted|Microsoft\.Microsoft3DViewer|Microsoft\.OfficeHub|Microsoft\.MicrosoftSolitaireCollection|Microsoft\.Teams|MSTeams|Microsoft\.OneConnect|Microsoft\.People|Microsoft\.SkypeApp|Microsoft\.Todos|Microsoft\.WindowsFeedbackHub|Microsoft\.WindowsMaps|Microsoft\.WindowsSoundRecorder|Microsoft\.YourPhone|MicrosoftWindows\.CrossDevice|Microsoft\.ZuneMusic|Microsoft\.ZuneVideo|Microsoft\.Xbox|Microsoft\.XboxGameOverlay|Microsoft\.XboxGamingOverlay|Microsoft\.XboxSpeechToTextOverlay|Microsoft\.XboxGameCallableUI|Microsoft\.GamingApp|Microsoft\.Clipchamp|Microsoft\.MixedReality\.Portal|Microsoft\.MicrosoftNews|Microsoft\.PowerAutomateDesktop|Microsoft\.Windows\.Client\.WebExperience|Microsoft\.Windows\.DevHome|Microsoft\.WindowsCommunicationsApps|Microsoft\.MicrosoftStickyNotes|Microsoft\.Bing|Microsoft\.549981C3F5F10|Microsoft\.Copilot|Microsoft\.OutlookForWindows|Microsoft\.OneDriveSync|MicrosoftCorporationII\.QuickAssist|Microsoft\.StartExperiencesApp)'
 
     $packages = @()
     if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
@@ -303,6 +447,9 @@ $paths = @(
     "$env:TEMP\*",
     "$env:WINDIR\Temp\*",
     "$env:LOCALAPPDATA\Temp\*",
+    "$env:LOCALAPPDATA\Microsoft\Windows\INetCache\*",
+    "$env:LOCALAPPDATA\D3DSCache\*",
+    "$env:LOCALAPPDATA\CrashDumps\*",
     "$env:WINDIR\SoftwareDistribution\Download\*"
 )
 foreach ($path in $paths) {

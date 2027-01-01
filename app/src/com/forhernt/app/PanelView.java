@@ -93,7 +93,7 @@ final class PanelView extends View {
 
     void setZoomable(boolean on) {
         zoomable = on;
-        if (on || zoom == 1) return;
+        if (on || (zoom == 1 && panX == 0 && panY == 0)) return;
         zoom = 1;
         panX = panY = 0;
         invalidate();
@@ -103,14 +103,48 @@ final class PanelView extends View {
         threeFingerMenu = on;
     }
 
-    /** When true, zoomed or scaled frames use bilinear filtering; 1:1 frames always stay crisp. */
-    private boolean stretched;
+    /** How the desktop picture is fitted into the view. */
+    static final int SCREEN_FIT = 0, SCREEN_FILL = 1, SCREEN_STRETCH = 2, SCREEN_PIXEL = 3;
+    private int screenMode = SCREEN_FIT;
 
-    /** Whether the picture fills the view also when it has another shape. */
-    void setStretched(boolean on) {
-        if (stretched == on) return;
-        stretched = on;
+    /** Fit keeps the whole desktop, Fill crops the edges, Stretch distorts, 1:1 maps one pixel to one. */
+    void setScreenMode(int mode) {
+        mode = Math.max(SCREEN_FIT, Math.min(SCREEN_PIXEL, mode));
+        if (screenMode == mode) return;
+        screenMode = mode;
+        zoom = 1;
+        panX = panY = 0;
         invalidate();
+    }
+
+    /** Bottom reserved by the built-in keyboard when it has its own screen. */
+    private int keyboardPane;
+
+    void setKeyboardPane(int height) {
+        height = Math.max(0, height);
+        if (keyboardPane == height) return;
+        keyboardPane = height;
+        invalidate();
+    }
+
+    /** The part of the view Windows may use; the keyboard pane is not part of it. */
+    private int viewHeight() {
+        if (externalTouchpad || keyboardPane <= 0) return getHeight();
+        return Math.max(1, getHeight() - keyboardPane);
+    }
+
+    /** Whether the picture can move inside the view with the current mode and zoom. */
+    private boolean canPan() {
+        if (!zoomable) return false;
+        if (zoom > 1.01f) return true;
+        Bitmap b = shown;
+        int vh = viewHeight();
+        if (b == null || getWidth() <= 0 || vh <= 0) return false;
+        int bw = b.getWidth(), bh = b.getHeight();
+        if (screenMode == SCREEN_FILL)
+            return Math.abs((double) getWidth() * bh - (double) vh * bw) > 1;
+        if (screenMode == SCREEN_PIXEL) return bw > getWidth() + 0.5f || bh > vh + 0.5f;
+        return false;
     }
 
     void setSmoothWhenZoomed(boolean smooth) {
@@ -346,6 +380,36 @@ final class PanelView extends View {
             dst.set(left, top, left + w, top + h);
             return scale;
         }
+        int vh = viewHeight();
+        // The built-in keyboard has its own screen below: Windows fills only the screen above it.
+        if (keyboardPane > 0) {
+            float scale, w, h;
+            if (screenMode == SCREEN_STRETCH) {
+                w = zoom * getWidth();
+                h = zoom * vh;
+                scale = h / bh;
+            } else {
+                float base = screenMode == SCREEN_FILL ? Math.max(getWidth() / (float) bw, vh / (float) bh)
+                        : screenMode == SCREEN_PIXEL ? 1f
+                        : Math.min(getWidth() / (float) bw, vh / (float) bh);
+                scale = zoom * base;
+                w = bw * scale;
+                h = bh * scale;
+            }
+            float overX = Math.max(0, (w - getWidth()) / 2f), overY = Math.max(0, (h - vh) / 2f);
+            panX = Math.max(-overX, Math.min(overX, panX));
+            panY = Math.max(-overY, Math.min(overY, panY));
+            float left = (getWidth() - w) / 2f + panX, top = (vh - h) / 2f + panY;
+            boolean exactOneToOne = Math.abs(scale - 1f) < 0.005f && Math.abs(w / bw - 1f) < 0.005f;
+            if (exactOneToOne) {
+                float rl = Math.round(left), rt = Math.round(top);
+                dst.set(rl, rt, rl + bw, rt + bh);
+            } else {
+                dst.set(left, top, left + w, top + h);
+            }
+            paint.setFilterBitmap(!exactOneToOne && smoothWhenZoomed);
+            return scale;
+        }
         // With a height of its own the desktop in landscape lies under the keyboard and its key row. Keep
         // its scale, pan and touch mapping, including an explicit height cap.
         boolean upright = portrait();
@@ -356,26 +420,44 @@ final class PanelView extends View {
             int available = desktopHeight(typingHeight);
             if (typingHeight % 100 == 0 && covered > 0)
                 available = Math.max(1, Math.min(available, getHeight() - covered));
-            float scale = Math.min(getWidth() / (float) bw, available / (float) bh);
-            float left = (getWidth() - bw * scale) / 2;
-            dst.set(left, 0, left + bw * scale, bh * scale);
+            float scale, w, h;
+            if (screenMode == SCREEN_STRETCH) {
+                w = getWidth();
+                h = available;
+                scale = h / bh;
+            } else {
+                float base = screenMode == SCREEN_FILL ? Math.max(getWidth() / (float) bw, available / (float) bh)
+                        : screenMode == SCREEN_PIXEL ? 1f
+                        : Math.min(getWidth() / (float) bw, available / (float) bh);
+                scale = base;
+                w = bw * scale;
+                h = bh * scale;
+            }
+            float left = (getWidth() - w) / 2f;
+            dst.set(left, 0, left + w, h);
             paint.setFilterBitmap(smoothWhenZoomed);
             return scale;
         }
-        float scale = zoom * Math.min(getWidth() / (float) bw, getHeight() / (float) bh);
-        float w = bw * scale, h = bh * scale;
-        if (stretched) {
+        float scale, w, h;
+        if (screenMode == SCREEN_STRETCH) {
             w = zoom * getWidth();
-            h = zoom * getHeight();
+            h = zoom * vh;
             scale = h / bh;
+        } else {
+            float base = screenMode == SCREEN_FILL ? Math.max(getWidth() / (float) bw, vh / (float) bh)
+                    : screenMode == SCREEN_PIXEL ? 1f
+                    : Math.min(getWidth() / (float) bw, vh / (float) bh);
+            scale = zoom * base;
+            w = bw * scale;
+            h = bh * scale;
         }
-        float overX = Math.max(0, (w - getWidth()) / 2f), overY = Math.max(0, (h - getHeight()) / 2f);
+        float overX = Math.max(0, (w - getWidth()) / 2f), overY = Math.max(0, (h - vh) / 2f);
         panX = Math.max(-overX, Math.min(overX, panX));
         panY = Math.max(-overY, Math.min(overY, panY));
-        float left = (getWidth() - w) / 2f + panX, top = (getHeight() - h) / 2f + panY;
+        float left = (getWidth() - w) / 2f + panX, top = (vh - h) / 2f + panY;
         // Above the soft keyboard, enough of the desktop slides up to keep the caret (or taskbar) in sight.
         if (covered > 0) {
-            float visibleBottom = getHeight() - covered;
+            float visibleBottom = vh - covered;
             if (!caret.isEmpty()) {
                 float below = top + (caret.bottom + 24 * unit) * scale - visibleBottom;
                 if (below > 0) top -= below;
@@ -409,7 +491,7 @@ final class PanelView extends View {
         clampCursor();
         float x = dst.left + cursorX * dst.width() / b.getWidth();
         float y = dst.top + cursorY * dst.height() / b.getHeight();
-        if (x < -dp(24) || y < -dp(24) || x > getWidth() + dp(24) || y > getHeight() + dp(24)) return;
+        if (x < -dp(24) || y < -dp(24) || x > getWidth() + dp(24) || y > viewHeight() + dp(24)) return;
         float z = Math.min(1f, Math.max(0f, (zoom - 1f) / 2f));
         float size = dp(26 + 6 * z) * pointerSize / 100;  // as large as Android's own for a mouse, unless the user wants another
         boolean pressed = virtualButtons != 0 || SystemClock.uptimeMillis() < clickPulseUntil;
@@ -714,7 +796,7 @@ final class PanelView extends View {
             if (zoomable && apart > slop * 2 && apart > along * 1.5f) {
                 doing = Doing.ZOOMING;
             } else if (along > slop && (!zoomable || apart <= along * 1.5f)) {
-                doing = zoom > 1 ? Doing.ZOOMING : Doing.SCROLLING;
+                doing = canPan() ? Doing.ZOOMING : Doing.SCROLLING;
                 sideways = Math.abs(x - downX) > Math.abs(y - downY);
                 leftX = leftY = 0;
             } else {
@@ -729,9 +811,9 @@ final class PanelView extends View {
             zoom = Math.max(1, Math.min(5, zoom * now / Math.max(1, span)));
             if (zoom < 1.05f && now < span) zoom = 1;
             // What is between the fingers stays there.
-            float fromX = atX - getWidth() / 2f - panX, fromY = atY - getHeight() / 2f - panY;
+            float fromX = atX - getWidth() / 2f - panX, fromY = atY - viewHeight() / 2f - panY;
             panX = x - getWidth() / 2f - fromX * zoom / before;
-            panY = y - getHeight() / 2f - fromY * zoom / before;
+            panY = y - viewHeight() / 2f - fromY * zoom / before;
             invalidate();
         }
         span = now;
@@ -1308,15 +1390,16 @@ final class PanelView extends View {
 
     /** With the desktop zoomed in, the view follows the pointer, as the picture of a remote desktop does. */
     private void keepCursorInView() {
-        if (zoom <= 1.01f) return;
+        if (!canPan()) return;
         Bitmap b = shown;
         if (b == null) return;
         updateDst();
         if (dst.width() == 0 || dst.height() == 0) return;
         float sx = dst.left + cursorX * dst.width() / b.getWidth();
         float sy = dst.top + cursorY * dst.height() / b.getHeight();
-        float margin = Math.min(dp(24), Math.min(getWidth() * 0.12f, getHeight() * 0.12f));
-        float right = getWidth() - margin, bottom = Math.max(margin, getHeight() - margin - dp(96));
+        float vh = viewHeight();
+        float margin = Math.min(dp(24), Math.min(getWidth() * 0.12f, vh * 0.12f));
+        float right = getWidth() - margin, bottom = Math.max(margin, vh - margin - dp(96));
         float dx = 0, dy = 0;
         if (sx < margin) dx = margin - sx;
         else if (sx > right) dx = right - sx;
@@ -1338,7 +1421,7 @@ final class PanelView extends View {
         float left = Math.max(0, (0 - dst.left) * b.getWidth() / dst.width());
         float right = Math.min(b.getWidth() - 1, (getWidth() - dst.left) * b.getWidth() / dst.width());
         float top = Math.max(0, (0 - dst.top) * b.getHeight() / dst.height());
-        float bottom = Math.min(b.getHeight() - 1, (getHeight() - dst.top) * b.getHeight() / dst.height());
+        float bottom = Math.min(b.getHeight() - 1, (viewHeight() - dst.top) * b.getHeight() / dst.height());
         if (right >= left) cursorX = Math.max(left, Math.min(right, cursorX));
         if (bottom >= top) cursorY = Math.max(top, Math.min(bottom, cursorY));
     }
@@ -1716,9 +1799,9 @@ final class PanelView extends View {
             zoom = Math.max(1, Math.min(5, zoom * now / Math.max(1, mSpan)));
             if (zoom < 1.05f && now < mSpan) zoom = 1;
             // What is between the fingers stays there.
-            float fromX = mLastX - getWidth() / 2f - panX, fromY = mLastY - getHeight() / 2f - panY;
+            float fromX = mLastX - getWidth() / 2f - panX, fromY = mLastY - viewHeight() / 2f - panY;
             panX = x - getWidth() / 2f - fromX * zoom / before;
-            panY = y - getHeight() / 2f - fromY * zoom / before;
+            panY = y - viewHeight() / 2f - fromY * zoom / before;
             updateDst();
             clampCursorToVisible();
             invalidate();
@@ -1742,7 +1825,7 @@ final class PanelView extends View {
         }
         if (!mMoved && Math.hypot(x - mDownX, y - mDownY) > dp(Gestures.PAN_SLOP_DP)) mMoved = true;
         float dx = x - mLastX, dy = y - mLastY;
-        if (mMoved && zoom > 1.01f && (dx != 0 || dy != 0)) {
+        if (mMoved && canPan() && (dx != 0 || dy != 0)) {
             panX += dx;
             panY += dy;
             updateDst();

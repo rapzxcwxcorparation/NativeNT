@@ -148,12 +148,12 @@ final class SoftKeys extends View {
     private final RectF capRect = new RectF();
     private final Runnable repeat = this::repeatTick;
 
-    private int windowColor, keyColor, specialColor, lineColor, ink, faint, downBg, downInk, latchedBg, latchedInk;
+    private int windowColor, keyColor, specialColor, lineColor, ink, faint, downBg, downInk, latchedBg, latchedInk, paneColor;
     private float rowPx, unit;
     private float headerH, navBottom, topPad, boardW, boardH, freeW, freeH;
     private float sizeFrac, xFrac, yFrac, minSizeFrac;
-    private float pillW, pillH, pillFont;
-    private boolean portrait, caps, collapsed;
+    private float pillW, pillH, pillFont, paneTop;
+    private boolean portrait, caps, collapsed, separate;
     private String pillLabel;
     private VoiceInput voice;
     private boolean voiceOn;
@@ -171,6 +171,7 @@ final class SoftKeys extends View {
         controls = Controls.of(host);
         density = getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(host).getScaledTouchSlop();
+        separate = !embedded && controls.keyboardSeparate();
         loadPlacement();
         topPad = dpF(4);
         navBottom = dp(4);
@@ -241,7 +242,7 @@ final class SoftKeys extends View {
     }
 
     private void loadPlacement() {
-        collapsed = !embedded && controls.keyboardCollapsed();
+        collapsed = !embedded && !separate && controls.keyboardCollapsed();
         sizeFrac = clampSize(controls.keyboardSize());
         xFrac = controls.keyboardX();
         yFrac = controls.keyboardY();
@@ -251,10 +252,29 @@ final class SoftKeys extends View {
     /** Reads where the floating keyboard is after the controls were reset. */
     void reloadFromControls() {
         if (voice != null) voice.stop();
+        separate = !embedded && controls.keyboardSeparate();
         loadPlacement();
         reset();
         layoutBoard();
         invalidate();
+    }
+
+    /** Moves the keyboard between floating over Windows and its own pane below Windows. */
+    void setSeparate(boolean on) {
+        if (embedded || separate == on) return;
+        boolean wasVisible = getVisibility() == VISIBLE;
+        separate = on;
+        controls.setKeyboardSeparate(on);
+        if (on) collapsed = false;
+        else if (wasVisible) {
+            collapsed = false;
+            controls.setKeyboardCollapsed(false);
+        } else collapsed = controls.keyboardCollapsed();
+        reset();
+        layoutBoard();
+        invalidate();
+        host.softChanged();
+        if (wasVisible && !collapsed) panel.requestFocus();
     }
 
     // ---- Preferences shared with the rest of the app ----
@@ -273,6 +293,7 @@ final class SoftKeys extends View {
 
     private void applyColors() {
         boolean light = light(host);
+        paneColor = light ? 0xFFE9E7E9 : 0xFF0E0F11;
         if (light) {
             windowColor = 0x66F7F3F4;
             keyColor = 0xE8FFFFFF;
@@ -322,7 +343,7 @@ final class SoftKeys extends View {
             close();
             return;
         }
-        if (collapsed) {
+        if (collapsed && !separate) {
             collapsed = false;
             controls.setKeyboardCollapsed(false);
         }
@@ -337,7 +358,7 @@ final class SoftKeys extends View {
 
     /** Shrinks the floating keyboard to a small bar in the corner (or brings it back), remembered across sessions. */
     private void setCollapsed(boolean value) {
-        if (embedded || collapsed == value) return;
+        if (embedded || separate || collapsed == value) return;
         if (value && voice != null) voice.stop();
         collapsed = value;
         controls.setKeyboardCollapsed(value);
@@ -353,7 +374,10 @@ final class SoftKeys extends View {
         if (voice != null) voice.stop();
         reset();
         setVisibility(GONE);
-        if (!embedded) host.softChanged();
+        if (!embedded) {
+            host.softKeyboardPaneTop(0);
+            host.softChanged();
+        }
         panel.requestFocus();
     }
 
@@ -380,6 +404,7 @@ final class SoftKeys extends View {
     @Override protected void onDetachedFromWindow() {
         if (voice != null) voice.stop();
         reset();
+        if (!embedded) host.softKeyboardPaneTop(0);
         super.onDetachedFromWindow();
     }
 
@@ -412,6 +437,12 @@ final class SoftKeys extends View {
             layoutKeysFull(0, rowPx, w);
             return;
         }
+        if (separate) {
+            layoutSeparate(w, h);
+            return;
+        }
+        paneTop = 0;
+        host.softKeyboardPaneTop(0);
         if (collapsed) {
             layoutPill(w, h);
             return;
@@ -443,6 +474,34 @@ final class SoftKeys extends View {
         float boardTop = win.top + headerH;
         if (splitMode()) layoutKeysSplit(boardTop, rowPx, boardW);
         else layoutKeysFull(boardTop, rowPx, boardW);
+    }
+
+    /** The keyboard's own pane below Windows: full width, six rows, no floating or dragging. */
+    private void layoutSeparate(int w, int h) {
+        Insets cut = camera();
+        float availW = Math.max(1, w - cut.left - cut.right);
+        boardW = Math.max(1, Math.round(availW));
+        unit = boardW / 16f;
+        headerH = dpF(TARGET_DP);
+        float bottom = h - navBottom;
+        boolean wide = w > h;
+        float maxH = Math.max(headerH + 6f * dpF(22), h * (wide ? 0.62f : 0.68f));
+        float maxRow = (maxH - headerH) / 6f;
+        rowPx = Math.min(dpF(TARGET_DP), Math.max(dpF(22), maxRow));
+        boardH = headerH + rowPx * 6f;
+        float top = Math.round(Math.max(cut.top, bottom - boardH));
+        float left = cut.left + (availW - boardW) / 2f;
+        win.set(left, top, left + boardW, top + boardH);
+        paneTop = top;
+        header.set(win.left, win.top, win.right, win.top + headerH);
+        moreRect.set(header.left, header.top, header.left + dpF(TARGET_DP), header.bottom);
+        if (voiceOn) stopRect.set(header.right - dpF(TARGET_DP), header.top, header.right, header.bottom);
+        else stopRect.setEmpty();
+        freeW = freeH = 0;
+        float boardTop = win.top + headerH;
+        if (splitMode()) layoutKeysSplit(boardTop, rowPx, boardW);
+        else layoutKeysFull(boardTop, rowPx, boardW);
+        host.softKeyboardPaneTop(getVisibility() == VISIBLE ? Math.round(paneTop) : 0);
     }
 
     /** Space the camera cutout takes at the top and sides of this view, in pixels. */
@@ -528,7 +587,10 @@ final class SoftKeys extends View {
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
-        if (!embedded && e.getActionMasked() == MotionEvent.ACTION_DOWN && !insideWin(e.getX(), e.getY())) return false;
+        if (!embedded && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            boolean inside = separate ? e.getY() >= paneTop : insideWin(e.getX(), e.getY());
+            if (!inside) return false;
+        }
         return super.dispatchTouchEvent(e);
     }
 
@@ -540,6 +602,10 @@ final class SoftKeys extends View {
     // ---- Drawing ----
 
     @Override protected void onDraw(Canvas canvas) {
+        if (separate) {
+            fill.setColor(paneColor);
+            canvas.drawRect(0, paneTop, getWidth(), getHeight(), fill);
+        }
         if (win.isEmpty()) return;
         if (collapsed) {
             drawPill(canvas);
@@ -786,6 +852,7 @@ final class SoftKeys extends View {
                 return;
             }
             if (header.contains(x, y)) {
+                if (separate) return;
                 p.headerDrag = true;
                 p.downRawX = rawX;
                 p.downRawY = rawY;
@@ -878,7 +945,7 @@ final class SoftKeys extends View {
     }
 
     private void dragHeader(Press p, float rawX, float rawY) {
-        if (freeW <= 0 && freeH <= 0) return;
+        if (separate || (freeW <= 0 && freeH <= 0)) return;
         // Start from the saved fraction, not from the pixels of the window: the camera cutout shifts both sides.
         float movedX = freeW > 0 ? clamp01(p.startX + (rawX - p.downRawX) / freeW) : xFrac;
         float movedY = freeH > 0 ? clamp01(p.startY + (rawY - p.downRawY) / freeH) : yFrac;
@@ -939,18 +1006,31 @@ final class SoftKeys extends View {
 
     /** One compact corner button holds every layout, size, voice and switch action. */
     private void showMenu() {
-        String[] items = {
-                host.getString(R.string.soft_voice),
-                host.getString(splitMode() ? R.string.soft_full : R.string.soft_split),
-                host.getString(R.string.soft_size),
-                host.getString(R.string.soft_ime),
-                host.getString(R.string.soft_collapse),
-                host.getString(R.string.soft_hide),
-        };
+        ArrayList<String> items = new ArrayList<>();
+        ArrayList<Integer> actions = new ArrayList<>();
+        items.add(host.getString(R.string.soft_voice));
+        actions.add(0);
+        items.add(host.getString(splitMode() ? R.string.soft_full : R.string.soft_split));
+        actions.add(1);
+        if (!separate) {
+            items.add(host.getString(R.string.soft_size));
+            actions.add(2);
+        }
+        items.add(host.getString(R.string.soft_ime));
+        actions.add(3);
+        items.add(host.getString(separate ? R.string.soft_float : R.string.soft_separate));
+        actions.add(4);
+        if (!separate) {
+            items.add(host.getString(R.string.soft_collapse));
+            actions.add(5);
+        }
+        items.add(host.getString(R.string.soft_hide));
+        actions.add(6);
         new android.app.AlertDialog.Builder(host)
                 .setTitle(R.string.soft_title)
-                .setItems(items, (d, which) -> {
-                    switch (which) {
+                .setItems(items.toArray(new String[0]), (d, which) -> {
+                    int action = actions.get(which);
+                    switch (action) {
                         case 0:
                             if (voice != null) voice.toggle();
                             break;
@@ -967,9 +1047,12 @@ final class SoftKeys extends View {
                             panel.showKeyboard(true);
                             break;
                         case 4:
-                            setCollapsed(true);
+                            setSeparate(!separate);
                             break;
                         case 5:
+                            setCollapsed(true);
+                            break;
+                        case 6:
                             close();
                             break;
                         default:

@@ -44,7 +44,14 @@ final class Programs {
     private static final Program OFFICE = new Program("office", "Microsoft Office LTSC 2021", R.string.program_office,
             "", "", 4500, 10000, null, "");
 
-    private static final Program[] COLLEGE = { OFFICE };
+    /** Native ARM64 office suite; needs no 32-bit add-on and no activation, so it also runs on Tiny11. */
+    private static final Program LIBREOFFICE = new Program("libreoffice", "LibreOffice", R.string.program_office,
+            "libreoffice.msi", "LibreOffice/program/soffice.exe", 362, 1500,
+            "87def4bd1dd8ad78cd7db9e0e16e0ee0e0035232afbca424668279a959c1e1d0",
+            "https://download.documentfoundation.org/libreoffice/stable/26.8.4/win/aarch64/LibreOffice_26.8.4_Win_aarch64.msi");
+
+    private static final Program[] COLLEGE_STOCK = { OFFICE, LIBREOFFICE };
+    private static final Program[] COLLEGE_TINY = { LIBREOFFICE };
 
     private static final Program[] BASICS = {
         new Program("chrome", "Google Chrome", R.string.program_browser, "chrome.msi", "Google/Chrome/Application/chrome.exe",
@@ -83,6 +90,10 @@ final class Programs {
     }
 
     private boolean has(Program p) {
+        if (p == LIBREOFFICE) {
+            return new File(root, "Program Files/LibreOffice/program/soffice.exe").isFile()
+                    || new File(root, "Program Files (x86)/LibreOffice/program/soffice.exe").isFile();
+        }
         if (p == OFFICE) {
             for (String dir : new String[] {"Program Files", "Program Files (x86)"}) {
                 for (String folder : new String[] {"root/Office16", "Office16"}) {
@@ -99,7 +110,9 @@ final class Programs {
     private void show() {
         List<CharSequence> rows = new ArrayList<>();
         List<Program> of = new ArrayList<>();  // null for a heading
-        list(R.string.programs_college, COLLEGE, rows, of);
+        boolean tiny = WindowsImage.TINY.equals(a.getSharedPreferences("app", Context.MODE_PRIVATE)
+                .getString("windows image", null));
+        list(R.string.programs_college, tiny ? COLLEGE_TINY : COLLEGE_STOCK, rows, of);
         list(R.string.programs_basics, BASICS, rows, of);
         list(R.string.programs_everyday, EVERYDAY, rows, of);
         new AlertDialog.Builder(a).setTitle(R.string.bar_programs).setAdapter(new Rows(a, rows, of), (d, i) -> {

@@ -14,7 +14,11 @@ On computers, which are in beta, there is no list of its own yet. Most of these 
 ## With one tap
 
 **Get programs** in the menu installs the basics, Google Chrome, VLC, Notepad++ and 7-Zip, and as an everyday tool Everything, which finds files
-by their name. The app downloads each from its maker's own site and unpacks it inside Windows ([get.cmd](../app/res/raw/get.cmd)), so a 32-bit installer is no obstacle, and puts it on
+by their name. Under *For college* it lists Microsoft Office LTSC 2021 on the stock image, and LibreOffice 26.8.4 on Tiny11
+(the stock image lists both), with the native ARM64 versions. On Tiny11 the **Programs for Tiny11** checklist on *Make it
+yours* can also have LibreOffice, Chrome, 7-Zip, VLC, Notepad++ and Everything installed automatically by
+`firstboot-programs.ps1` on the first desktop start, with the log in `C:\ProgramData\NativeNT\programs.log`.
+The app downloads each from its maker's own site and unpacks it inside Windows ([get.cmd](../app/res/raw/get.cmd)), so a 32-bit installer is no obstacle, and puts it on
 the desktop and in Start. It is the newest version: Google has it always at the same address, and for the others the lists of
 [Scoop](https://scoop.sh), a package manager for Windows, have the address of the maker's file for ARM64 and its SHA-256. Without them the app
 takes the version it knows. Nothing installed this way updates itself: install it again for a newer one.

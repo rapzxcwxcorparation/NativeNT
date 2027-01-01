@@ -73,6 +73,8 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private final java.util.List<MenuEntry> menuGroup = new java.util.ArrayList<>();
     private int menuAt = -1;
     private MenuEntry menuShown;
+    private int padHat;
+    private long padKeyAt;
     private MouseDock mouseDock;
     private ScreenKeys screenKeys;
     private boolean keyboardShown;
@@ -347,9 +349,12 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         final int key = e.getKeyCode();
         final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (!down) return true;
+        if (key == KeyEvent.KEYCODE_BUTTON_MODE) {
+            if (e.getRepeatCount() == 0) showBar(false);
+            return true;
+        }
         java.util.List<MenuEntry> list = activeMenu();
         if (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_BUTTON_B) {
-            if (!down) return true;
             if (e.getRepeatCount() > 0) return true;
             if (currentGroup >= 0) showHome();
             else showBar(false);
@@ -361,12 +366,15 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         final MenuEntry entry = list.get(at);
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP:
+                padKeyAt = SystemClock.uptimeMillis();
                 selectMenu(menuStep(list, at, group ? -1 : -3));
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
+                padKeyAt = SystemClock.uptimeMillis();
                 selectMenu(menuStep(list, at, group ? 1 : 3));
                 return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:
+                padKeyAt = SystemClock.uptimeMillis();
                 if (group && entry.toggle != null && entry.toggle.isEnabled() && entry.toggle.isChecked()) {
                     entry.toggle.setChecked(false);
                 } else if (!group) {
@@ -374,6 +382,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 }
                 return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
+                padKeyAt = SystemClock.uptimeMillis();
                 if (group && entry.toggle != null && entry.toggle.isEnabled() && !entry.toggle.isChecked()) {
                     entry.toggle.setChecked(true);
                 } else if (!group) {
@@ -407,6 +416,11 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             else if (soft != null) soft.close();
         });
         note(R.string.keyboard_builtin_about);
+        switchRow(R.string.keyboard_separate, Controls.of(this).keyboardSeparate(), on -> {
+            if (soft != null) soft.setSeparate(on);
+            else Controls.of(this).setKeyboardSeparate(on);
+        });
+        note(R.string.keyboard_separate_about);
         switchRow(R.string.keyboard_button, wantsKeyboardButton(), on -> {
             Controls.of(this).setKeyboardButton(on);
             matchKeyboardButton();
@@ -521,7 +535,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         session.sleep.visibilityChanged();
         if (panel != null) {
             panel.setSmoothWhenZoomed(savedSmoothZoom());
-            panel.setStretched(savedStretch());
+            panel.setScreenMode(savedScreenMode());
             panel.setZoomable(savedZoom());
             panel.setThreeFingerMenu(savedThreeFingerMenu());
             screenKeys.read();
@@ -642,6 +656,21 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (bar != null && bar.getVisibility() == View.VISIBLE && e.isFromSource(InputDevice.SOURCE_JOYSTICK)
+                && e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+            float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
+            int hat = (y < -0.5f ? 1 : 0) | (y > 0.5f ? 2 : 0) | (x < -0.5f ? 4 : 0) | (x > 0.5f ? 8 : 0);
+            int fresh = hat & ~padHat;
+            padHat = hat;
+            final long now = SystemClock.uptimeMillis();
+            if (fresh != 0 && now - padKeyAt > 150) {
+                int key = (fresh & 1) != 0 ? KeyEvent.KEYCODE_DPAD_UP : (fresh & 2) != 0 ? KeyEvent.KEYCODE_DPAD_DOWN
+                        : (fresh & 4) != 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+                menuPadKey(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, 0, 0, -1, 0, 0, InputDevice.SOURCE_GAMEPAD));
+                menuPadKey(new KeyEvent(now, now, KeyEvent.ACTION_UP, key, 0, 0, -1, 0, 0, InputDevice.SOURCE_GAMEPAD));
+            }
+            return true;
+        }
         Gamepads pads = gamepads();
         return (pads != null && pads.motion(e)) || super.dispatchGenericMotionEvent(e);
     }
@@ -688,6 +717,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     protected static final String PREF_DISPLAY_SCALE = "display_scale_percent";
     protected static final String PREF_SMOOTH_ZOOM = "display_smooth_zoom";
+    protected static final String PREF_SCREEN_MODE = "display_screen_mode";
     protected static final String PREF_RES_SCALE = "display_res_percent";
     protected static final String PREF_RES_W = "display_res_w";
     protected static final String PREF_RES_H = "display_res_h";
@@ -700,10 +730,12 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         return Math.max(MIN_SCALE_PERCENT, Math.min(MAX_SCALE_PERCENT, pct));
     }
 
-    /** Whether zoomed/scaled frames use bilinear filtering (1:1 frames always stay crisp). */
-    /** Whether a picture of another shape than the screen is stretched over all of it. */
-    protected boolean savedStretch() {
-        return getSharedPreferences("app", MODE_PRIVATE).getBoolean("display_stretch", false);
+    /** How the picture is fitted: Fit, Fill, Stretch, or 1:1. The old stretch switch migrates to Stretch. */
+    protected int savedScreenMode() {
+        int mode = displayValue(PREF_SCREEN_MODE, -1);
+        if (mode >= PanelView.SCREEN_FIT && mode <= PanelView.SCREEN_PIXEL) return mode;
+        return getSharedPreferences("app", MODE_PRIVATE).getBoolean("display_stretch", false)
+                ? PanelView.SCREEN_STRETCH : PanelView.SCREEN_FIT;
     }
 
     protected boolean savedSmoothZoom() {
@@ -942,7 +974,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         panel.setControls(keyboardControls(), mouseControls());
         panel.setPointerSize(pointerSize());
         panel.setSmoothWhenZoomed(savedSmoothZoom());
-        panel.setStretched(savedStretch());
+        panel.setScreenMode(savedScreenMode());
         panel.setZoomable(savedZoom());
         panel.setThreeFingerMenu(savedThreeFingerMenu());
         frame.addView(panel, new FrameLayout.LayoutParams(-1, -1));
@@ -957,6 +989,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         phoneControl.setVisibility(View.GONE);
         frame.addView(shortcuts, new FrameLayout.LayoutParams(-2, -2));
         panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            applySoftPane();
             if (r - l != or - ol || b - t != ob - ot) onSize();
         });
 
@@ -1287,6 +1320,25 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         refreshMouseDock();
     }
 
+    private int softPaneTop;
+
+    /** The built-in keyboard asks for its own pane at the bottom instead of lying over Windows. */
+    void softKeyboardPaneTop(int top) {
+        softPaneTop = Math.max(0, top);
+        applySoftPane();
+    }
+
+    private void applySoftPane() {
+        if (panel == null) return;
+        if (softPaneTop <= 0 || panel.getHeight() <= 0) {
+            panel.setKeyboardPane(0);
+            return;
+        }
+        // SoftKeys is laid out to the same bounds as the panel, so its top is already in panel coordinates.
+        int localTop = Math.max(0, Math.min(panel.getHeight(), softPaneTop));
+        panel.setKeyboardPane(panel.getHeight() - localTop);
+    }
+
     private void matchKeyboardButton() {
         if (panel == null) return;
         boolean on = keyboardControls();
@@ -1567,6 +1619,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (on && externalKeys != null) externalKeys.release();
         if (on) showHome();
         if (!on) clearMenuShown();
+        padHat = 0;
         bar.setVisibility(on ? View.VISIBLE : View.GONE);
         refreshMouseDock();  // it would lie on the bar
         matchCapture();

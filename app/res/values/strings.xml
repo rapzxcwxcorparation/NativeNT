@@ -39,15 +39,40 @@
     <string name="setup_look_title">Make it yours</string>
     <string name="setup_look_about">A few choices for the first Windows start. The theme can be changed later in Display.</string>
     <string name="setup_opt_title">First-start trim</string>
-    <string name="setup_opt_on">Speed up Windows on first start</string>
-    <string name="setup_opt_on_about">Runs once, when Windows starts for the first time. Later starts are not touched.</string>
-    <string name="setup_opt_bloat">Remove bloatware and built-in apps</string>
-    <string name="setup_opt_services">Turn off background services and telemetry</string>
-    <string name="setup_opt_visuals">Lighter effects and faster response</string>
-    <string name="setup_opt_note">Edits the registry, disables unneeded services and scheduled tasks, and removes built-in apps.</string>
+    <string name="setup_opt_on">Brutally optimize Windows on first start</string>
+    <string name="setup_opt_on_about">Runs once, when Windows starts for the first time. Turns off heavy services, telemetry, animations, background apps and visual effects. Later starts are not touched.</string>
+    <string name="setup_opt_bloat">Remove bloatware, ads and built-in apps</string>
+    <string name="setup_opt_services">Turn off heavy services, telemetry and background tasks</string>
+    <string name="setup_opt_visuals">Lighter effects, faster input and lower latency</string>
+    <string name="setup_opt_note">Edits the registry, disables unneeded services, scheduled tasks and startup entries, removes built-in apps, and caps Defender scan CPU.</string>
+    <string name="choice_opt">Optimize Windows brutally</string>
+    <string name="choice_opt_about">On by default. Trims services, telemetry, animations, background apps and bloatware on the first Windows start. You can change the parts on the next pages.</string>
+    <string name="setup_prog_title">Programs for Tiny11</string>
+    <string name="setup_prog_about">Tick what should be installed automatically on the first Windows start. LibreOffice is the Office that runs natively on Tiny11, without the 32-bit add-on.</string>
+    <string name="setup_prog_libre">LibreOffice (Writer, Calc, Impress) - 362 MB</string>
+    <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
+    <string name="setup_prog_7zip">7-Zip (archives) - 2 MB</string>
+    <string name="setup_prog_vlc">VLC (videos and music) - 34 MB</string>
+    <string name="setup_prog_npp">Notepad++ (text editor) - 8 MB</string>
+    <string name="setup_prog_everything">Everything (find files) - 2 MB</string>
+    <string name="setup_prog_note">Installs in the background on the first desktop start; the log is in C:\\ProgramData\\NativeNT\\programs.log. You can also install more later from Get programs.</string>
     <string name="setup_wallpaper_title">Wallpaper</string>
     <string name="setup_wallpaper_nativent">NativeNT monochrome</string>
     <string name="setup_wallpaper_nativent_about">Dark and minimal, made for OLED screens.</string>
+    <string name="setup_wallpaper_mono_about">Dark monochrome design made for NativeNT.</string>
+    <string name="setup_wallpaper_w02">Ribbons</string>
+    <string name="setup_wallpaper_w03">Tidal</string>
+    <string name="setup_wallpaper_w04">Ridges</string>
+    <string name="setup_wallpaper_w05">Contour</string>
+    <string name="setup_wallpaper_w06">Dunes</string>
+    <string name="setup_wallpaper_w07">Halo</string>
+    <string name="setup_wallpaper_w08">Lattice</string>
+    <string name="setup_wallpaper_w09">Strata</string>
+    <string name="setup_wallpaper_w10">Pulse</string>
+    <string name="setup_wallpaper_w11">Mist</string>
+    <string name="setup_wallpaper_w12">Shards</string>
+    <string name="setup_wallpaper_w13">Orbits</string>
+    <string name="setup_wallpaper_w14">Grain</string>
     <string name="setup_wallpaper_windows">Windows 11 default</string>
     <string name="setup_wallpaper_windows_about">The bright Microsoft wallpaper that comes with Windows.</string>
     <string name="setup_theme_title">Theme</string>
@@ -163,6 +188,12 @@
     <string name="display_smooth_zoom_about">1:1 view is always crisp. Turn off for sharp nearest-neighbor pixels even when zoomed in.</string>
     <string name="display_stretch">Stretch the picture over the whole screen</string>
     <string name="display_stretch_about">For games in a small resolution such as 640 x 480, which otherwise leave black at the sides. Shapes get wider.</string>
+    <string name="display_screen_mode">Screen mode</string>
+    <string name="display_mode_fit">Fit (whole desktop)</string>
+    <string name="display_mode_fill">Full screen (crop edges)</string>
+    <string name="display_mode_stretch">Stretch</string>
+    <string name="display_mode_pixel">1:1 (actual pixels)</string>
+    <string name="display_screen_mode_about">Only changes how the picture is shown on the phone, without restarting Windows. Fit keeps the whole desktop, with black bars if the shapes differ. Full screen fills the screen and cuts the edges; with Zoom on, drag with two fingers (or three in Mouse mode) to move around. Stretch fills the screen and widens shapes. 1:1 maps one Windows pixel to one screen pixel.</string>
     <string name="display_lies">How the desktop lies</string>
     <string name="display_landscape">Landscape</string>
     <string name="display_upright">Portrait</string>
@@ -436,6 +467,8 @@
     <!-- The Windows keyboard -->
     <string name="soft_full">Full</string>
     <string name="soft_split">Split</string>
+    <string name="soft_separate">Separate keyboard screen</string>
+    <string name="soft_float">Floating keyboard</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">Keyboard size</string>
     <string name="soft_voice">Voice</string>
@@ -448,6 +481,8 @@
     <string name="voice_failed">Voice typing stopped. Tap Voice to try again.</string>
     <string name="keyboard_builtin">Built-in Windows keyboard for typing</string>
     <string name="keyboard_builtin_about">The floating PC keyboard opens when you tap a text box. Turn off to use Android\'s keyboard.</string>
+    <string name="keyboard_separate">Keyboard on its own screen</string>
+    <string name="keyboard_separate_about">Puts the built-in PC keyboard in its own pane below the Windows screen instead of floating over it. The desktop fits the space above and returns to full size when the keyboard closes.</string>
 
     <!-- Volume -->
     <string name="bar_volume">Volume</string>
@@ -486,6 +521,24 @@
     <string name="req_ok">This phone can run Windows.</string>
     <string name="req_pass">Continue</string>
     <string name="req_again">Check again</string>
+
+    <!-- Permissions: every feature of the app -->
+    <string name="perm_title">Allow permissions</string>
+    <string name="perm_about">NativeNT needs these permissions so every feature works. Tick each one to allow it in Android.</string>
+    <string name="perm_camera">Camera</string>
+    <string name="perm_camera_about">Lets Windows programs use the phone\'s front or back camera.</string>
+    <string name="perm_mic">Microphone</string>
+    <string name="perm_mic_about">Lets Windows programs record sound and makes voice typing work.</string>
+    <string name="perm_notify">Notifications</string>
+    <string name="perm_notify_about">Shows the notice that keeps Windows running in the background and lets you return to it.</string>
+    <string name="perm_files">Phone files</string>
+    <string name="perm_files_about">Gives Windows the phone\'s storage as drive D:, so every program can open and save files.</string>
+    <string name="perm_allow_tap">Tap to allow</string>
+    <string name="perm_allow_settings">Not allowed — tap to open Android Settings</string>
+    <string name="perm_allowed">Allowed</string>
+    <string name="perm_all">All permissions are allowed.</string>
+    <string name="perm_left">%1$d permissions still need to be allowed.</string>
+    <string name="perm_allow_all">Allow all</string>
 
     <!-- Camera and the shared folder. -->
     <string name="camera_denied">Camera access was not allowed, so Windows programs cannot use the camera.</string>

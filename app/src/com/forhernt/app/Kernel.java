@@ -166,6 +166,7 @@ final class Kernel {
         if (installed()) new File(root(), "Users/user/Shared").mkdirs();
         migrateOldData();
         keepStockWallpaper();
+        writeGetCmd();
         // Paths are below the root (drive C:), where the kernel looks for them.
         String[][] ours = {
             {"pntshell.exe", "Windows/System32/pntshell.exe"}, {"pntd3d.dll", "Windows/System32/pntd3d.dll"}, {"pntaudio.dll", "Windows/System32/pntaudio.dll"},
@@ -183,6 +184,20 @@ final class Kernel {
             // in ProgramData so setup can choose between the two.
             {"nativent-wallpaper.jpg", "Windows/Web/Wallpaper/Windows/img0.jpg"},
             {"nativent-wallpaper.jpg", "ProgramData/NativeNT/wallpaper-nativent.jpg"},
+            // 13 more monochrome wallpapers for setup; wallpaper-windows.jpg is kept from the image by keepStockWallpaper().
+            {"wallpaper-w02.jpg", "ProgramData/NativeNT/wallpaper-w02.jpg"},
+            {"wallpaper-w03.jpg", "ProgramData/NativeNT/wallpaper-w03.jpg"},
+            {"wallpaper-w04.jpg", "ProgramData/NativeNT/wallpaper-w04.jpg"},
+            {"wallpaper-w05.jpg", "ProgramData/NativeNT/wallpaper-w05.jpg"},
+            {"wallpaper-w06.jpg", "ProgramData/NativeNT/wallpaper-w06.jpg"},
+            {"wallpaper-w07.jpg", "ProgramData/NativeNT/wallpaper-w07.jpg"},
+            {"wallpaper-w08.jpg", "ProgramData/NativeNT/wallpaper-w08.jpg"},
+            {"wallpaper-w09.jpg", "ProgramData/NativeNT/wallpaper-w09.jpg"},
+            {"wallpaper-w10.jpg", "ProgramData/NativeNT/wallpaper-w10.jpg"},
+            {"wallpaper-w11.jpg", "ProgramData/NativeNT/wallpaper-w11.jpg"},
+            {"wallpaper-w12.jpg", "ProgramData/NativeNT/wallpaper-w12.jpg"},
+            {"wallpaper-w13.jpg", "ProgramData/NativeNT/wallpaper-w13.jpg"},
+            {"wallpaper-w14.jpg", "ProgramData/NativeNT/wallpaper-w14.jpg"},
             // Microsoft Office LTSC 2021 installer and the speed-up script on the desktop; their scripts live in ProgramData.
             {"office-install.bat", "Users/user/Desktop/Install Office.bat"},
             {"office-install.ps1", "ProgramData/NativeNT/Office/install.ps1"},
@@ -192,6 +207,7 @@ final class Kernel {
             // Runs once on the first Windows start with setup.ini's choices.
             {"firstboot.bat", "ProgramData/NativeNT/firstboot.bat"},
             {"firstboot.ps1", "ProgramData/NativeNT/firstboot.ps1"},
+            {"firstboot-programs.ps1", "ProgramData/NativeNT/firstboot-programs.ps1"},
         };
         File stamp = new File(root(), ".nativent-assets");
         String version = "";
@@ -256,6 +272,21 @@ final class Kernel {
         FirstBoot.write(ctx, root());
     }
 
+    /** Puts get.cmd, which installs programs in Windows, beside the other NativeNT data. */
+    private void writeGetCmd() {
+        if (!installed()) return;
+        File dir = new File(root(), "ProgramData/NativeNT");
+        if (!dir.isDirectory() && !dir.mkdirs()) return;
+        File to = new File(dir, "get.cmd");
+        try (InputStream in = ctx.getResources().openRawResource(R.raw.get)) {
+            byte[] data = readAll(in);
+            if (to.isFile() && Arrays.equals(data, Files.readAllBytes(to.toPath()))) return;
+            Files.write(to.toPath(), data);
+        } catch (IOException e) {
+            Log.i(TAG, "get.cmd: " + e);
+        }
+    }
+
     /** Keeps the image's own wallpaper before our monochrome one takes img0.jpg's place. */
     private void keepStockWallpaper() {
         File dir = new File(root(), "ProgramData/NativeNT");
@@ -316,10 +347,10 @@ final class Kernel {
         if (carry(old, new File(root(), "ProgramData/NativeNT"))) deleteTree(old);
     }
 
-    /** Assets whose folder the app makes itself: the wallpaper, the Office files and the speed-up scripts. */
+    /** Assets whose folder the app makes itself: the wallpapers, the Office files and the speed-up scripts. */
     private static boolean creates(String name) {
-        return name.equals("nativent-wallpaper.jpg") || name.startsWith("office-") || name.startsWith("speedup.")
-                || name.startsWith("firstboot.");
+        return name.equals("nativent-wallpaper.jpg") || name.startsWith("wallpaper-w") || name.startsWith("office-")
+                || name.startsWith("speedup.") || name.startsWith("firstboot.");
     }
 
     /** Whether this file belongs in the root: its folder exists, or it is one whose folder can be made. */

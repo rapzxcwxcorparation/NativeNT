@@ -52,6 +52,7 @@ import java.util.List;
 public final class MainActivity extends PanelActivity {
     private Setup setup;
     private Requirements requirements;
+    private Permissions permissions;
     private volatile StartView start;  // over everything while the app starts
     private long firstFrame;
     private volatile boolean seen;       // the desktop, since the session was started
@@ -72,10 +73,20 @@ public final class MainActivity extends PanelActivity {
         if (running != null && !reimport) {
             attachSetup(running, false);  // the install went on while no screen was there
         } else if (session.kernel.installed() && !reimport) {
-            showDesktop();
+            if (Permissions.allGranted(this)) {
+                showDesktop();
+            } else {
+                session.kernel.killStrays();
+                showPermissions();
+                gate = true;
+            }
         } else if (!reimport && !getSharedPreferences("app", MODE_PRIVATE).getBoolean(Requirements.PASSED, false)) {
             session.kernel.killStrays();
             showRequirements();
+            gate = true;
+        } else if (!reimport && !Permissions.allGranted(this)) {
+            session.kernel.killStrays();
+            showPermissions();
             gate = true;
         } else {
             session.kernel.killStrays();
@@ -176,7 +187,14 @@ public final class MainActivity extends PanelActivity {
     protected void onResume() {
         super.onResume();
         SessionService.clearDone(this);
+        if (permissions == null && setup == null && requirements == null && session.kernel.installed()
+                && !Permissions.allGranted(this)) {
+            session.kernel.killStrays();
+            showPermissions();
+            return;
+        }
         if (setup != null) setup.onResume();
+        if (permissions != null) permissions.onResume();
         if (seen) Updates.look(this);
         Star.back(this, this::matchStar);
         if (!askedForStorage) return;
@@ -201,6 +219,7 @@ public final class MainActivity extends PanelActivity {
             setup.detach(this);  // the install, if one runs, is the app's and goes on
             setup = null;
         }
+        permissions = null;
         if (usbReceiverRegistered) {
             try {
                 unregisterReceiver(usbReceiver);
@@ -225,9 +244,26 @@ public final class MainActivity extends PanelActivity {
             getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean(Requirements.PASSED, true).apply();
             requirements = null;
             session.kernel.killStrays();
-            showSetup(false, false);
+            if (Permissions.allGranted(this)) showSetup(false, false);
+            else showPermissions();
         });
         setContentView(requirements);
+    }
+
+    /** The permissions every feature uses; Continue goes on to setup, or to Windows if it is already installed. */
+    private void showPermissions() {
+        setupOrientation();
+        setup = null;
+        requirements = null;
+        panel = null;
+        bar = null;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        permissions = new Permissions(this, () -> {
+            permissions = null;
+            if (session.kernel.installed()) showDesktop();
+            else showSetup(false, false);
+        });
+        setContentView(permissions);
     }
 
     // ---- Setup ----
@@ -243,6 +279,8 @@ public final class MainActivity extends PanelActivity {
     private void attachSetup(Setup s, boolean reimport) {
         setupOrientation();
         setup = s;
+        requirements = null;
+        permissions = null;
         panel = null;
         bar = null;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -283,6 +321,10 @@ public final class MainActivity extends PanelActivity {
     }
 
     private void showDesktop() {
+        if (!Permissions.allGranted(this)) {
+            showPermissions();
+            return;
+        }
         // Before Android 12 the chosen app theme only takes effect after the activity is made again.
         if (Build.VERSION.SDK_INT < 31 && themeNeedsRestart()) {
             Older.theme(this, getSharedPreferences("app", MODE_PRIVATE).getInt(PREF_THEME, UiModeManager.MODE_NIGHT_AUTO));
@@ -624,6 +666,12 @@ public final class MainActivity extends PanelActivity {
         requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 2);
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] perms, int[] results) {
+        if (permissions != null && permissions.onResult(requestCode, perms, results)) return;
+        super.onRequestPermissionsResult(requestCode, perms, results);
+    }
+
     void onLost(String why) {
         leaveStart();
         showLost(R.string.lost_title, why, () -> launch(null));
@@ -633,7 +681,7 @@ public final class MainActivity extends PanelActivity {
     @Override
     public void onBackPressed() {
         if (session.running() && backIsEscape()) return;
-        if (bar != null && bar.getVisibility() == View.VISIBLE) bar.setVisibility(View.GONE);
+        if (bar != null && bar.getVisibility() == View.VISIBLE) showBar(false);
         else if (setup != null && setup.goBack()) return;
         else if (backForKeyboard()) return;
         else if (setup != null && setup.working() || session.running()) moveTaskToBack(true);
@@ -1129,6 +1177,31 @@ public final class MainActivity extends PanelActivity {
         shapes.setOnCheckedChangeListener((g, id) -> refreshRes.run());
         refreshRes.run();
 
+        root.addView(caption(dlgCtx, R.string.display_screen_mode), blp);
+        final int[] screenModeValues = {PanelView.SCREEN_FIT, PanelView.SCREEN_FILL,
+                PanelView.SCREEN_STRETCH, PanelView.SCREEN_PIXEL};
+        int[] screenModeNames = {R.string.display_mode_fit, R.string.display_mode_fill,
+                R.string.display_mode_stretch, R.string.display_mode_pixel};
+        RadioGroup screenModes = new RadioGroup(dlgCtx);
+        int currentScreenMode = savedScreenMode();
+        for (int i = 0; i < screenModeValues.length; i++) {
+            RadioButton b = new RadioButton(dlgCtx);
+            b.setId(i + 1);
+            b.setText(screenModeNames[i]);
+            screenModes.addView(b);
+            if (screenModeValues[i] == currentScreenMode) screenModes.check(i + 1);
+        }
+        root.addView(screenModes);
+
+        TextView screenNote = new TextView(dlgCtx);
+        screenNote.setText(R.string.display_screen_mode_about);
+        screenNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        screenNote.setAlpha(0.75f);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = dp(4);
+        root.addView(screenNote, nlp);
+
         CheckBox smoothBox = new CheckBox(dlgCtx);
         smoothBox.setText(R.string.display_smooth_zoom);
         smoothBox.setChecked(savedSmoothZoom());
@@ -1138,21 +1211,7 @@ public final class MainActivity extends PanelActivity {
         smoothNote.setText(R.string.display_smooth_zoom_about);
         smoothNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         smoothNote.setAlpha(0.75f);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nlp.topMargin = dp(4);
         root.addView(smoothNote, nlp);
-
-        CheckBox stretchBox = new CheckBox(dlgCtx);
-        stretchBox.setText(R.string.display_stretch);
-        stretchBox.setChecked(savedStretch());
-        root.addView(stretchBox, blp);
-
-        TextView stretchNote = new TextView(dlgCtx);
-        stretchNote.setText(R.string.display_stretch_about);
-        stretchNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        stretchNote.setAlpha(0.75f);
-        root.addView(stretchNote, nlp);
 
         CheckBox zoomBox = new CheckBox(dlgCtx);
         zoomBox.setText(R.string.display_zoom);
@@ -1241,13 +1300,17 @@ public final class MainActivity extends PanelActivity {
                     try { cw = Math.max(320, Math.min(4096, Integer.parseInt(customW.getText().toString().trim()))); } catch (Exception ignored) {}
                     try { ch = Math.max(240, Math.min(4096, Integer.parseInt(customH.getText().toString().trim()))); } catch (Exception ignored) {}
                     int mode = modes[themes.getCheckedRadioButtonId() - 1];
+                    int pickedScreenMode = screenModes.getCheckedRadioButtonId() - 1;
+                    int screenMode = pickedScreenMode >= 0 && pickedScreenMode < screenModeValues.length
+                            ? screenModeValues[pickedScreenMode] : PanelView.SCREEN_FIT;
                     getSharedPreferences("app", MODE_PRIVATE).edit()
                             .putInt(PREF_DISPLAY_SCALE, chosen[0])
                             .putInt(profile + PREF_RES_SCALE, resChosen[0])
                             .putInt(profile + PREF_RES_W, cw)
                             .putInt(profile + PREF_RES_H, ch)
                             .putBoolean(PREF_SMOOTH_ZOOM, smooth)
-                            .putBoolean("display_stretch", stretchBox.isChecked())
+                            .putInt(profile + PREF_SCREEN_MODE, screenMode)
+                            .putBoolean("display_stretch", screenMode == PanelView.SCREEN_STRETCH)
                             .putInt(PREF_THEME, mode)
                             .putInt(profile + PREF_SHAPE, shapes.getCheckedRadioButtonId() - 1)
                             .putInt("lies", ways.getCheckedRadioButtonId() - 1)
@@ -1265,7 +1328,7 @@ public final class MainActivity extends PanelActivity {
                     if (panel != null) panel.setSmoothWhenZoomed(smooth);
                     if (panel != null) panel.setZoomable(savedZoom());
                     if (panel != null) panel.setThreeFingerMenu(savedThreeFingerMenu());
-                    if (panel != null) panel.setStretched(savedStretch());
+                    if (panel != null) panel.setScreenMode(savedScreenMode());
                     session.external().syncSettings();
                     turn();
                     if (panel != null) keepClear(panel.getRootWindowInsets());

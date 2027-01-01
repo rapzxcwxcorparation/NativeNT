@@ -36,6 +36,7 @@ final class Controls {
     private static final String PREFERRED_BUILT_IN = "prefer built in keyboard";
     private static final String KEYBOARD_THEME = "keyboard theme";
     private static final String KEYBOARD_MODE = "keyboard mode";
+    private static final String KEYBOARD_SEPARATE = "keyboard separate";
     private static final String KEYBOARD_LIFT = "keyboard lift";
     private static final String KEYBOARD_SIZE = "keyboard size";
     private static final String KEYBOARD_COLLAPSED = "keyboard collapsed";
@@ -56,7 +57,7 @@ final class Controls {
             KEYBOARD_BUTTON, KEYBOARD_BUTTON_X, KEYBOARD_BUTTON_Y, KEYBOARD_BACK, KNOWS_BAR,
             DOCK_SHOWN, DOCK_FOLDED, DOCK_X, DOCK_Y, SCREEN_KEYS, SCREEN_KEYS_SHOWN,
             THREE_FINGER_MENU, ZOOM, PREFERRED_BUILT_IN, KEYBOARD_THEME, KEYBOARD_MODE,
-            KEYBOARD_LIFT, KEYBOARD_SIZE, KEYBOARD_COLLAPSED, KEYBOARD_X, KEYBOARD_Y,
+            KEYBOARD_SEPARATE, KEYBOARD_LIFT, KEYBOARD_SIZE, KEYBOARD_COLLAPSED, KEYBOARD_X, KEYBOARD_Y,
             KEYBOARD_STYLE, KEYBOARD_AUTO_PORTRAIT, EXTERNAL_KEYBOARD_SHARE, EXTERNAL_KEYBOARD_SAFE_LEFT,
             CAMERA_FRONT, CAMERA_TORCH,
     };
@@ -205,6 +206,15 @@ final class Controls {
 
     void setKeyboardMode(int mode) {
         prefs.edit().putInt(KEYBOARD_MODE, mode).apply();
+    }
+
+    /** Whether the built-in keyboard gets its own pane below Windows instead of floating over it. */
+    boolean keyboardSeparate() {
+        return prefs.getBoolean(KEYBOARD_SEPARATE, false);
+    }
+
+    void setKeyboardSeparate(boolean on) {
+        prefs.edit().putBoolean(KEYBOARD_SEPARATE, on).apply();
     }
 
     float keyboardSize() {

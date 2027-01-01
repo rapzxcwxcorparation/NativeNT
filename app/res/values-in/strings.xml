@@ -27,15 +27,40 @@
     <string name="setup_look_title">Atur tampilan awal</string>
     <string name="setup_look_about">Beberapa pilihan untuk Windows pertama kali. Tema dapat diubah nanti di Tampilan.</string>
     <string name="setup_opt_title">Optimasi awal</string>
-    <string name="setup_opt_on">Percepat Windows saat pertama kali dimulai</string>
-    <string name="setup_opt_on_about">Dijalankan sekali, saat Windows mulai pertama kali. Start berikutnya tidak diubah.</string>
-    <string name="setup_opt_bloat">Hapus bloatware dan aplikasi bawaan</string>
-    <string name="setup_opt_services">Matikan layanan latar dan telemetri</string>
-    <string name="setup_opt_visuals">Efek lebih ringan dan respons lebih cepat</string>
-    <string name="setup_opt_note">Mengubah registry, mematikan layanan dan tugas terjadwal yang tidak perlu, serta menghapus aplikasi bawaan.</string>
+    <string name="setup_opt_on">Optimasi Windows habis-habisan saat pertama jalan</string>
+    <string name="setup_opt_on_about">Dijalankan sekali, saat Windows mulai pertama kali. Matikan layanan berat, telemetri, animasi, aplikasi latar, dan efek visual. Start berikutnya tidak diubah.</string>
+    <string name="setup_opt_bloat">Hapus bloatware, iklan, dan aplikasi bawaan</string>
+    <string name="setup_opt_services">Matikan layanan berat, telemetri, dan tugas latar</string>
+    <string name="setup_opt_visuals">Efek lebih ringan, input lebih cepat, dan latensi turun</string>
+    <string name="setup_opt_note">Mengubah registry, mematikan layanan, tugas terjadwal, dan startup yang tidak perlu, menghapus aplikasi bawaan, serta membatasi CPU scan Defender.</string>
+    <string name="choice_opt">Optimasi Windows habis-habisan</string>
+    <string name="choice_opt_about">Aktif secara bawaan. Membersihkan layanan, telemetri, animasi, aplikasi latar, dan bloatware saat Windows pertama mulai. Bagiannya bisa diubah di halaman berikutnya.</string>
+    <string name="setup_prog_title">Program untuk Tiny11</string>
+    <string name="setup_prog_about">Centang program yang mau dipasang otomatis saat Windows pertama mulai. LibreOffice adalah Office yang jalan asli di Tiny11, tanpa tambahan 32-bit.</string>
+    <string name="setup_prog_libre">LibreOffice (Writer, Calc, Impress) - 362 MB</string>
+    <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
+    <string name="setup_prog_7zip">7-Zip (arsip) - 2 MB</string>
+    <string name="setup_prog_vlc">VLC (video dan musik) - 34 MB</string>
+    <string name="setup_prog_npp">Notepad++ (editor teks) - 8 MB</string>
+    <string name="setup_prog_everything">Everything (cari file) - 2 MB</string>
+    <string name="setup_prog_note">Dipasang di latar saat pertama masuk desktop; log ada di C:\\ProgramData\\NativeNT\\programs.log. Bisa juga pasang lainnya nanti lewat Get programs.</string>
     <string name="setup_wallpaper_title">Wallpaper</string>
     <string name="setup_wallpaper_nativent">NativeNT monokrom</string>
     <string name="setup_wallpaper_nativent_about">Gelap dan minimal, cocok untuk layar OLED.</string>
+    <string name="setup_wallpaper_mono_about">Desain monokrom gelap buatan NativeNT.</string>
+    <string name="setup_wallpaper_w02">Pita</string>
+    <string name="setup_wallpaper_w03">Ombak</string>
+    <string name="setup_wallpaper_w04">Pegunungan</string>
+    <string name="setup_wallpaper_w05">Kontur</string>
+    <string name="setup_wallpaper_w06">Bukit</string>
+    <string name="setup_wallpaper_w07">Halo</string>
+    <string name="setup_wallpaper_w08">Kisi</string>
+    <string name="setup_wallpaper_w09">Lapisan</string>
+    <string name="setup_wallpaper_w10">Denyut</string>
+    <string name="setup_wallpaper_w11">Kabut</string>
+    <string name="setup_wallpaper_w12">Pecahan</string>
+    <string name="setup_wallpaper_w13">Orbit</string>
+    <string name="setup_wallpaper_w14">Butir</string>
     <string name="setup_wallpaper_windows">Bawaan Windows 11</string>
     <string name="setup_wallpaper_windows_about">Wallpaper Microsoft terang yang disertakan Windows.</string>
     <string name="setup_theme_title">Tema</string>
@@ -137,6 +162,12 @@
     <string name="display_smooth_zoom_about">Tampilan 1:1 selalu tajam. Nonaktifkan agar piksel tetap tajam tanpa dihaluskan, bahkan saat diperbesar.</string>
     <string name="display_stretch">Regangkan gambar ke seluruh layar</string>
     <string name="display_stretch_about">Untuk game beresolusi kecil seperti 640 x 480, yang jika tidak menyisakan hitam di sisi. Bentuk menjadi lebih lebar.</string>
+    <string name="display_screen_mode">Mode layar</string>
+    <string name="display_mode_fit">Pas (desktop utuh)</string>
+    <string name="display_mode_fill">Penuh (potong pinggir)</string>
+    <string name="display_mode_stretch">Regang</string>
+    <string name="display_mode_pixel">1:1 (ukuran asli)</string>
+    <string name="display_screen_mode_about">Hanya mengubah cara gambar ditampilkan di HP, tanpa memulai ulang Windows. Pas menampilkan desktop utuh dengan bilah hitam jika bentuknya beda. Penuh mengisi layar dan memotong pinggir; jika Zoom aktif, geser dengan dua jari (atau tiga di mode Mouse) untuk melihat bagian lain. Regang mengisi layar dan melebarkan bentuk. 1:1 memetakan satu piksel Windows ke satu piksel layar.</string>
     <string name="display_lies">Orientasi desktop</string>
     <string name="display_landscape">Lanskap</string>
     <string name="display_upright">Potret</string>
@@ -352,6 +383,8 @@
     <!-- Keyboard Windows -->
     <string name="soft_full">Penuh</string>
     <string name="soft_split">Terpisah</string>
+    <string name="soft_separate">Layar keyboard terpisah</string>
+    <string name="soft_float">Keyboard mengambang</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">Ukuran keyboard</string>
     <string name="soft_voice">Suara</string>
@@ -364,6 +397,8 @@
     <string name="voice_failed">Ketik suara berhenti. Ketuk Suara untuk mencoba lagi.</string>
     <string name="keyboard_builtin">Keyboard Windows bawaan untuk mengetik</string>
     <string name="keyboard_builtin_about">Keyboard PC melayang NativeNT terbuka saat kamu mengetuk kotak teks. Matikan untuk memakai keyboard Android.</string>
+    <string name="keyboard_separate">Keyboard di layar sendiri</string>
+    <string name="keyboard_separate_about">Menaruh keyboard PC bawaan di panel sendiri di bawah layar Windows, tidak lagi mengambang menutupi desktop. Desktop menyesuaikan ke ruang di atas dan kembali penuh saat keyboard ditutup.</string>
 
     <!-- Volume -->
     <string name="bar_volume">Volume</string>
@@ -402,6 +437,24 @@
     <string name="req_ok">Ponsel ini bisa menjalankan Windows.</string>
     <string name="req_pass">Lanjutkan</string>
     <string name="req_again">Periksa lagi</string>
+
+    <!-- Izin: semua fitur aplikasi -->
+    <string name="perm_title">Izinkan akses</string>
+    <string name="perm_about">NativeNT memerlukan izin berikut agar semua fitur berfungsi. Centang masing-masing untuk mengizinkannya di Android.</string>
+    <string name="perm_camera">Kamera</string>
+    <string name="perm_camera_about">Agar program Windows bisa memakai kamera depan atau belakang ponsel.</string>
+    <string name="perm_mic">Mikrofon</string>
+    <string name="perm_mic_about">Agar program Windows bisa merekam suara dan pengetikan suara berfungsi.</string>
+    <string name="perm_notify">Notifikasi</string>
+    <string name="perm_notify_about">Menampilkan pemberitahuan agar Windows tetap berjalan di latar belakang dan bisa dikembalikan.</string>
+    <string name="perm_files">File ponsel</string>
+    <string name="perm_files_about">Menjadikan penyimpanan ponsel sebagai drive D: di Windows, agar semua program bisa membuka dan menyimpan file.</string>
+    <string name="perm_allow_tap">Ketuk untuk mengizinkan</string>
+    <string name="perm_allow_settings">Belum diizinkan — ketuk untuk membuka Setelan Android</string>
+    <string name="perm_allowed">Diizinkan</string>
+    <string name="perm_all">Semua izin sudah diizinkan.</string>
+    <string name="perm_left">%1$d izin masih perlu diizinkan.</string>
+    <string name="perm_allow_all">Izinkan semua</string>
 
     <!-- Kamera dan folder bersama. -->
     <string name="camera_denied">Akses kamera tidak diizinkan, jadi program Windows tidak bisa memakai kamera ponsel.</string>

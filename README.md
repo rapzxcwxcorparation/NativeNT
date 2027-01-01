@@ -139,12 +139,18 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   `C:\ProgramData\NativeNT\camera.log` records registration and frame-server requests.
 - **Updates keep your Windows:** installed programs in Program Files, Program Files (x86), ProgramData and user data survive app
   updates and reinstalling Windows, and NativeNT's own files plus the desktop's Office and speed-up `.bat` files are restored if missing.
-- **One-tap Office for college:** **Get programs** lists Microsoft Office LTSC 2021 (Word, Excel, PowerPoint) first under *For college*;
-  it checks for 32-bit program support, offers to add it, and starts the Office installer inside Windows. It shows *installed* once
-  Word, Excel or PowerPoint is found.
-- **Desktop wallpaper choice:** the flowing graphite contour wallpaper with the NativeNT heart-prompt mark and wordmark, or
-  Windows 11's bright Microsoft wallpaper. The original `img0.jpg` is kept before the monochrome image takes its place, and
-  setup writes the choice to `ProgramData/NativeNT/setup.ini` for the shell and first-start script to apply. On roots upgraded
+- **One-tap Office for college:** **Get programs** lists Microsoft Office LTSC 2021 (Word, Excel, PowerPoint) on the stock
+  image and LibreOffice 26.8.4 on both stock and Tiny11 under *For college*. Office checks for 32-bit program support, offers
+  to add it, and starts the Office installer inside Windows; LibreOffice installs its native ARM64 MSI with no add-on and no
+  activation. Each row shows *installed* once its programs are found.
+- **Tiny11 first-start programs:** on Tiny11, **Make it yours** has a checklist (LibreOffice, Chrome and 7-Zip ticked by
+  default; VLC, Notepad++ and Everything optional). `firstboot-programs.ps1` downloads each from its maker, checks SHA-256,
+  installs it with desktop and Start shortcuts, and logs to `ProgramData/NativeNT/programs.log`. LibreOffice is the Office
+  alternative that needs no 32-bit add-on or activation and opens Word, Excel and PowerPoint files.
+- **Desktop wallpaper choice:** 15 choices: the flowing graphite contour wallpaper with the NativeNT heart-prompt mark and
+  wordmark (default), 13 more dark monochrome designs, or Windows 11's bright Microsoft wallpaper. The original `img0.jpg` is
+  kept before the monochrome image takes its place, and setup writes the choice to `ProgramData/NativeNT/setup.ini` for the
+  shell and first-start script to apply; the designs live in `ProgramData/NativeNT/wallpaper-<id>.jpg`. On roots upgraded
   from 0.5.8 or earlier, where `img0.jpg` was already replaced, another Microsoft wallpaper left in `Windows\Web\Wallpaper`
   is kept instead; if none is there, the Windows choice falls back to monochrome.
 - **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
@@ -155,14 +161,20 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   Needs the 32-bit add-on (added from the stock image or Tiny11) and about 10 GB free.
 **Setup and background**
 
+- **Permission checklist first:** before setup or the Windows desktop opens, Camera, Microphone, Notifications and Phone
+  files are listed with boxes that tick only when Android allows them. **Allow all** asks for everything missing, **Next**
+  unlocks when all four are allowed, and the checklist returns whenever a permission is revoked.
 - Guided setup in 25 app languages; 19 Windows UI languages for the official image.
-- **Make it yours page:** chooses first-start trim options (bloatware, services/telemetry, visuals), wallpaper and theme
-  before downloading; setup stays upright in portrait and the desktop turns to landscape, with a fully filled loading bar,
-  fading setup pages and a desktop fade-in when animations are enabled.
-- **One-time first-start trim:** speed-up on first Windows start (registry, unneeded services, scheduled tasks,
-  bloatware/apps, lighter visuals) runs once per root from the shell; `firstboot.ps1` logs to
-  `ProgramData/NativeNT/firstboot.log` and leaves later starts alone. `Speed Up Windows.bat` remains on the desktop to run
-  the trim manually.
+- **Optimize checkbox and Make it yours page:** the OS choice page has **Optimize Windows brutally**, on by default; **Make
+  it yours** chooses the first-start trim parts (bloatware/ads/apps, heavy services/telemetry, visuals), one of 15 wallpapers,
+  the theme, and for Tiny11 the programs to install on first start. Setup stays upright in portrait and the desktop turns to
+  landscape, with a fully filled loading bar, fading setup pages and a desktop fade-in when animations are enabled.
+- **One-time brutal first-start trim:** speed-up on first Windows start (foreground/MMCSS priority, power throttling, Game
+  DVR, background apps, Copilot/Recall, telemetry, ads, services, diagnostics/update/maintenance tasks, bloatware removal,
+  Defender scan CPU cap, Store auto-updates, TCP latency, temp caches) runs once per root from the shell; `firstboot.ps1`
+  logs to `ProgramData/NativeNT/firstboot.log`, applies the chosen wallpaper and installs ticked Tiny11 programs through
+  `firstboot-programs.ps1`, then leaves later starts alone. `Speed Up Windows.bat` remains on the desktop to run the trim
+  manually.
 - **Phone check first:** Android version, ARM64, 4 KB pages, RAM, storage and GPU are checked before anything is downloaded.
 - Resumable Windows image download over 8 HTTP range connections, with pause, retry, metered-network warning and notification progress.
 - Background setup with a foreground service and wake lock: keeps running when switching apps, locking the screen
@@ -194,7 +206,9 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   82% width near the bottom, stays clear of camera cutouts and corners, and can be dragged anywhere by its slim header. Adjustable
   from 50% to 100% of the screen width with a slider that scales keys and labels, folds to a small draggable pill with the minus
   chip and comes back with a tap, Full or Split for two thumbs, an IME chip that switches to Android's keyboard, and a hide key.
-  A menu switch puts Android's keyboard back.
+  A menu switch puts Android's keyboard back. **Separate keyboard screen** (in the keyboard menu or **Controls → Keyboard**)
+  puts the keyboard in its own pane below Windows; the desktop fits the space above with the chosen screen mode and returns
+  to full size when the keyboard closes.
 - Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
@@ -241,11 +255,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.10` (versionCode `65`) |
-| **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
-| **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1` runs, APK alignment and v2/v3 signature. |
+| **Version** | `0.5.11` (versionCode `66`) |
+| **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 8.0 MB. |
+| **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1`/`firstboot-programs.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, first-start trim on a real root, setup options, wallpaper/theme sync, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and theme sync, screen modes, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source

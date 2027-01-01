@@ -49,7 +49,12 @@ try {
     $mono = Join-Path $here 'wallpaper-nativent.jpg'
     $stock = Join-Path $here 'wallpaper-windows.jpg'
     $wall = $mono
-    if ($chosen -eq 'windows' -and (Test-Path -LiteralPath $stock)) { $wall = $stock }
+    if ($chosen -eq 'windows' -and (Test-Path -LiteralPath $stock)) {
+        $wall = $stock
+    } elseif ($chosen -match '^w[0-9][0-9]$') {
+        $extra = Join-Path $here ('wallpaper-' + $chosen + '.jpg')
+        if (Test-Path -LiteralPath $extra) { $wall = $extra }
+    }
     if (-not (Test-Path -LiteralPath $wall)) { $wall = $mono }
     if (Test-Path -LiteralPath $wall) {
         Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallPaper' -Value $wall -ErrorAction SilentlyContinue
@@ -71,4 +76,17 @@ public static class NativeNtWallpaper {
     }
 } catch {
     Add-Content -LiteralPath $log -Value ('[firstboot] wallpaper failed: ' + $_.Exception.Message) -ErrorAction SilentlyContinue
+}
+
+try {
+    $chosen = if ($config.ContainsKey('programs')) { $config['programs'] } else { '' }
+    if ($chosen) {
+        $installer = Join-Path $here 'firstboot-programs.ps1'
+        if (Test-Path -LiteralPath $installer) {
+            Add-Content -LiteralPath $log -Value ('[firstboot] programs: ' + $chosen) -ErrorAction SilentlyContinue
+            & $installer -Ini $Ini -Here $here
+        }
+    }
+} catch {
+    Add-Content -LiteralPath $log -Value ('[firstboot] programs failed: ' + $_.Exception.Message) -ErrorAction SilentlyContinue
 }

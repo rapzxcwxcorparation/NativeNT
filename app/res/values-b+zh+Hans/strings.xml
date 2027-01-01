@@ -31,15 +31,40 @@
     <string name="setup_look_title">按你的方式设置</string>
     <string name="setup_look_about">首次启动 Windows 的几个选择。主题之后可在“显示”中更改。</string>
     <string name="setup_opt_title">首次启动精简</string>
-    <string name="setup_opt_on">首次启动时优化 Windows</string>
-    <string name="setup_opt_on_about">仅在 Windows 第一次启动时运行一次，之后的启动不会改动。</string>
-    <string name="setup_opt_bloat">移除臃肿软件和内置应用</string>
-    <string name="setup_opt_services">关闭后台服务和遥测</string>
-    <string name="setup_opt_visuals">更轻的视觉效果和更快响应</string>
-    <string name="setup_opt_note">修改注册表，禁用不需要的服务和计划任务，并移除内置应用。</string>
+    <string name="setup_opt_on">首次启动时深度优化 Windows</string>
+    <string name="setup_opt_on_about">仅在 Windows 第一次启动时运行一次。关闭繁重服务、遥测、动画、后台应用和视觉特效，之后的启动不受影响。</string>
+    <string name="setup_opt_bloat">移除臃肿软件、广告和内置应用</string>
+    <string name="setup_opt_services">关闭繁重服务、遥测和后台任务</string>
+    <string name="setup_opt_visuals">更轻的视觉特效、更快的输入和更低延迟</string>
+    <string name="setup_opt_note">修改注册表，禁用不需要的服务、计划任务和启动项，移除内置应用，并限制 Defender 扫描的 CPU 占用。</string>
+    <string name="choice_opt">深度优化 Windows</string>
+    <string name="choice_opt_about">默认开启。首次启动 Windows 时精简服务、遥测、动画、后台应用和臃肿软件。具体项目可在后续页面调整。</string>
+    <string name="setup_prog_title">Tiny11 程序</string>
+    <string name="setup_prog_about">勾选首次启动 Windows 时自动安装的程序。LibreOffice 是可在 Tiny11 上原生运行的 Office，无需 32 位支持。</string>
+    <string name="setup_prog_libre">LibreOffice（Writer、Calc、Impress）- 362 MB</string>
+    <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
+    <string name="setup_prog_7zip">7-Zip（压缩包）- 2 MB</string>
+    <string name="setup_prog_vlc">VLC（视频和音乐）- 34 MB</string>
+    <string name="setup_prog_npp">Notepad++（文本编辑器）- 8 MB</string>
+    <string name="setup_prog_everything">Everything（查找文件）- 2 MB</string>
+    <string name="setup_prog_note">首次进入桌面时在后台安装；日志在 C:\\ProgramData\\NativeNT\\programs.log。之后也可以在 Get programs 中安装其他程序。</string>
     <string name="setup_wallpaper_title">壁纸</string>
     <string name="setup_wallpaper_nativent">NativeNT 单色</string>
     <string name="setup_wallpaper_nativent_about">深色极简，适合 OLED 屏幕。</string>
+    <string name="setup_wallpaper_mono_about">为 NativeNT 打造的深色单色设计。</string>
+    <string name="setup_wallpaper_w02">丝带</string>
+    <string name="setup_wallpaper_w03">潮汐</string>
+    <string name="setup_wallpaper_w04">山脊</string>
+    <string name="setup_wallpaper_w05">等高线</string>
+    <string name="setup_wallpaper_w06">沙丘</string>
+    <string name="setup_wallpaper_w07">光环</string>
+    <string name="setup_wallpaper_w08">格栅</string>
+    <string name="setup_wallpaper_w09">层岩</string>
+    <string name="setup_wallpaper_w10">脉冲</string>
+    <string name="setup_wallpaper_w11">薄雾</string>
+    <string name="setup_wallpaper_w12">碎片</string>
+    <string name="setup_wallpaper_w13">轨道</string>
+    <string name="setup_wallpaper_w14">微粒</string>
     <string name="setup_wallpaper_windows">Windows 11 默认</string>
     <string name="setup_wallpaper_windows_about">Windows 自带的明亮微软壁纸。</string>
     <string name="setup_theme_title">主题</string>
@@ -150,6 +175,12 @@
     <string name="display_smooth_zoom_about">1:1 视图始终保持清晰。关闭后，放大时也使用锐利的邻近像素显示。</string>
     <string name="display_stretch">把画面拉伸到整个屏幕</string>
     <string name="display_stretch_about">适合 640 x 480 等低分辨率的游戏，否则两侧会留黑边。图像会变宽。</string>
+    <string name="display_screen_mode">屏幕模式</string>
+    <string name="display_mode_fit">适应（完整桌面）</string>
+    <string name="display_mode_fill">全屏（裁切边缘）</string>
+    <string name="display_mode_stretch">拉伸</string>
+    <string name="display_mode_pixel">1:1（实际像素）</string>
+    <string name="display_screen_mode_about">只改变画面在手机上的显示方式，不会重启 Windows。适应会显示完整桌面，比例不同时留有黑边。全屏会填满屏幕并裁切边缘；开启缩放时，可用双指拖动（鼠标模式下三指）查看其他部分。拉伸会填满屏幕并让形状变宽。1:1 将一个 Windows 像素对应一个屏幕像素。</string>
     <string name="display_lies">桌面方向</string>
     <string name="display_landscape">横屏</string>
     <string name="display_upright">竖屏</string>
@@ -415,6 +446,8 @@
     <!-- Windows 键盘 -->
     <string name="soft_full">完整</string>
     <string name="soft_split">分体</string>
+    <string name="soft_separate">独立键盘屏幕</string>
+    <string name="soft_float">悬浮键盘</string>
     <string name="soft_ime">IME</string>
     <string name="soft_size">键盘大小</string>
     <string name="soft_voice">语音</string>
@@ -427,6 +460,8 @@
     <string name="voice_failed">语音输入已停止。点按“语音”重试。</string>
     <string name="keyboard_builtin">输入时使用内置 Windows 键盘</string>
     <string name="keyboard_builtin_about">点击文本框时打开 NativeNT 的浮动电脑键盘。关闭后使用 Android 键盘。</string>
+    <string name="keyboard_separate">键盘使用独立屏幕</string>
+    <string name="keyboard_separate_about">将内置 PC 键盘放在 Windows 屏幕下方的独立区域，不再悬浮遮挡桌面。桌面会适配上方空间，关闭键盘后恢复全屏。</string>
 
     <!-- 音量 -->
     <string name="bar_volume">音量</string>
@@ -465,6 +500,24 @@
     <string name="req_ok">这台手机可以运行 Windows。</string>
     <string name="req_pass">继续</string>
     <string name="req_again">重新检查</string>
+
+    <!-- 权限：应用的全部功能 -->
+    <string name="perm_title">允许权限</string>
+    <string name="perm_about">NativeNT 需要以下权限才能使用全部功能。请逐项勾选，在安卓中允许。</string>
+    <string name="perm_camera">相机</string>
+    <string name="perm_camera_about">让 Windows 程序使用手机的前置或后置相机。</string>
+    <string name="perm_mic">麦克风</string>
+    <string name="perm_mic_about">让 Windows 程序录制声音，并让语音输入可用。</string>
+    <string name="perm_notify">通知</string>
+    <string name="perm_notify_about">显示通知，让 Windows 在后台继续运行并可以返回。</string>
+    <string name="perm_files">手机文件</string>
+    <string name="perm_files_about">把手机存储作为 D: 盘提供给 Windows，所有程序都能打开和保存文件。</string>
+    <string name="perm_allow_tap">点按以允许</string>
+    <string name="perm_allow_settings">未允许——点按打开安卓设置</string>
+    <string name="perm_allowed">已允许</string>
+    <string name="perm_all">所有权限均已允许。</string>
+    <string name="perm_left">还有 %1$d 项权限需要允许。</string>
+    <string name="perm_allow_all">允许全部</string>
 
     <!-- 相机和共享文件夹。 -->
     <string name="camera_denied">未允许使用相机，因此 Windows 程序无法使用手机相机。</string>

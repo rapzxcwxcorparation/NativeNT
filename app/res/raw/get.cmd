@@ -76,6 +76,17 @@ call :icon "Everything" "%ProgramFiles%\Everything\Everything.exe" || goto faile
 del everything.zip
 goto done
 
+:libreoffice
+rem Native ARM64 MSI; no 32-bit add-on and no activation needed. Runs quiet and can take about 15 minutes.
+echo   Installing LibreOffice. This can take about 15 minutes.
+start /wait "" msiexec.exe /i "%~dp0libreoffice.msi" /qn /norestart /l*v "%~dp0libreoffice.log"
+if not exist "%ProgramFiles%\LibreOffice\program\soffice.exe" goto failed
+call :icon "LibreOffice Writer" "%ProgramFiles%\LibreOffice\program\swriter.exe" || goto failed
+call :icon "LibreOffice Calc" "%ProgramFiles%\LibreOffice\program\scalc.exe" || goto failed
+call :icon "LibreOffice Impress" "%ProgramFiles%\LibreOffice\program\simpress.exe" || goto failed
+del libreoffice.msi
+goto done
+
 :icon
 rem On the desktop and in the Start menu. pntshell makes the shortcuts itself: Tiny11 may have no
 rem PowerShell or Windows Script Host, and WScript.Shell then fails without a word.
@@ -85,7 +96,7 @@ exit /b %errorlevel%
 :failed
 echo.
 echo   This did not work. Is there enough free space on the phone? Please try again.
-pause
+if not defined NATIVENT_NO_PAUSE pause
 exit /b 1
 
 :done

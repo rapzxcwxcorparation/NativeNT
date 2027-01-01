@@ -91,7 +91,7 @@ void start_camera() {
     }
 }
 
-// The wallpaper chosen in setup, read from setup.ini: "windows" or "nativent".
+// The wallpaper chosen in setup, read from setup.ini: "nativent", "w02".."w14" or "windows".
 static std::wstring wanted_wallpaper(const std::wstring &ini) {
     HANDLE f = CreateFileW(ini.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -107,7 +107,11 @@ static std::wstring wanted_wallpaper(const std::wstring &ini) {
         if (at == 0 || text[at - 1] == '\n' || text[at - 1] == '\r') {
             size_t start = at + key.size(), end = text.find_first_of("\r\n", start);
             std::string value = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
-            return value == "windows" ? L"windows" : L"nativent";
+            bool ok = value == "nativent" || value == "windows"
+                    || (value.size() == 3 && value[0] == 'w' && value[1] >= '0' && value[1] <= '9'
+                        && value[2] >= '0' && value[2] <= '9');
+            if (!ok) return L"nativent";
+            return std::wstring(value.begin(), value.end());
         }
         at += key.size();
     }
@@ -117,7 +121,7 @@ static std::wstring wanted_wallpaper(const std::wstring &ini) {
 // Sets the picture before the script runs, so a wall without PowerShell's helper still gets the chosen one now.
 static void apply_wallpaper(const std::wstring &base) {
     std::wstring chosen = wanted_wallpaper(base + L"\\setup.ini");
-    std::wstring wall = base + (chosen == L"windows" ? L"\\wallpaper-windows.jpg" : L"\\wallpaper-nativent.jpg");
+    std::wstring wall = base + L"\\wallpaper-" + chosen + L".jpg";
     if (GetFileAttributesW(wall.c_str()) == INVALID_FILE_ATTRIBUTES) wall = base + L"\\wallpaper-nativent.jpg";
     if (GetFileAttributesW(wall.c_str()) == INVALID_FILE_ATTRIBUTES) return;
     HKEY key = nullptr;
