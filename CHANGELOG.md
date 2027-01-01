@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.15
+
+**Extra keys above Android's keyboard, like RustDesk**
+
+- **Key bar with Fn, more and pin:** with Android's keyboard up, the bar above it starts with Ctrl, Alt, Shift, Win, Fn, a pin and `...` like RustDesk. Fn swaps the extra keys for F1 to F12, `...` shows or hides the extra keys, and the pin keeps the bar on screen when Android's keyboard is down so shortcuts can still be sent to the desktop. Latched modifiers clear when the bar goes away.
+- **Wrapped keys and more of them:** the keys wrap onto as many lines as the screen needs instead of one long scrolling row. Added Ins, PrtScr, ScrLk, Pause, Menu, Enter and Ctrl+S alongside Esc, Tab, Home, End, Del, PgUp, PgDn, arrows, Ctrl+C and Ctrl+V. The desktop fits above the bar while Android's keyboard is up.
+- Version `0.5.15` (versionCode `69`).
+
 ## 0.5.13
 
 **Tiny11 programs before the desktop**

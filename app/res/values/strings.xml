@@ -478,6 +478,9 @@
     <string name="soft_voice">Voice</string>
     <string name="soft_collapse">Collapse to bar</string>
     <string name="soft_hide">Hide keyboard</string>
+    <string name="key_bar_fn">Fn: function keys F1 to F12</string>
+    <string name="key_bar_pin">Keep the extra keys on screen</string>
+    <string name="key_bar_more">More keys</string>
     <string name="voice_listening">Listening...</string>
     <string name="voice_permission">Allow the microphone to use voice typing.</string>
     <string name="voice_unavailable">Voice typing is not available on this phone.</string>

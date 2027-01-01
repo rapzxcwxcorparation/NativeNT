@@ -394,6 +394,9 @@
     <string name="soft_voice">Suara</string>
     <string name="soft_collapse">Ciutkan ke bilah</string>
     <string name="soft_hide">Sembunyikan keyboard</string>
+    <string name="key_bar_fn">Fn: tombol fungsi F1 sampai F12</string>
+    <string name="key_bar_pin">Tampilkan tombol ekstra terus</string>
+    <string name="key_bar_more">Tombol lainnya</string>
     <string name="voice_listening">Mendengarkan...</string>
     <string name="voice_permission">Izinkan mikrofon untuk mengetik dengan suara.</string>
     <string name="voice_unavailable">Ketik suara tidak tersedia di ponsel ini.</string>

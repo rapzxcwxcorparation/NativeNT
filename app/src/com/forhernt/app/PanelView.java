@@ -2079,6 +2079,13 @@ final class PanelView extends View {
         latchedChanged();
     }
 
+    /** Lets go of every modifier the key row latched. */
+    void clearLatch() {
+        if (latched == 0) return;
+        latched = 0;
+        latchedChanged();
+    }
+
     /** A key that lies on the desktop (ScreenKeys) goes down or up. */
     void screenKey(int vk, boolean down) {
         if (link != null) link.key(vk, down);

@@ -457,6 +457,9 @@
     <string name="soft_voice">语音</string>
     <string name="soft_collapse">收起到小条</string>
     <string name="soft_hide">隐藏键盘</string>
+    <string name="key_bar_fn">Fn：功能键 F1 到 F12</string>
+    <string name="key_bar_pin">让额外按键常驻屏幕</string>
+    <string name="key_bar_more">更多按键</string>
     <string name="voice_listening">正在听...</string>
     <string name="voice_permission">请允许使用麦克风进行语音输入。</string>
     <string name="voice_unavailable">此手机不支持语音输入。</string>

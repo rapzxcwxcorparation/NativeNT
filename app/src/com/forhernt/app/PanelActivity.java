@@ -1060,8 +1060,8 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
         soft = new SoftKeys(this, panel);
         frame.addView(soft, new FrameLayout.LayoutParams(-2, -2));
-        keys = new KeyRow(this, panel);
-        FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(-1, dp(48), Gravity.BOTTOM);
+        keys = new KeyRow(this, panel, this::keysResized);
+        FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         frame.addView(keys, kp);
 
         addKeyboardButton(frame);
@@ -1083,7 +1083,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             if (!keyboardControls()) {
                 if (height > 0) panel.showKeyboard(false);
                 soft.close();
-                keys.setVisibility(View.GONE);
+                keys.off();
                 keyboardShown = false;
                 placeShortcuts(sideCamera);
                 if (panel.isExternalTouchpad()) matchExternalKeys();
@@ -1094,8 +1094,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 return 0;
             }
             if (height > 0 && !soft.hasFocus()) soft.close();
-            keys.setVisibility(height > 0 ? View.VISIBLE : View.GONE);
-            keys.setTranslationY(-height - clear.bottom);  // upright, the panel ends above Android's own bar
+            keys.setKeyboard(height, clear.bottom);  // upright, the panel ends above Android's own bar
             keyboardShown = height > 0;
             placeShortcuts(sideCamera);
             if (panel.isExternalTouchpad()) matchExternalKeys();
@@ -1103,7 +1102,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 matchKeyboardButton();
                 refreshMouseDock();
             }
-            return height > 0 ? dp(48) : 0;
+            return height > 0 ? keys.neededHeight() : 0;
         });
         panel.onMouseMode(this::refreshMouseDock);
         panel.onPointerSeen((x, y) -> {
@@ -1139,6 +1138,14 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         Older.hideBars(getWindow());
         panel.requestFocus();
         matchAwake();
+    }
+
+    /** The key bar grew or shrank: the desktop is told how much room it takes above Android's keyboard. */
+    private void keysResized() {
+        if (panel == null) return;
+        panel.post(() -> {
+            if (panel != null) panel.requestApplyInsets();
+        });
     }
 
     // ---- The buttons on the desktop: hidden, as the pointer, until the screen is touched, and see-through while the pointer is near ----
@@ -1743,7 +1750,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (!kb) {
             if (soft != null) soft.close();
             if (panel != null) panel.showKeyboard(false);
-            if (keys != null) keys.setVisibility(View.GONE);
+            if (keys != null) keys.off();
             keyboardShown = false;
             if (externalKeys != null) externalKeys.release();
         }
@@ -1785,7 +1792,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (mouseDock != null) mouseDock.reload();
         if (externalKeys != null) externalKeys.reload();
         keyboardShown = false;
-        if (keys != null) keys.setVisibility(View.GONE);
+        if (keys != null) keys.off();
         if (session != null) session.external().syncSettings();
         applyControls();
         matchKeyboardButton();
