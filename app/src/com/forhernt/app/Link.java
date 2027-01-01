@@ -121,6 +121,9 @@ final class Link {
     private volatile boolean ended;
     private volatile LocalSocket socket;
     private volatile int volume = -1;  // the Windows volume in percent, sent again on every connection
+    private volatile boolean cameraFront = true;  // which phone camera Windows sees, sent on every connection
+    private volatile boolean cameraTorch;
+    private volatile boolean cameraKnown;
     private final Object connected = new Object();
 
     private IntBuffer shared;
@@ -213,6 +216,7 @@ final class Link {
                 String opening = hello() + "\ng\n";
                 int loudness = volume;
                 if (loudness >= 0) opening += "V " + loudness + "\n";
+                if (cameraKnown) opening += "K " + (cameraFront ? 1 : 0) + " " + (cameraTorch ? 1 : 0) + "\n";
                 s.getOutputStream().write(opening.getBytes(StandardCharsets.UTF_8));
                 synchronized (connected) {
                     socket = s;
@@ -551,6 +555,14 @@ final class Link {
     void volume(int percent) {
         volume = Math.max(0, Math.min(Session.VOLUME_MAX, percent));
         send("V " + volume);
+    }
+
+    /** Which phone camera Windows sees: front or back, and whether the flash stays lit. */
+    void camera(boolean front, boolean torch) {
+        cameraFront = front;
+        cameraTorch = torch;
+        cameraKnown = true;
+        send("K " + (front ? 1 : 0) + " " + (torch ? 1 : 0));
     }
 
     private static String unescape(String s) {

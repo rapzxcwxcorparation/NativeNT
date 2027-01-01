@@ -108,7 +108,9 @@ finger can still tap outside of it.
 ## Game controllers
 
 A controller that is connected to the phone, by Bluetooth or USB, is an Xbox 360 controller to Windows: games find it by themselves, also
-when it is connected while they run. Up to four are. While the menu of NativeNT is open, the controller moves in that.
+when it is connected while they run. Up to four are. The Guide button (or Select) opens NativeNT's menu while Windows owns the pad;
+while the menu is open the D-pad walks its groups, switches and rows, A (or the centre of the D-pad) picks or flips one, and B
+(or Back) goes back a group or closes the menu. Everything else goes to Windows when the menu is closed.
 Shaking works where Android can make the controller shake. Older games that only know the keyboard need a program that turns the one into the other.
 
 ## Display
@@ -221,14 +223,22 @@ trim in **Make it yours** runs the same script once automatically; the log is in
 
 ## Camera
 
-Since 0.5.5 the phone's front camera is a camera to Windows programs. A Windows program that looks for cameras — the
+Since 0.5.5 the phone's camera is a camera to Windows programs. A Windows program that looks for cameras — the
 Camera app, a browser's video call page, Zoom or Teams — finds **NativeNT Camera** beside any other camera and gets 720p
 video (the phone's camera falls back to 480p if 720p cannot be opened, and Windows still sees 720p). The first time a
 program asks for it, Android asks for camera permission; until you allow it the program gets a black picture. Only one
 program has the camera at a time. The picture comes out upright for phone cameras mounted at 0, 90, 180 or 270 degrees, and the
-front camera is mirrored as a webcam is. The Windows helper `C:\ProgramData\NativeNT\camera.log` records whether the virtual camera
-registered and what the camera frame server asked of it when a program opens it. The phone camera is in the picture, so NativeNT
-cannot promise every Android device or every program works yet.
+front camera is mirrored as a webcam is.
+
+The phone's front and back cameras both work. **System → Phone camera** chooses which side Windows sees: the front camera
+is the default, and turning off *Front camera* switches to the back camera. The same page has *Flashlight*, which keeps
+the back camera's flash lit as a torch while a Windows program uses the camera; it is available on the back camera only and
+switches off when you return to the front camera. The setting is kept for the next Windows session. A Windows camera
+program can also turn the torch or flash on and off through the standard camera flash control (the flash button in the
+Windows Camera app). Changing the side or the torch while a program is using the camera takes effect without opening
+Android's permission dialog again. The Windows helper `C:\ProgramData\NativeNT\camera.log` records whether the virtual
+camera registered and what the camera frame server asked of it when a program opens it. The phone camera is in the
+picture, so NativeNT cannot promise every Android device or every program works yet.
 
 ## Start, without the desktop
 

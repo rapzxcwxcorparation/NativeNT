@@ -333,9 +333,11 @@ private:
             sides_ = st.sides;
             flash_ = st.torch_available != 0;
         }
-        camera::ConfigureRequest cfg{front, on ? 1u : 0u};
+        const bool hasFlash = flash_ || sides_ == 0;
+        const bool want = on && hasFlash;
+        camera::ConfigureRequest cfg{front, want ? 1u : 0u};
         if (DeviceIoControl(device_, camera::kConfigure, &cfg, sizeof cfg, nullptr, 0, &got, nullptr))
-            torch_ = on && flash_;
+            torch_ = want;
     }
 
     HRESULT flash_property_locked(PKSPROPERTY property, LPVOID data, ULONG length, ULONG* written) {

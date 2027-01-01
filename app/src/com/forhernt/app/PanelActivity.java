@@ -54,7 +54,25 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private LinearLayout tileRow;
     private int tileInRow, currentGroup = -1;
     private static final int GROUP_CONTROLS = 0, GROUP_DESKTOP = 1, GROUP_SYSTEM = 2, GROUP_MAINTENANCE = 3,
-            GROUP_KEYBOARD = 4, GROUP_MOUSE = 5;
+            GROUP_KEYBOARD = 4, GROUP_MOUSE = 5, GROUP_CAMERA = 6;
+
+    /** One reachable row of the bar, for a game controller's D-pad. */
+    private static final class MenuEntry {
+        final View view;
+        android.graphics.drawable.Drawable base;
+        final Runnable action;
+        final android.widget.Switch toggle;
+        MenuEntry(View v, Runnable a, android.widget.Switch sw) {
+            view = v;
+            base = v.getBackground();
+            action = a;
+            toggle = sw;
+        }
+    }
+    private final java.util.List<MenuEntry> menuHome = new java.util.ArrayList<>();
+    private final java.util.List<MenuEntry> menuGroup = new java.util.ArrayList<>();
+    private int menuAt = -1;
+    private MenuEntry menuShown;
     private MouseDock mouseDock;
     private ScreenKeys screenKeys;
     private boolean keyboardShown;
@@ -163,6 +181,11 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     /** The bar's home has four clear groups; nothing is hidden on a second page. */
     protected void makeBar() {
+        menuHome.clear();
+        menuGroup.clear();
+        menuAt = -1;
+        menuShown = null;
+        currentGroup = -1;
         barPages.removeAllViews();
         front = page();
         groupHost = page();
@@ -178,7 +201,6 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         tileRow = null;
         View extra = card();
         if (extra != null) front.addView(extra);
-        currentGroup = -1;
         showHome();
     }
 
@@ -194,6 +216,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             case GROUP_SYSTEM: return R.string.group_system;
             case GROUP_KEYBOARD: return R.string.bar_keyboard;
             case GROUP_MOUSE: return R.string.mouse_pad;
+            case GROUP_CAMERA: return R.string.camera_phone;
             default: return R.string.group_maintenance;
         }
     }
@@ -202,17 +225,22 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         currentGroup = -1;
         tileRow = null;
         tileInRow = 0;
+        menuAt = 0;
         if (groupHost != null) {
             groupHost.removeAllViews();
             groupHost.setVisibility(View.GONE);
         }
         if (front != null) front.setVisibility(View.VISIBLE);
         if (barFrame != null) barFrame.scrollTo(0, 0);
+        paintMenu();
     }
 
     private void showGroup(int group) {
         if (groupHost == null) return;
         currentGroup = group;
+        clearMenuShown();
+        menuGroup.clear();
+        menuAt = 0;
         groupHost.removeAllViews();
         target = groupHost;
         tileRow = null;
@@ -231,6 +259,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             case GROUP_SYSTEM: fillSystemGroup(); break;
             case GROUP_KEYBOARD: fillKeyboardGroup(); break;
             case GROUP_MOUSE: fillMouseGroup(); break;
+            case GROUP_CAMERA: fillCameraGroup(); break;
             default: fillMaintenanceGroup(); break;
         }
         target = null;
@@ -238,13 +267,134 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         front.setVisibility(View.GONE);
         groupHost.setVisibility(View.VISIBLE);
         barFrame.scrollTo(0, 0);
+        paintMenu();
+    }
+
+    private java.util.List<MenuEntry> activeMenu() {
+        return currentGroup < 0 ? menuHome : menuGroup;
+    }
+
+    private void registerMenu(View view, Runnable action, android.widget.Switch toggle) {
+        if (view == null) return;
+        java.util.List<MenuEntry> list = activeMenu();
+        if (!list.isEmpty() && list.get(list.size() - 1).view == view) return;
+        list.add(new MenuEntry(view, action, toggle));
+    }
+
+    private void clearMenuShown() {
+        if (menuShown == null) return;
+        menuShown.view.setBackground(menuShown.base);
+        menuShown = null;
+    }
+
+    /** Whether the row and all its holders are shown; a card may hide the row inside it. */
+    private static boolean menuVisible(View v) {
+        for (View at = v; at != null; ) {
+            if (at.getVisibility() != View.VISIBLE) return false;
+            android.view.ViewParent p = at.getParent();
+            at = p instanceof View ? (View) p : null;
+        }
+        return true;
+    }
+
+    private void paintMenu() {
+        clearMenuShown();
+        if (bar == null || bar.getVisibility() != View.VISIBLE) return;
+        java.util.List<MenuEntry> list = activeMenu();
+        if (list.isEmpty()) return;
+        if (menuAt < 0) menuAt = 0;
+        if (menuAt >= list.size()) menuAt = list.size() - 1;
+        if (!menuVisible(list.get(menuAt).view)) {
+            int found = -1;
+            for (int i = 0; i < list.size(); i++) {
+                if (menuVisible(list.get(i).view)) {
+                    found = i;
+                    break;
+                }
+            }
+            if (found < 0) return;
+            menuAt = found;
+        }
+        MenuEntry entry = list.get(menuAt);
+        entry.base = entry.view.getBackground();
+        GradientDrawable hi = new GradientDrawable();
+        hi.setColor(getColor(R.color.bar_rule));
+        hi.setCornerRadius(dp(8));
+        entry.view.setBackground(hi);
+        menuShown = entry;
+        if (barFrame != null) barFrame.requestChildFocus(entry.view, entry.view);
+    }
+
+    /** The next shown row in that direction, or where it was when there is none. */
+    private int menuStep(java.util.List<MenuEntry> list, int from, int step) {
+        int i = from;
+        for (int n = 0; n < list.size(); n++) {
+            i += step;
+            if (i < 0 || i >= list.size()) return from;
+            if (menuVisible(list.get(i).view)) return i;
+        }
+        return from;
+    }
+
+    private void selectMenu(int at) {
+        java.util.List<MenuEntry> list = activeMenu();
+        if (list.isEmpty()) return;
+        menuAt = Math.max(0, Math.min(list.size() - 1, at));
+        paintMenu();
+    }
+
+    private boolean menuPadKey(KeyEvent e) {
+        final int key = e.getKeyCode();
+        final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (!down) return true;
+        java.util.List<MenuEntry> list = activeMenu();
+        if (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_BUTTON_B) {
+            if (!down) return true;
+            if (e.getRepeatCount() > 0) return true;
+            if (currentGroup >= 0) showHome();
+            else showBar(false);
+            return true;
+        }
+        if (list.isEmpty()) return true;
+        final boolean group = currentGroup >= 0;
+        final int at = Math.max(0, Math.min(list.size() - 1, menuAt < 0 ? 0 : menuAt));
+        final MenuEntry entry = list.get(at);
+        switch (key) {
+            case KeyEvent.KEYCODE_DPAD_UP:
+                selectMenu(menuStep(list, at, group ? -1 : -3));
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                selectMenu(menuStep(list, at, group ? 1 : 3));
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (group && entry.toggle != null && entry.toggle.isEnabled() && entry.toggle.isChecked()) {
+                    entry.toggle.setChecked(false);
+                } else if (!group) {
+                    selectMenu(menuStep(list, at, -1));
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (group && entry.toggle != null && entry.toggle.isEnabled() && !entry.toggle.isChecked()) {
+                    entry.toggle.setChecked(true);
+                } else if (!group) {
+                    selectMenu(menuStep(list, at, 1));
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+                if (e.getRepeatCount() == 0 && menuVisible(entry.view)) entry.action.run();
+                return true;
+            default:
+                return true;
+        }
     }
 
     private void fillControlsGroup() {
         switchRow(R.string.controls_keyboard, keyboardControls(), on -> setControls(on, mouseControls()));
         switchRow(R.string.controls_mouse, mouseControls(), on -> setControls(keyboardControls(), on));
-        barButton(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, () -> showGroup(GROUP_KEYBOARD));
-        barButton(R.string.mouse_pad, R.drawable.ic_menu_mouse, () -> showGroup(GROUP_MOUSE));
+        menuLine(R.string.bar_keyboard, R.drawable.ic_menu_keyboard, () -> showGroup(GROUP_KEYBOARD));
+        menuLine(R.string.mouse_pad, R.drawable.ic_menu_mouse, () -> showGroup(GROUP_MOUSE));
         barButton(R.string.screen_keys, R.drawable.ic_menu_keys, () -> screenKeys.choose(this, this::matchScreenKeys));
         barButton(R.string.controls_reset, R.drawable.ic_menu_again, this::resetControls);
     }
@@ -288,7 +438,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             if (!on) Toast.makeText(this, R.string.mouse_dock_off, Toast.LENGTH_LONG).show();
         });
         dock.setEnabled(mouseControls());
-        barButton(getString(R.string.pointer_size, pointerSize()), R.drawable.ic_menu_mouse, () -> {
+        menuLine(getString(R.string.pointer_size, pointerSize()), R.drawable.ic_menu_mouse, () -> {
             int now = pointerSize(), next = now == 100 ? 75 : now == 75 ? 50 : now == 50 ? 150 : 100;
             Controls.of(this).setPointerSize(next);
             if (panel != null) panel.setPointerSize(next);
@@ -296,6 +446,24 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             refreshMouseDock();
             showGroup(GROUP_MOUSE);
         });
+    }
+
+    private void fillCameraGroup() {
+        final boolean frontNow = Controls.of(this).cameraFront();
+        final boolean[] frontState = {frontNow};
+        android.widget.Switch torch = switchRow(R.string.camera_torch, !frontNow && Controls.of(this).cameraTorch(), on -> {
+            if (frontState[0]) return;
+            session.setCamera(false, on);
+            Toast.makeText(this, on ? R.string.camera_torch_on : R.string.camera_torch_off, Toast.LENGTH_SHORT).show();
+        });
+        torch.setEnabled(!frontNow);
+        switchRow(R.string.camera_front, frontNow, on -> {
+            frontState[0] = on;
+            session.setCamera(on, false);
+            if (on) torch.setChecked(false);
+            torch.setEnabled(!on);
+        });
+        note(R.string.camera_about);
     }
 
     private void fillDesktopGroup() {
@@ -308,6 +476,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     private void fillSystemGroup() {
         addSystemItems();
+        menuLine(R.string.camera_phone, R.drawable.ic_menu_camera, () -> showGroup(GROUP_CAMERA));
         barButton(R.string.bar_volume, R.drawable.ic_menu_volume, this::showVolumeDialog);
         barButton(R.string.sleep_label, R.drawable.ic_menu_sleep, () -> session.sleep.show(this));
     }
@@ -494,6 +663,13 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK)
                 e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), KeyEvent.KEYCODE_ESCAPE, e.getRepeatCount(), e.getMetaState(),
                         e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+        }
+        final boolean pad = Gamepads.from(e);
+        if (bar != null && bar.getVisibility() == View.VISIBLE && pad) return menuPadKey(e);
+        if (pad && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && panel != null && panel.isShown()
+                && (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_MODE || e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_SELECT)) {
+            showBar(true);
+            return true;
         }
         Gamepads pads = gamepads();
         if (pads != null && pads.key(e)) return true;
@@ -1390,11 +1566,17 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (on && soft != null) soft.close();
         if (on && externalKeys != null) externalKeys.release();
         if (on) showHome();
+        if (!on) clearMenuShown();
         bar.setVisibility(on ? View.VISIBLE : View.GONE);
         refreshMouseDock();  // it would lie on the bar
         matchCapture();
-        if (on) handle.setAlpha(1);
-        else quietHandle();
+        if (on) {
+            handle.setAlpha(1);
+            selectMenu(menuAt < 0 ? 0 : menuAt);
+        } else {
+            quietHandle();
+            menuAt = -1;
+        }
         matchHandle();
         if (!on) return;
         if (hint != null) ((ViewGroup) hint.getParent()).removeView(hint);
@@ -1531,7 +1713,9 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     /** Puts the touch controls back as a fresh install has them, without touching display or Windows settings. */
     protected void resetControls() {
-        Controls.of(this).reset();
+        Controls c = Controls.of(this);
+        c.reset();
+        if (session != null) session.setCamera(c.cameraFront(), c.cameraTorch());
         if (panel != null) {
             panel.setControls(true, true);
             if (panel.mouseMode()) panel.toggleMouse();
@@ -1812,10 +1996,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 new android.graphics.drawable.Drawable[] {back, mark});
         d.setLayerInset(1, dp(11), dp(11), dp(11), dp(11));
         d.setBounds(0, 0, dp(48), dp(48));
-        TextView t = pressed(text(getString(label), 13, getColor(R.color.ink)), () -> {
-            showBar(false);
-            r.run();
-        });
+        TextView t = pressed(text(getString(label), 13, getColor(R.color.ink)), r);
         t.setCompoundDrawables(null, d, null, null);
         t.setCompoundDrawablePadding(dp(7));
         t.setPadding(dp(4), dp(10), dp(4), dp(8));
@@ -1830,6 +2011,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         }
         tileRow.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
         tileInRow++;
+        registerMenu(t, r, null);
         return t;
     }
 
@@ -1839,10 +2021,19 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     }
 
     protected TextView barButton(String label, int icon, Runnable r) {
-        TextView t = line(label, icon, () -> {
+        return menuLine(label, icon, () -> {
             showBar(false);
             r.run();
         });
+    }
+
+    /** A line of a group that stays in the bar, such as opening another group. */
+    protected TextView menuLine(int label, int icon, Runnable r) {
+        return menuLine(getString(label), icon, r);
+    }
+
+    protected TextView menuLine(String label, int icon, Runnable r) {
+        TextView t = line(label, icon, r);
         LinearLayout host = target != null ? target : front;
         host.addView(t);
         return t;
@@ -1853,7 +2044,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(44));
+        row.setMinimumHeight(dp(48));
         row.setPadding(dp(12), 0, dp(8), 0);
         TextView name = text(getString(label), 14, getColor(R.color.ink));
         row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
@@ -1863,6 +2054,9 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         row.addView(sw, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout host = target != null ? target : front;
         host.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        registerMenu(row, () -> {
+            if (sw.isEnabled()) sw.performClick();
+        }, sw);
         return sw;
     }
 
@@ -1887,8 +2081,9 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         t.setCompoundDrawablePadding(dp(14));
         t.setPadding(dp(12), dp(6), dp(12), dp(6));
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setMinHeight(dp(46));
+        t.setMinHeight(dp(48));
         t.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        registerMenu(t, r, null);
         return t;
     }
 

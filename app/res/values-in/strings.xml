@@ -405,6 +405,12 @@
 
     <!-- Kamera dan folder bersama. -->
     <string name="camera_denied">Akses kamera tidak diizinkan, jadi program Windows tidak bisa memakai kamera ponsel.</string>
+    <string name="camera_phone">Kamera HP</string>
+    <string name="camera_front">Kamera depan</string>
+    <string name="camera_torch">Lampu kilat</string>
+    <string name="camera_torch_on">Lampu kilat menyala</string>
+    <string name="camera_torch_off">Lampu kilat mati</string>
+    <string name="camera_about">Pilih kamera HP mana yang dilihat program Windows. Lampu kilat di kamera belakang menyala selama Windows memakai kamera.</string>
     <string name="shared_folder">Bersama</string>
     <string name="shared_folder_summary">Folder bersama antara Android dan Windows</string>
 </resources>

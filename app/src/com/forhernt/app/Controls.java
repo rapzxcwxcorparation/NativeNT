@@ -45,6 +45,8 @@ final class Controls {
     private static final String KEYBOARD_AUTO_PORTRAIT = "portrait soft keyboard";
     private static final String EXTERNAL_KEYBOARD_SHARE = "external keyboard share";
     private static final String EXTERNAL_KEYBOARD_SAFE_LEFT = "external keyboard safe left";
+    private static final String CAMERA_FRONT = "camera front";
+    private static final String CAMERA_TORCH = "camera torch";
 
     static final float KEYBOARD_SIZE_MIN = 0.5f, KEYBOARD_SIZE_MAX = 1f, KEYBOARD_SIZE_DEFAULT = 0.82f;
     private static final float KEYBOARD_STYLE_COMPACT = 2f;
@@ -56,6 +58,7 @@ final class Controls {
             THREE_FINGER_MENU, ZOOM, PREFERRED_BUILT_IN, KEYBOARD_THEME, KEYBOARD_MODE,
             KEYBOARD_LIFT, KEYBOARD_SIZE, KEYBOARD_COLLAPSED, KEYBOARD_X, KEYBOARD_Y,
             KEYBOARD_STYLE, KEYBOARD_AUTO_PORTRAIT, EXTERNAL_KEYBOARD_SHARE, EXTERNAL_KEYBOARD_SAFE_LEFT,
+            CAMERA_FRONT, CAMERA_TORCH,
     };
 
     private final SharedPreferences prefs;
@@ -292,6 +295,25 @@ final class Controls {
 
     boolean externalKeyboardSafeLeft() {
         return prefs.getBoolean(EXTERNAL_KEYBOARD_SAFE_LEFT, true);
+    }
+
+    // ---- The phone camera Windows programs see ----
+
+    /** The front camera is the default, as it is the one a video call wants. */
+    boolean cameraFront() {
+        return prefs.getBoolean(CAMERA_FRONT, true);
+    }
+
+    void setCameraFront(boolean on) {
+        prefs.edit().putBoolean(CAMERA_FRONT, on).apply();
+    }
+
+    boolean cameraTorch() {
+        return prefs.getBoolean(CAMERA_TORCH, false);
+    }
+
+    void setCameraTorch(boolean on) {
+        prefs.edit().putBoolean(CAMERA_TORCH, on).apply();
     }
 
     // ---- Gestures ----

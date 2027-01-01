@@ -429,6 +429,8 @@ int main() {
         if (!g_shared->wanted.load()) continue;
         if (r == kOk) continue;  // stopped or asked for another configuration
         g_shared->error.store(static_cast<uint32_t>(r));
+        g_shared->torch_on.store(0, std::memory_order_relaxed);
+        if (r == kNoCamera || r == kDenied) g_shared->torch_available.store(0, std::memory_order_relaxed);
         if (++failures >= 2 && want_w == 1280) low = true;
         // Wait a moment before opening again, so a missing permission can be granted meanwhile.
         for (int i = 0; i < 50 && g_shared->wanted.load(); ++i) usleep(20000);

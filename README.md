@@ -11,7 +11,7 @@
       <img src="https://img.shields.io/badge/Download-NativeNT.apk-111111?style=for-the-badge&logo=android&logoColor=white" alt="Download NativeNT.apk">
     </a>
     <a href="https://github.com/rapzxcwxcorparation/NativeNT/releases">
-      <img src="https://img.shields.io/badge/Releases-v0.5.9-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
+      <img src="https://img.shields.io/badge/Releases-v0.5.10-333333?style=for-the-badge&logo=github&logoColor=white" alt="Releases">
     </a>
     <a href="docs/linux.md">
       <img src="https://img.shields.io/badge/Desktop-Linux%20%26%20macOS-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Desktop guide">
@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/platform-Android%20ARM64-3ddc84?style=flat-square" alt="Platform Android ARM64">
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-333333?style=flat-square" alt="Platform Linux and macOS beta">
     <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat-square" alt="Android 10+">
-    <img src="https://img.shields.io/badge/version-0.5.9-111111?style=flat-square" alt="Version 0.5.9">
+    <img src="https://img.shields.io/badge/version-0.5.10-111111?style=flat-square" alt="Version 0.5.10">
   </p>
 </div>
 
@@ -132,8 +132,9 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - Direct3D 11 and OpenGL 3.3 through Vulkan; Direct3D 9 and 12 on the processor.
 - Sound playback and recording through Android's audio system, with a **Volume** tile (0–200 %, default 100 % already boosted)
   and a soft limiter so Windows programs sound louder without cracking.
-- **Phone camera in Windows programs:** the phone's front camera appears to Windows as a virtual camera ("NativeNT Camera")
-  at 720p, readable by Camera, browsers, Zoom, Teams and other Media Foundation programs. It asks Android for camera permission
+- **Phone camera in Windows programs:** the phone's front and back cameras appear to Windows as a virtual camera ("NativeNT Camera")
+  at 720p, readable by Camera, browsers, Zoom, Teams and other Media Foundation programs. **System → Phone camera** chooses the
+  side and can keep the back camera's flashlight lit while a program uses the camera. It asks Android for camera permission
   the first time a program opens it; the picture is upright for any sensor orientation and mirrored like a webcam, and
   `C:\ProgramData\NativeNT\camera.log` records registration and frame-server requests.
 - **Updates keep your Windows:** installed programs in Program Files, Program Files (x86), ProgramData and user data survive app
@@ -197,6 +198,8 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
 - Virtual mouse mode with a larger easy-touch dock for left, right, drag and the scroll wheel.
 - **Keyboard controls** and **Mouse controls** master switches, remembered between sessions and ON by default;
   physical keyboards and mice always work.
+- **Game controller menu:** Guide (or Select) opens NativeNT's menu while Windows owns the pad; the D-pad walks groups,
+  rows and switches, A picks or flips one, and B goes back or closes the menu.
 - Scaling, custom DPI, stretching, rotation, rounded-corner and cutout clearance.
 - Programs as Android windows or on the full desktop, with home-screen shortcuts.
 - Phone storage as drive D:, USB optical drives as drive E:, and shared clipboard.
@@ -238,11 +241,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.9` (versionCode `63`) |
+| **Version** | `0.5.10` (versionCode `65`) |
 | **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 7.3 MB. |
 | **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, first-start trim on a real root, setup options, wallpaper/theme sync, orientation and transitions, low-RAM behavior, lock-screen behavior, Tiny11 installation, the virtual camera (including FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, first-start trim on a real root, setup options, wallpaper/theme sync, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 installation/activation and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source

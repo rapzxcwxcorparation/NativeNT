@@ -468,6 +468,12 @@
 
     <!-- 相机和共享文件夹。 -->
     <string name="camera_denied">未允许使用相机，因此 Windows 程序无法使用手机相机。</string>
+    <string name="camera_phone">手机相机</string>
+    <string name="camera_front">前置相机</string>
+    <string name="camera_torch">闪光灯</string>
+    <string name="camera_torch_on">闪光灯已打开</string>
+    <string name="camera_torch_off">闪光灯已关闭</string>
+    <string name="camera_about">选择 Windows 程序看到的手机相机。Windows 使用相机时，后置相机的闪光灯会保持亮起。</string>
     <string name="shared_folder">共享</string>
     <string name="shared_folder_summary">Android 与 Windows 之间的共享文件夹</string>
 </resources>

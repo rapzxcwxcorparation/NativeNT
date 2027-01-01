@@ -489,6 +489,12 @@
 
     <!-- Camera and the shared folder. -->
     <string name="camera_denied">Camera access was not allowed, so Windows programs cannot use the camera.</string>
+    <string name="camera_phone">Phone camera</string>
+    <string name="camera_front">Front camera</string>
+    <string name="camera_torch">Flashlight</string>
+    <string name="camera_torch_on">Flashlight on</string>
+    <string name="camera_torch_off">Flashlight off</string>
+    <string name="camera_about">Choose which phone camera Windows programs see. The flashlight on the back camera stays on while Windows uses the camera.</string>
     <string name="shared_folder">Shared</string>
     <string name="shared_folder_summary">Shared folder between Android and Windows</string>
 </resources>

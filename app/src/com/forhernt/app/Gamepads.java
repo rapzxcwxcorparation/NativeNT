@@ -47,6 +47,13 @@ final class Gamepads implements InputManager.InputDeviceListener {
         return d.supportsSource(InputDevice.SOURCE_GAMEPAD) && d.hasKeys(KeyEvent.KEYCODE_BUTTON_A)[0];
     }
 
+    /** Whether a key came from a controller, for walking the menu while it is open. */
+    static boolean from(KeyEvent e) {
+        InputDevice d = e.getDevice();
+        if (d == null || d.isVirtual()) return false;
+        return is(d) || e.isFromSource(InputDevice.SOURCE_GAMEPAD);
+    }
+
     /** A new session knows of none. */
     void tellAll() {
         for (int i = 0; i < MOST; i++) {

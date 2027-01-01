@@ -112,6 +112,14 @@ final class Session implements Link.Listener {
         if (link != null) link.volume(volume);
     }
 
+    /** Which phone camera Windows programs see; the flash only lights on the back camera. */
+    void setCamera(boolean front, boolean torch) {
+        Controls c = Controls.of(app);
+        c.setCameraFront(front);
+        c.setCameraTorch(front ? false : torch);
+        if (link != null) link.camera(c.cameraFront(), c.cameraTorch() && !c.cameraFront());
+    }
+
     void displaysChanged() {
         if (desktop != null && desktop.panel != null) desktop.matchHandle();
     }
@@ -174,6 +182,8 @@ final class Session implements Link.Listener {
         told = look();
         link.start(shell() + (hasShell() ? told : ""));
         link.volume(volume);
+        Controls cam = Controls.of(app);
+        link.camera(cam.cameraFront(), cam.cameraTorch() && !cam.cameraFront());
         external.checkAutoConnect();
         sleep.visibilityChanged();
     }

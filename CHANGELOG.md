@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.10
+
+**Camera**
+
+- **Front or back camera for Windows:** **System → Phone camera** chooses which side Windows programs see; the front camera stays the default and the choice is kept for the next Windows session.
+- **Back camera flashlight:** the same page turns the back camera's flashlight on as a torch while a Windows program uses the camera; it is off on the front camera and Windows programs can still control the flash through the standard camera flash property.
+- **Live switching:** changing the side or the flashlight while a program is using the camera applies without reopening the Android camera permission dialog.
+
+**Controller and menu**
+
+- **The controller walks NativeNT's menu:** while Windows owns the pad, Guide (or Select) opens the menu, the D-pad moves between groups, rows and switches, A (or the centre of the D-pad) picks or flips one, and B (or Back) goes back or closes the menu. Everything else still goes to Windows when the menu is closed.
+
 ## 0.5.9
 
 **First start and setup**
