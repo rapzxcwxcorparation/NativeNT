@@ -72,8 +72,10 @@ final class Kernel {
         if (root().exists() && !root().renameTo(oldRoot())) throw new IOException("rename " + root());
         if (!made.renameTo(root())) throw new IOException("rename " + made);
         tidy();
-        // A fresh Windows gets the first-start trimming again, even if the old root had it already.
+        // A fresh Windows gets the first-start trimming and chosen Tiny11 programs again, even if the old root had them already.
         new File(root(), "ProgramData/NativeNT/firstboot.done").delete();
+        new File(root(), "ProgramData/NativeNT/programs.done").delete();
+        new File(root(), "ProgramData/NativeNT/programs.status").delete();
         updatePrograms();
         WindowsDocuments.changed(ctx);
     }

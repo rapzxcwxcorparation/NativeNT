@@ -36,14 +36,14 @@
     <string name="choice_opt">Optimasi Windows habis-habisan</string>
     <string name="choice_opt_about">Aktif secara bawaan. Membersihkan layanan, telemetri, animasi, aplikasi latar, dan bloatware saat Windows pertama mulai. Bagiannya bisa diubah di halaman berikutnya.</string>
     <string name="setup_prog_title">Program untuk Tiny11</string>
-    <string name="setup_prog_about">Centang program yang mau dipasang otomatis saat Windows pertama mulai. LibreOffice adalah Office yang jalan asli di Tiny11, tanpa tambahan 32-bit.</string>
+    <string name="setup_prog_about">Centang program yang mau dipasang sebelum desktop pertama kali terbuka di Tiny11. LibreOffice adalah Office yang jalan asli di Tiny11, tanpa tambahan 32-bit.</string>
     <string name="setup_prog_libre">LibreOffice (Writer, Calc, Impress) - 362 MB</string>
     <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
     <string name="setup_prog_7zip">7-Zip (arsip) - 2 MB</string>
     <string name="setup_prog_vlc">VLC (video dan musik) - 34 MB</string>
     <string name="setup_prog_npp">Notepad++ (editor teks) - 8 MB</string>
     <string name="setup_prog_everything">Everything (cari file) - 2 MB</string>
-    <string name="setup_prog_note">Dipasang di latar saat pertama masuk desktop; log ada di C:\\ProgramData\\NativeNT\\programs.log. Bisa juga pasang lainnya nanti lewat Get programs.</string>
+    <string name="setup_prog_note">Dipasang sebelum desktop pertama kali terbuka, dengan progres di layar muat; log ada di C:\\ProgramData\\NativeNT\\programs.log. Bisa juga pasang lainnya nanti lewat Get programs.</string>
     <string name="setup_wallpaper_title">Wallpaper</string>
     <string name="setup_wallpaper_nativent">NativeNT monokrom</string>
     <string name="setup_wallpaper_nativent_about">Gelap dan minimal, cocok untuk layar OLED.</string>
@@ -215,6 +215,10 @@
     <string name="slow_title">Prosesnya lebih lama dari biasanya</string>
     <string name="slow_about">Windows sudah berjalan, tetapi desktopnya belum muncul. Di ponsel yang lebih lambat, proses mulai pertama kali bisa memakan waktu.</string>
     <string name="slow_wait">Tetap tunggu</string>
+    <string name="start_prepare">Menyiapkan program pilihan...</string>
+    <string name="start_download">Mengunduh %1$s (%2$d dari %3$d)...</string>
+    <string name="start_verify">Memeriksa %1$s (%2$d dari %3$d)...</string>
+    <string name="start_install">Memasang %1$s (%2$d dari %3$d)...</string>
     <string name="gpu_title">GPU ponsel ini belum didukung</string>
     <string name="gpu_about">Desktop dan program biasa tetap berfungsi normal. Program yang menggambar dengan Direct3D, seperti Edge dan game, menjadi lebih lambat karena digambar oleh prosesor.\n\nLaporan Anda membantu kami mendukung GPU ini.</string>
     <string name="lost_again">Mulai lagi</string>

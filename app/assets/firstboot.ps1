@@ -1,5 +1,6 @@
 # Runs once on the first Windows start, with the choices made in the app (setup.ini).
 # Trims Windows and applies the chosen wallpaper. The marker firstboot.done keeps it from running again.
+# The Tiny11 programs from setup.ini are installed beforehand by the shell (startup.cpp), before the desktop opens.
 
 param(
     [string]$Ini = ''
@@ -76,17 +77,4 @@ public static class NativeNtWallpaper {
     }
 } catch {
     Add-Content -LiteralPath $log -Value ('[firstboot] wallpaper failed: ' + $_.Exception.Message) -ErrorAction SilentlyContinue
-}
-
-try {
-    $chosen = if ($config.ContainsKey('programs')) { $config['programs'] } else { '' }
-    if ($chosen) {
-        $installer = Join-Path $here 'firstboot-programs.ps1'
-        if (Test-Path -LiteralPath $installer) {
-            Add-Content -LiteralPath $log -Value ('[firstboot] programs: ' + $chosen) -ErrorAction SilentlyContinue
-            & $installer -Ini $Ini -Here $here
-        }
-    }
-} catch {
-    Add-Content -LiteralPath $log -Value ('[firstboot] programs failed: ' + $_.Exception.Message) -ErrorAction SilentlyContinue
 }

@@ -17,7 +17,8 @@ import android.view.ViewGroup;
 /**
  * The app's opening: NativeNT's heart inside a fine instrument ring, the wordmark and a quiet loading line
  * on pure black. It draws a fixed timeline with no allocations, rests once started and fades away when the
- * desktop is there or the user touches it.
+ * desktop is there or the user touches it. While Tiny11 programs are installed before the desktop opens,
+ * a status line names the program and a pulse runs along the loading line.
  */
 final class StartView extends View {
     private static final float STILL = 1.30f, WORD_AT = 0.26f, WORD_END = 0.94f;
@@ -31,6 +32,7 @@ final class StartView extends View {
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wordPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint statusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path heart = new Path(), light = new Path();
     private final RectF ringRect = new RectF(-RING, -RING, RING, RING);
     private final Shader fill = new LinearGradient(-86, -84, 86, 84, 0xFFFFFFFF, 0xFFB6B6B6, Shader.TileMode.CLAMP);
@@ -39,6 +41,7 @@ final class StartView extends View {
     private long since;        // when the first picture was drawn
     private boolean ready;
     private float leaving = -1;  // seconds on the timeline
+    private String status;       // what the first-start installer is doing, null when not installing
 
     StartView(Context c) {
         super(c);
@@ -87,6 +90,11 @@ final class StartView extends View {
         linePaint.setStrokeWidth(1.4f);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         linePaint.setColor(0xFFFFFFFF);
+        statusPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        statusPaint.setTextSize(14f);
+        statusPaint.setTextAlign(Paint.Align.CENTER);
+        statusPaint.setLetterSpacing(0.02f);
+        statusPaint.setColor(0xFFFFFFFF);
     }
 
     /** What is behind this can be seen; from any thread. */
@@ -94,6 +102,15 @@ final class StartView extends View {
         post(() -> {
             if (ready) return;
             ready = true;
+            invalidate();
+        });
+    }
+
+    /** The install step shown under the loading line; null clears it. From any thread. */
+    void status(String text) {
+        post(() -> {
+            if (text == null ? status == null : text.equals(status)) return;
+            status = text;
             invalidate();
         });
     }
@@ -122,6 +139,7 @@ final class StartView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (leaving >= 0) return false;
+        if (status != null) return true;  // keep the install progress in view and swallow the touch
         if (e.getAction() == MotionEvent.ACTION_DOWN) {
             if (since == 0) since = SystemClock.uptimeMillis();
             leaving = Math.min(seconds(), 0.9f);
@@ -169,10 +187,11 @@ final class StartView extends View {
         drawMark(canvas, t);
         drawWord(canvas, t);
         drawLine(canvas, t);
+        drawStatus(canvas, t);
         canvas.restore();
 
-        // Only the short opening moves; after it the screen rests until Windows is ready or it is touched.
-        if (leaving < 0 && moves && t < SHINE_END) postInvalidateOnAnimation();
+        // The short opening moves, and the line pulses while chosen programs install; otherwise rest until Windows is ready or touched.
+        if (leaving < 0 && moves && (t < SHINE_END || status != null)) postInvalidateOnAnimation();
     }
 
     private void drawMark(Canvas canvas, float t) {
@@ -226,10 +245,25 @@ final class StartView extends View {
         float half = 54f;
         linePaint.setAlpha(Math.round(36 * a));
         canvas.drawLine(-half, 148f, half, 148f, linePaint);
+        if (a <= 0) return;
+        linePaint.setAlpha(Math.round(198 * a));
+        if (status != null) {
+            // A short pulse runs along the track while the chosen programs are downloaded and installed.
+            float span = 34f;
+            float phase = (t * 0.55f) % 1f;
+            float from = -half + (2f * half - span) * phase;
+            canvas.drawLine(from, 148f, from + span, 148f, linePaint);
+            return;
+        }
         float target = ready ? 1f : 0.74f;
         float done = soft(t, 0.38f, 1.12f) * target;
         if (done <= 0) return;
-        linePaint.setAlpha(Math.round(198 * a));
         canvas.drawLine(-half, 148f, -half + 2f * half * done, 148f, linePaint);
+    }
+
+    private void drawStatus(Canvas canvas, float t) {
+        if (status == null) return;
+        statusPaint.setAlpha(Math.round(198 * soft(t, 0.25f, 0.9f)));
+        canvas.drawText(status, 0, 181f, statusPaint);
     }
 }

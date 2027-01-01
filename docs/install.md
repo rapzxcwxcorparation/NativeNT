@@ -43,12 +43,14 @@ Installing **Office LTSC 2021** needs an extra 1.3 GB or so, for the 32-bit part
 Tiny11 can add it from the NativeNT menu (*32-bit programs*); the app takes the files from the Windows image (the Tiny11 ISO or
 Microsoft's server). **LibreOffice** is the Office alternative built for Tiny11: its native ARM64 MSI needs no 32-bit add-on
 and no activation, installs from **Get programs** on either image, and can be ticked under **Programs for Tiny11** to install
-on the first desktop start. It provides Writer, Calc and Impress and opens Microsoft Office documents.
+before the first desktop opens. It provides Writer, Calc and Impress and opens Microsoft Office documents.
 
-The first start of the desktop takes longer, since Windows creates its accounts and runs the chosen first-start trim once
-(`C:\ProgramData\NativeNT\firstboot.log`). On Tiny11 the ticked programs are fetched and installed in the background, logging
-to `C:\ProgramData\NativeNT\programs.log`; keep NativeNT on screen until they finish. Windows keeps running with the screen off,
-and shows again over the lock screen when you wake the phone.
+The first start takes longer, since Windows creates its accounts and, on Tiny11, the shell fetches and installs the ticked
+programs before creating the taskbar and desktop. The Android loading screen shows each step ("Downloading Google Chrome
+(2 of 6)…", "Checking…", "Installing…") from `C:\ProgramData\NativeNT\programs.status` and the desktop opens only after the
+install finished or the 60-minute cap was reached; the log is `C:\ProgramData\NativeNT\programs.log`. Once the desktop is
+there, the chosen first-start trim runs once (`C:\ProgramData\NativeNT\firstboot.log`). Windows keeps running with the screen
+off, and shows again over the lock screen when you wake the phone.
 
 ## Afterwards
 

@@ -48,14 +48,14 @@
     <string name="choice_opt">Optimize Windows brutally</string>
     <string name="choice_opt_about">On by default. Trims services, telemetry, animations, background apps and bloatware on the first Windows start. You can change the parts on the next pages.</string>
     <string name="setup_prog_title">Programs for Tiny11</string>
-    <string name="setup_prog_about">Tick what should be installed automatically on the first Windows start. LibreOffice is the Office that runs natively on Tiny11, without the 32-bit add-on.</string>
+    <string name="setup_prog_about">Tick what should be installed before the desktop first opens on Tiny11. LibreOffice is the Office that runs natively on Tiny11, without the 32-bit add-on.</string>
     <string name="setup_prog_libre">LibreOffice (Writer, Calc, Impress) - 362 MB</string>
     <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
     <string name="setup_prog_7zip">7-Zip (archives) - 2 MB</string>
     <string name="setup_prog_vlc">VLC (videos and music) - 34 MB</string>
     <string name="setup_prog_npp">Notepad++ (text editor) - 8 MB</string>
     <string name="setup_prog_everything">Everything (find files) - 2 MB</string>
-    <string name="setup_prog_note">Installs in the background on the first desktop start; the log is in C:\\ProgramData\\NativeNT\\programs.log. You can also install more later from Get programs.</string>
+    <string name="setup_prog_note">Installs before the desktop first opens, with progress on the loading screen; the log is in C:\\ProgramData\\NativeNT\\programs.log. You can also install more later from Get programs.</string>
     <string name="setup_wallpaper_title">Wallpaper</string>
     <string name="setup_wallpaper_nativent">NativeNT monochrome</string>
     <string name="setup_wallpaper_nativent_about">Dark and minimal, made for OLED screens.</string>
@@ -253,6 +253,10 @@
     <string name="slow_title">This takes longer than usual</string>
     <string name="slow_about">Windows runs, but its desktop is not there yet. The first start can take a while on a slower phone.</string>
     <string name="slow_wait">Keep waiting</string>
+    <string name="start_prepare">Preparing the chosen programs...</string>
+    <string name="start_download">Downloading %1$s (%2$d of %3$d)...</string>
+    <string name="start_verify">Checking %1$s (%2$d of %3$d)...</string>
+    <string name="start_install">Installing %1$s (%2$d of %3$d)...</string>
     <string name="gpu_title">The GPU of this phone is not supported yet</string>
     <string name="gpu_about">The desktop and ordinary programs work as usual. Programs that draw with Direct3D, such as Edge and games, are slower, since the processor draws for them.\n\nA report helps us to support this GPU.</string>
     <string name="lost_again">Start again</string>

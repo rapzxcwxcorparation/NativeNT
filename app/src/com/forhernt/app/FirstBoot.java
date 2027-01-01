@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-/** What the user chose for the first Windows start: trimming and wallpaper. */
+/** What the user chose for the first Windows start: trimming, wallpaper and Tiny11 programs, with their install progress. */
 final class FirstBoot {
     static final String OPTIMIZE = "firstboot.optimize";
     static final String BLOAT = "firstboot.bloat";
@@ -91,6 +91,82 @@ final class FirstBoot {
                 .putBoolean(VISUALS, visuals)
                 .putString(WALLPAPER, chosen)
                 .apply();
+    }
+
+    /** What the first-start program installer is doing, as its progress file says: active while it installs, with the line to show. */
+    static final class Install {
+        final boolean active;
+        final String message;
+
+        Install(boolean active, String message) {
+            this.active = active;
+            this.message = message;
+        }
+    }
+
+    private static final Install IDLE = new Install(false, null);
+
+    /** Reads ProgramData/NativeNT/programs.status, written by the shell and firstboot-programs.ps1 before the desktop opens. */
+    static Install install(Context ctx, File root) {
+        String text;
+        try {
+            text = new String(Files.readAllBytes(new File(root, "ProgramData/NativeNT/programs.status").toPath()),
+                    StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
+            return IDLE;
+        }
+        String state = "", program = "";
+        int index = 0, total = 0;
+        for (String line : text.split("\n")) {
+            int at = line.indexOf('=');
+            if (at <= 0) continue;
+            String key = line.substring(0, at).trim(), value = line.substring(at + 1).trim();
+            if (key.equals("state")) state = value;
+            else if (key.equals("program")) program = value;
+            else if (key.equals("index")) index = number(value);
+            else if (key.equals("total")) total = number(value);
+        }
+        if (ctx == null) return new Install(active(state), null);
+        switch (state) {
+            case "starting":
+                return new Install(true, ctx.getString(R.string.start_prepare));
+            case "download":
+                return new Install(true, ctx.getString(R.string.start_download, programName(program), index, total));
+            case "verify":
+                return new Install(true, ctx.getString(R.string.start_verify, programName(program), index, total));
+            case "install":
+                return new Install(true, ctx.getString(R.string.start_install, programName(program), index, total));
+            default:
+                return IDLE;
+        }
+    }
+
+    static boolean installing(File root) {
+        return install(null, root).active;
+    }
+
+    private static boolean active(String state) {
+        return state.equals("starting") || state.equals("download") || state.equals("verify") || state.equals("install");
+    }
+
+    private static int number(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static String programName(String id) {
+        switch (id) {
+            case "libreoffice": return "LibreOffice";
+            case "chrome": return "Google Chrome";
+            case "7zip": return "7-Zip";
+            case "vlc": return "VLC";
+            case "notepadpp": return "Notepad++";
+            case "everything": return "Everything";
+            default: return id;
+        }
     }
 
     /** Writes setup.ini into the Windows root; firstboot.bat reads it once on the first start. */

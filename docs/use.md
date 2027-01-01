@@ -165,9 +165,10 @@ first start* on **Make it yours** with its parts). After the license, setup's **
 choices:
 
 - **First-start trim:** *Brutally optimize Windows on first start* is on by default, with switches for bloatware/ads/apps,
-  heavy services/telemetry/background tasks, and lighter effects/faster input. The first time Windows starts,
+  heavy services/telemetry/background tasks, and lighter effects/faster input. On the first desktop start,
   `ProgramData/NativeNT/firstboot.bat` runs `firstboot.ps1` once, which reads the choices from `setup.ini`, calls
-  `speedup.ps1`, logs to `firstboot.log` and applies the wallpaper. `speedup.ps1` sets foreground and MMCSS game/audio
+  `speedup.ps1`, logs to `firstboot.log` and applies the wallpaper. It starts after the desktop is visible; the Tiny11
+  programs chosen below are installed earlier, before the desktop first opens. `speedup.ps1` sets foreground and MMCSS game/audio
   priority, turns off power throttling, Game DVR, background apps, Copilot, Recall, telemetry, consumer ads and suggestions,
   disables unneeded services, diagnostics, telemetry, update and maintenance tasks, trims built-in bloatware, caps Defender's
   scan CPU at 20 %, stops Store auto-updates, tunes TCP latency and clears temp caches. `firstboot.done` marks the root as
@@ -184,12 +185,15 @@ choices:
   NativeNT keeps another Microsoft wallpaper left in `Windows\Web\Wallpaper`; if the image has none, the Windows choice
   falls back to monochrome.
 - **Programs for Tiny11:** a checklist shown when Tiny11 is the chosen image. LibreOffice (Writer, Calc, Impress) is ticked
-  by default, along with Google Chrome and 7-Zip; VLC, Notepad++ and Everything can be ticked too. On the first desktop start
-  `firstboot.ps1` hands the list to `firstboot-programs.ps1`, which downloads each from its maker, checks SHA-256, installs
-  it and puts desktop and Start shortcuts in place. LibreOffice is the native ARM64 MSI (about 362 MB) and is the Office
-  alternative that runs on Tiny11 without the 32-bit add-on or activation. The log is
-  `C:\ProgramData\NativeNT\programs.log`; keep NativeNT on screen until it shows the programs are installed. Stock Windows
-  shows no Tiny11 checklist and installs nothing by itself; use **Get programs** there.
+  by default, along with Google Chrome and 7-Zip; VLC, Notepad++ and Everything can be ticked too. Before Windows first
+  opens its desktop, the shell runs `firstboot-programs.ps1` and waits for it: each ticked program is downloaded from its
+  maker, checked against SHA-256, installed, and given desktop and Start shortcuts, so it is already there when the desktop
+  appears. The Android loading screen shows the current step ("Preparing…", "Downloading Google Chrome (2 of 6)…",
+  "Checking…", "Installing…") from `C:\ProgramData\NativeNT\programs.status`; `programs.done` notes that this first-start
+  install ran, with a 60-minute cap so a stuck download cannot hold the desktop forever. The log is
+  `C:\ProgramData\NativeNT\programs.log`. LibreOffice is the native ARM64 MSI (about 362 MB) and is the Office alternative
+  that runs on Tiny11 without the 32-bit add-on or activation. Stock Windows shows no Tiny11 checklist and installs nothing
+  by itself; use **Get programs** there.
 - **Theme:** *Follow phone* (default), *Dark* or *Light*, shared by NativeNT and Windows. It applies at once on Android 12 and
   later, or as the desktop opens on older versions, and can be changed later in **Desktop → Display**.
 
@@ -261,8 +265,8 @@ For Tiny11 the *For college* section lists **LibreOffice** instead of Microsoft 
 without the 32-bit add-on and needs no activation. **Get programs** on stock Windows lists both LibreOffice and Microsoft
 Office LTSC 2021. LibreOffice installs Writer, Calc and Impress from the native ARM64 MSI (about 362 MB, 15 minutes or so)
 and puts their shortcuts on the desktop and in Start. On Tiny11 the same choice can be made before the first start in
-**Make it yours**, under **Programs for Tiny11**; the first-start script installs the ticked programs in the background and
-logs to `C:\ProgramData\NativeNT\programs.log`.
+**Make it yours**, under **Programs for Tiny11**; the shell installs the ticked programs before the desktop first opens,
+shows their progress on the Android loading screen and logs to `C:\ProgramData\NativeNT\programs.log`.
 
 **Speed Up Windows.bat** on the desktop applies the same brutal trim as the first start: animations, transparency,
 background apps, Game DVR, power throttling, Copilot/Recall, telemetry, ads, unused services and diagnostic/maintenance

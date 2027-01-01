@@ -146,7 +146,10 @@ public final class MainActivity extends PanelActivity {
     private void onSeen() {
         main.removeCallbacks(tooLong);
         StartView v = start;
-        if (v != null) v.ready();
+        if (v != null) {
+            v.status(null);
+            v.ready();
+        }
         start = null;
         main.postDelayed(() -> {
             if (isDestroyed() || panel == null) return;
@@ -170,6 +173,10 @@ public final class MainActivity extends PanelActivity {
 
     private void askToWait() {
         if (isDestroyed() || seen || !session.running()) return;
+        if (FirstBoot.installing(session.kernel.root())) {
+            main.postDelayed(tooLong, PATIENCE);  // the loading screen already names the program being installed
+            return;
+        }
         if (!isShown()) {  // nothing is drawn while nobody looks
             main.postDelayed(tooLong, PATIENCE);
             return;
@@ -182,6 +189,24 @@ public final class MainActivity extends PanelActivity {
     }
 
     private static final int PATIENCE = 60000;
+    private static final long STATUS_EVERY = 500;
+
+    /** What the first-start installer is doing, on the loading screen, until the desktop is seen. */
+    private final Runnable statusPoll = new Runnable() {
+        @Override
+        public void run() {
+            main.removeCallbacks(this);
+            StartView v = start;
+            if (v == null || seen || isDestroyed()) return;
+            if (session.running()) v.status(FirstBoot.install(MainActivity.this, session.kernel.root()).message);
+            main.postDelayed(this, STATUS_EVERY);
+        }
+    };
+
+    private void watchInstall() {
+        main.removeCallbacks(statusPoll);
+        main.post(statusPoll);
+    }
 
     @Override
     protected void onResume() {
@@ -215,6 +240,7 @@ public final class MainActivity extends PanelActivity {
     protected void onDestroy() {
         super.onDestroy();
         main.removeCallbacks(tooLong);
+        main.removeCallbacks(statusPoll);
         if (setup != null) {
             setup.detach(this);  // the install, if one runs, is the app's and goes on
             setup = null;
@@ -332,8 +358,9 @@ public final class MainActivity extends PanelActivity {
         }
         turn();
         showPanel();
-        // Windows is about to start: keep the heart over its black screen until the first desktop frame is there.
-        if (!session.running()) {
+        // Windows is about to start, or still starting before its desktop is seen: keep the heart over its black screen
+        // until the first desktop frame is there, with the first-start install progress when there is one.
+        if (!session.running() || !session.kernel.desktopSeen()) {
             seen = false;
             firstFrame = 0;
             if (start == null) {
@@ -341,6 +368,7 @@ public final class MainActivity extends PanelActivity {
                 addContentView(v, new ViewGroup.LayoutParams(-1, -1));
                 start = v;
             }
+            watchInstall();
         }
         if (ValueAnimator.areAnimatorsEnabled()) {
             panel.setAlpha(0f);
@@ -633,6 +661,9 @@ public final class MainActivity extends PanelActivity {
                 main.postDelayed(this::matchHandle, 15100);
             } else if (!seen && session.kernel.desktopSeen()) {
                 seen();  // by another one of us
+            } else if (!seen) {
+                main.removeCallbacks(tooLong);
+                main.postDelayed(tooLong, PATIENCE);
             }
             session.start(Math.max(size[0], 640), Math.max(size[1], 400), desktopDpi());
         } catch (IOException e) {
@@ -652,8 +683,12 @@ public final class MainActivity extends PanelActivity {
 
     private void leaveStart() {
         main.removeCallbacks(tooLong);
+        main.removeCallbacks(statusPoll);
         StartView v = start;
-        if (v != null) v.ready();
+        if (v != null) {
+            v.status(null);
+            v.ready();
+        }
         start = null;
     }
 

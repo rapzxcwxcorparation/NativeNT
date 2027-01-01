@@ -91,31 +91,46 @@ void start_camera() {
     }
 }
 
-// The wallpaper chosen in setup, read from setup.ini: "nativent", "w02".."w14" or "windows".
-static std::wstring wanted_wallpaper(const std::wstring &ini) {
+// Where the app keeps its scripts, setup.ini and logs inside Windows.
+static std::wstring native_nt_dir() {
+    wchar_t dir[MAX_PATH];
+    DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
+    if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
+    return std::wstring(dir) + L"\\NativeNT";
+}
+
+// One value from setup.ini, trimmed; empty when the file or the key is missing.
+static std::string ini_value(const std::wstring &ini, const std::string &key) {
     HANDLE f = CreateFileW(ini.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (f == INVALID_HANDLE_VALUE) return L"nativent";
-    char buf[2048];
+    if (f == INVALID_HANDLE_VALUE) return "";
+    char buf[4096];
     DWORD got = 0;
     ReadFile(f, buf, sizeof buf - 1, &got, nullptr);
     CloseHandle(f);
     const std::string text(buf, buf + got);
-    const std::string key = "wallpaper=";
     size_t at = 0;
     while ((at = text.find(key, at)) != std::string::npos) {
         if (at == 0 || text[at - 1] == '\n' || text[at - 1] == '\r') {
             size_t start = at + key.size(), end = text.find_first_of("\r\n", start);
             std::string value = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
-            bool ok = value == "nativent" || value == "windows"
-                    || (value.size() == 3 && value[0] == 'w' && value[1] >= '0' && value[1] <= '9'
-                        && value[2] >= '0' && value[2] <= '9');
-            if (!ok) return L"nativent";
-            return std::wstring(value.begin(), value.end());
+            size_t first = value.find_first_not_of(" \t"), last = value.find_last_not_of(" \t");
+            if (first == std::string::npos) return "";
+            return value.substr(first, last - first + 1);
         }
         at += key.size();
     }
-    return L"nativent";
+    return "";
+}
+
+// The wallpaper chosen in setup, read from setup.ini: "nativent", "w02".."w14" or "windows".
+static std::wstring wanted_wallpaper(const std::wstring &ini) {
+    const std::string value = ini_value(ini, "wallpaper=");
+    const bool ok = value == "nativent" || value == "windows"
+            || (value.size() == 3 && value[0] == 'w' && value[1] >= '0' && value[1] <= '9'
+                && value[2] >= '0' && value[2] <= '9');
+    if (!ok) return L"nativent";
+    return std::wstring(value.begin(), value.end());
 }
 
 // Sets the picture before the script runs, so a wall without PowerShell's helper still gets the chosen one now.
@@ -138,12 +153,73 @@ static void apply_wallpaper(const std::wstring &base) {
     SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, const_cast<wchar_t *>(wall.c_str()), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
 }
 
+// Writes a small text file whole, so a reader in the app never sees half of it.
+static void write_text_file(const std::wstring &path, const std::string &text) {
+    const std::wstring part = path + L".new";
+    HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    DWORD done = 0;
+    WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &done, nullptr);
+    CloseHandle(f);
+    MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
+}
+
+static void mark_done(const std::wstring &path) {
+    HANDLE marker = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                                CREATE_ALWAYS, FILE_ATTRIBUTE_HIDDEN, nullptr);
+    if (marker != INVALID_HANDLE_VALUE) CloseHandle(marker);
+}
+
+// The Tiny11 programs ticked in setup are installed here, before the taskbar and desktop are made. The loading screen in
+// the app reads programs.status; programs.done keeps it from running again once the first start has handled them.
+void install_chosen_programs() {
+    const std::wstring base = native_nt_dir();
+    const std::wstring ini = base + L"\\setup.ini";
+    const std::wstring done = base + L"\\programs.done", firstdone = base + L"\\firstboot.done";
+    if (GetFileAttributesW(done.c_str()) != INVALID_FILE_ATTRIBUTES) return;
+    // A root whose first start was already done by a version that installed these after the desktop keeps its behavior.
+    if (GetFileAttributesW(firstdone.c_str()) != INVALID_FILE_ATTRIBUTES) return;
+    if (ini_value(ini, "programs=").empty()) return;
+    const std::wstring script = base + L"\\firstboot-programs.ps1";
+    if (GetFileAttributesW(script.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+
+    wchar_t sys[MAX_PATH];
+    UINT n = GetSystemDirectoryW(sys, MAX_PATH);
+    if (!n || n >= MAX_PATH) lstrcpynW(sys, L"C:\\Windows\\System32", MAX_PATH);
+    std::wstring ps = std::wstring(sys) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+    const bool full_ps = GetFileAttributesW(ps.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!full_ps) ps = L"powershell.exe";
+
+    const std::wstring status = base + L"\\programs.status";
+    write_text_file(status, "state=starting\nfailed=0\n");
+    // Nudge the network list on a helper thread so the installers do not wait for the taskbar to ask it first.
+    HANDLE wake = CreateThread(nullptr, 0, [](void *) -> DWORD { wake_network_list(); return 0; }, nullptr, 0, nullptr);
+    if (wake) CloseHandle(wake);
+    std::wstring line = L"\"" + ps + L"\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +
+                        script + L"\" -Ini \"" + ini + L"\" -Here \"" + base + L"\"";
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    const bool started = CreateProcessW(full_ps ? ps.c_str() : nullptr, line.data(), nullptr, nullptr, FALSE,
+                                        CREATE_NO_WINDOW | CREATE_DEFAULT_ERROR_MODE, nullptr, nullptr, &si, &pi) != 0;
+    if (started) {
+        // Downloads and LibreOffice's installer can take many minutes; bounded so one stuck helper cannot hold the desktop forever.
+        constexpr DWORD kLongest = 60 * 60 * 1000;
+        if (WaitForSingleObject(pi.hProcess, kLongest) == WAIT_TIMEOUT) {
+            TerminateProcess(pi.hProcess, 1);
+            WaitForSingleObject(pi.hProcess, 5000);
+        }
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+    // The app's loading screen stops waiting for progress once this says the run is over, whatever the outcome.
+    write_text_file(status, "state=finished\n");
+    mark_done(done);
+}
+
 // Runs the setup choices once: trims Windows and sets the wallpaper. The marker keeps it from running on later starts.
 static void first_boot() {
-    wchar_t dir[MAX_PATH];
-    DWORD n = GetEnvironmentVariableW(L"ProgramData", dir, MAX_PATH);
-    if (!n || n >= MAX_PATH) lstrcpynW(dir, L"C:\\ProgramData", MAX_PATH);
-    const std::wstring base = std::wstring(dir) + L"\\NativeNT";
+    const std::wstring base = native_nt_dir();
     const std::wstring bat = base + L"\\firstboot.bat", ini = base + L"\\setup.ini", done = base + L"\\firstboot.done";
     if (GetFileAttributesW(done.c_str()) != INVALID_FILE_ATTRIBUTES) return;
     if (GetFileAttributesW(bat.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(ini.c_str()) == INVALID_FILE_ATTRIBUTES) return;

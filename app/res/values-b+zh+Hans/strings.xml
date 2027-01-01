@@ -40,14 +40,14 @@
     <string name="choice_opt">深度优化 Windows</string>
     <string name="choice_opt_about">默认开启。首次启动 Windows 时精简服务、遥测、动画、后台应用和臃肿软件。具体项目可在后续页面调整。</string>
     <string name="setup_prog_title">Tiny11 程序</string>
-    <string name="setup_prog_about">勾选首次启动 Windows 时自动安装的程序。LibreOffice 是可在 Tiny11 上原生运行的 Office，无需 32 位支持。</string>
+    <string name="setup_prog_about">勾选在 Tiny11 首次打开桌面前要安装的程序。LibreOffice 是可在 Tiny11 上原生运行的 Office，无需 32 位支持。</string>
     <string name="setup_prog_libre">LibreOffice（Writer、Calc、Impress）- 362 MB</string>
     <string name="setup_prog_chrome">Google Chrome - 171 MB</string>
     <string name="setup_prog_7zip">7-Zip（压缩包）- 2 MB</string>
     <string name="setup_prog_vlc">VLC（视频和音乐）- 34 MB</string>
     <string name="setup_prog_npp">Notepad++（文本编辑器）- 8 MB</string>
     <string name="setup_prog_everything">Everything（查找文件）- 2 MB</string>
-    <string name="setup_prog_note">首次进入桌面时在后台安装；日志在 C:\\ProgramData\\NativeNT\\programs.log。之后也可以在 Get programs 中安装其他程序。</string>
+    <string name="setup_prog_note">在桌面首次打开前安装，进度显示在加载屏幕上；日志在 C:\\ProgramData\\NativeNT\\programs.log。之后也可以在 Get programs 中安装其他程序。</string>
     <string name="setup_wallpaper_title">壁纸</string>
     <string name="setup_wallpaper_nativent">NativeNT 单色</string>
     <string name="setup_wallpaper_nativent_about">深色极简，适合 OLED 屏幕。</string>
@@ -239,6 +239,10 @@
     <string name="slow_title">启动时间比平时长</string>
     <string name="slow_about">Windows 正在运行，但桌面还没有出现。在较慢的手机上，第一次启动可能需要多等一会儿。</string>
     <string name="slow_wait">继续等待</string>
+    <string name="start_prepare">正在准备所选程序...</string>
+    <string name="start_download">正在下载 %1$s（%2$d/%3$d）...</string>
+    <string name="start_verify">正在校验 %1$s（%2$d/%3$d）...</string>
+    <string name="start_install">正在安装 %1$s（%2$d/%3$d）...</string>
     <string name="gpu_title">暂不支持这台手机的 GPU</string>
     <string name="gpu_about">桌面和普通程序可以正常使用。Edge、游戏等使用 Direct3D 的程序会比较慢，因为改由处理器绘制。\n\n提交反馈可以帮助我们支持这款 GPU。</string>
     <string name="lost_again">重新启动</string>

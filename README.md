@@ -143,9 +143,12 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   image and LibreOffice 26.8.4 on both stock and Tiny11 under *For college*. Office checks for 32-bit program support, offers
   to add it, and starts the Office installer inside Windows; LibreOffice installs its native ARM64 MSI with no add-on and no
   activation. Each row shows *installed* once its programs are found.
-- **Tiny11 first-start programs:** on Tiny11, **Make it yours** has a checklist (LibreOffice, Chrome and 7-Zip ticked by
-  default; VLC, Notepad++ and Everything optional). `firstboot-programs.ps1` downloads each from its maker, checks SHA-256,
-  installs it with desktop and Start shortcuts, and logs to `ProgramData/NativeNT/programs.log`. LibreOffice is the Office
+- **Tiny11 first-start programs before the desktop:** on Tiny11, **Make it yours** has a checklist (LibreOffice, Chrome and
+  7-Zip ticked by default; VLC, Notepad++ and Everything optional). The shell runs `firstboot-programs.ps1` before the
+  taskbar and desktop appear and waits for it, so every ticked program and its desktop and Start shortcuts are already
+  installed when the desktop opens. The Android loading screen shows each download, checksum and install step from
+  `ProgramData/NativeNT/programs.status`; the log is in `ProgramData/NativeNT/programs.log`. `programs.done` marks the root
+  as handled, with a 60-minute cap so a stuck download never blocks the desktop forever. LibreOffice is the Office
   alternative that needs no 32-bit add-on or activation and opens Word, Excel and PowerPoint files.
 - **Desktop wallpaper choice:** 15 choices: the flowing graphite contour wallpaper with the NativeNT heart-prompt mark and
   wordmark (default), 13 more dark monochrome designs, or Windows 11's bright Microsoft wallpaper. Setup shows them as a grid
@@ -173,10 +176,10 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   landscape, with a fully filled loading bar, fading setup pages and a desktop fade-in when animations are enabled.
 - **One-time brutal first-start trim:** speed-up on first Windows start (foreground/MMCSS priority, power throttling, Game
   DVR, background apps, Copilot/Recall, telemetry, ads, services, diagnostics/update/maintenance tasks, bloatware removal,
-  Defender scan CPU cap, Store auto-updates, TCP latency, temp caches) runs once per root from the shell; `firstboot.ps1`
-  logs to `ProgramData/NativeNT/firstboot.log`, applies the chosen wallpaper and installs ticked Tiny11 programs through
-  `firstboot-programs.ps1`, then leaves later starts alone. `Speed Up Windows.bat` remains on the desktop to run the trim
-  manually.
+  Defender scan CPU cap, Store auto-updates, TCP latency, temp caches) runs once per root from the shell after the desktop
+  opens; `firstboot.ps1` logs to `ProgramData/NativeNT/firstboot.log`, applies the chosen wallpaper and leaves later starts
+  alone. Ticked Tiny11 programs are installed earlier, before the desktop first opens, by `firstboot-programs.ps1`.
+  `Speed Up Windows.bat` remains on the desktop to run the trim manually.
 - **Phone check first:** Android version, ARM64, 4 KB pages, RAM, storage and GPU are checked before anything is downloaded.
 - Resumable Windows image download over 8 HTTP range connections, with pause, retry, metered-network warning and notification progress.
 - Background setup with a foreground service and wake lock: keeps running when switching apps, locking the screen
@@ -257,7 +260,7 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.12` (versionCode `67`) |
+| **Version** | `0.5.13` (versionCode `68`) |
 | **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 8.0 MB. |
 | **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1`/`firstboot-programs.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |

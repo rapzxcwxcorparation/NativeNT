@@ -1,5 +1,5 @@
-# Installs the Tiny11 programs ticked in the app, once, on the first Windows start.
-# Reads programs= from setup.ini; logs to ProgramData\NativeNT\programs.log.
+# Installs the Tiny11 programs ticked in the app, once, before the desktop first opens.
+# Reads programs= from setup.ini; logs to ProgramData\NativeNT\programs.log and writes progress to programs.status.
 
 param(
     [string]$Ini = '',
@@ -13,10 +13,40 @@ if (-not $Here) { $Here = Split-Path -Parent $MyInvocation.MyCommand.Path }
 if (-not $Ini) { $Ini = Join-Path $Here 'setup.ini' }
 if (-not $Log) { $Log = Join-Path $Here 'programs.log' }
 
+$root = ''
+if ($env:ProgramData) { $root = Join-Path $env:ProgramData 'NativeNT' }
+if (-not $root) { $root = Join-Path $Here '' }
+$statusFile = Join-Path $root 'programs.status'
+$script:failed = 0
+$order = @()
+
 function Note([string]$Text) {
     try { Add-Content -LiteralPath $Log -Value ('[programs] ' + (Get-Date -Format s) + ' ' + $Text) -ErrorAction SilentlyContinue } catch { }
     # Write-Host, not Write-Output: the pipeline is reserved for function return values.
     Write-Host ('[programs] ' + $Text)
+}
+
+# The loading screen in Android reads these lines. state=finished ends its wait; the other states carry the program step.
+function Set-Status([string]$State, [string]$Program = '', [int]$Index = 0, [int]$Total = 0) {
+    try {
+        $lines = @('state=' + $State)
+        if ($Program) { $lines += ('program=' + $Program) }
+        if ($Total -gt 0) {
+            $lines += ('index=' + $Index)
+            $lines += ('total=' + $Total)
+        }
+        $lines += ('failed=' + $script:failed)
+        $text = ($lines -join "`n") + "`n"
+        $tmp = $statusFile + '.new'
+        $enc = New-Object System.Text.UTF8Encoding($false)
+        [IO.File]::WriteAllText($tmp, $text, $enc)
+        if ([IO.File]::Exists($statusFile)) {
+            try { [IO.File]::Replace($tmp, $statusFile, $null) }
+            catch { [IO.File]::Copy($tmp, $statusFile, $true); [IO.File]::Delete($tmp) }
+        } else {
+            [IO.File]::Move($tmp, $statusFile)
+        }
+    } catch { }
 }
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
@@ -33,13 +63,10 @@ if (Test-Path -LiteralPath $Ini) {
 if (-not $picked) { Note 'nothing chosen'; exit 0 }
 $want = @($picked.ToLowerInvariant().Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
-$root = Join-Path $env:ProgramData 'NativeNT'
-if (-not $env:ProgramData) { $root = Join-Path $Here '' }
 $work = Join-Path $root 'downloads'
 $pf = if ($env:ProgramFiles) { $env:ProgramFiles } else { 'C:\Program Files' }
 $pf86 = if (${env:ProgramFiles(x86)}) { ${env:ProgramFiles(x86)} } else { 'C:\Program Files (x86)' }
 $sys = if ($env:SystemRoot) { $env:SystemRoot } else { 'C:\Windows' }
-$script:failed = 0
 
 function Installed([string]$Id) {
     switch ($Id) {
@@ -93,13 +120,15 @@ function Get-Spec([string]$Id) {
     return $null
 }
 
-function Install-One([string]$Id) {
+function Install-One([string]$Id, [int]$Index, [int]$Total) {
     $spec = Get-Spec $Id
     if (-not $spec) { return $false }
     $to = Join-Path $work $spec.File
+    Set-Status 'download' $Id $Index $Total
     Note ('downloading ' + $Id)
     if (-not (Save-File $spec.Url $to)) { Note ('download failed: ' + $Id); return $false }
     if ($spec.Sha) {
+        Set-Status 'verify' $Id $Index $Total
         $got = ''
         try { $got = (Get-FileHash -LiteralPath $to -Algorithm SHA256).Hash.ToLowerInvariant() } catch { }
         if ($got -ne $spec.Sha.ToLowerInvariant()) {
@@ -108,6 +137,7 @@ function Install-One([string]$Id) {
             return $false
         }
     }
+    Set-Status 'install' $Id $Index $Total
     if ($spec.Kind -eq 'msi') {
         Note 'installing LibreOffice silently'
         try {
@@ -162,13 +192,17 @@ try {
     foreach ($id in @('libreoffice', 'chrome', 'vlc', 'notepadpp', 'everything')) {
         if (($want -contains $id) -and ($order -notcontains $id)) { $order += $id }
     }
+    Set-Status 'starting' '' 0 $order.Count
+    $step = 0
     foreach ($id in $order) {
+        $step++
         if (Installed $id) { Note ('already installed: ' + $id); continue }
-        if (Install-One $id) { Note ('installed: ' + $id) } else { $script:failed++; Note ('not installed: ' + $id) }
+        if (Install-One $id $step $order.Count) { Note ('installed: ' + $id) } else { $script:failed++; Note ('not installed: ' + $id) }
     }
 } catch {
     Note ('failed: ' + $_.Exception.Message)
     $script:failed++
 }
+Set-Status 'finished' '' 0 $order.Count
 if ($script:failed -gt 0) { exit 1 }
 exit 0

@@ -395,6 +395,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR line, int) {
     HMODULE shell = LoadLibraryW(L"shell32.dll");
     auto create = reinterpret_cast<CreateDesktop>(reinterpret_cast<void *>(GetProcAddress(shell, MAKEINTRESOURCEA(200))));
     auto loop = reinterpret_cast<DesktopMessageLoop>(reinterpret_cast<void *>(GetProcAddress(shell, MAKEINTRESOURCEA(201))));
+    // The Start menu folder and Shared exist before installers create shortcuts; chosen Tiny11 programs are installed
+    // before the taskbar and desktop appear, while the app's loading screen shows their progress.
+    programs::ensure_shared();
+    startup::install_chosen_programs();
     wallpaper::paint();
     if (!create || !loop || !taskbar::start()) return 3;
     HANDLE desktop = create(&g_tray);
@@ -410,7 +414,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR line, int) {
         SetTimer(progman, 0x504E54, 50, space_icons);
     }
     set_up_folders();
-    programs::ensure_shared();
     native::start();
     startup::start();
     loop(desktop);

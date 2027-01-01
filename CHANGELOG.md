@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.13
+
+**Tiny11 programs before the desktop**
+
+- **Chosen Tiny11 programs install before Windows boots to the desktop:** the shell now runs `firstboot-programs.ps1` before creating the taskbar or showing the desktop, waits for it and only then lets the desktop appear, so LibreOffice, Chrome, 7-Zip, VLC, Notepad++, Everything and their shortcuts are already installed when the desktop opens instead of installing in the background afterwards.
+- **Install progress on the loading screen:** the shell and `firstboot-programs.ps1` write `C:\ProgramData\NativeNT\programs.status` (`starting`, `download`, `verify`, `install`, `finished` with program, index, total and failed count); the Android loading screen shows *Preparing the chosen programs…* or the current program step ("Downloading Google Chrome (2 of 6)…") with a moving pulse on the loading line, keeps the progress visible across activity recreation, and holds back the "takes longer than usual" dialog while an install is running.
+- **One-shot marker and safety cap:** `ProgramData/NativeNT/programs.done` records that the pre-desktop install ran (also on failure or after a 60-minute cap), so a failed or stuck download cannot hold the desktop forever and later boots start normally. Roots that already have `firstboot.done` keep their old background behavior. Reinstalling Windows clears both markers.
+- **Trim still runs after the desktop:** `firstboot.ps1` now only runs `speedup.ps1` and applies the wallpaper; the program installer is no longer launched from it.
+- Version `0.5.13` (versionCode `68`).
+
 ## 0.5.12
 
 **Wallpaper previews in setup**
