@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.12
+
+**Wallpaper previews in setup**
+
+- **Picture picker for the 15 wallpapers:** *Make it yours* now shows a large 16:9 preview of the chosen wallpaper above a grid of all 15 choices (3 columns on phones, 4 on tablets). Each tile shows the actual picture with its name, the picked tile gets an accent frame and bold name, and tapping another tile updates the preview at once. Thumbnails and the preview decode in the background and stop when the page is left.
+- **Windows 11 stand-in preview:** before a Windows root exists, the Windows 11 tile shows a drawn blue-bloom stand-in (`wallpaper-windows-preview.jpg`, drawn by `scripts/make_brand_assets.py`); once a root with the saved stock picture is present, the real `wallpaper-windows.jpg` is shown instead.
+- Version `0.5.12` (versionCode `67`).
+
 ## 0.5.11
 
 **Permissions and setup**

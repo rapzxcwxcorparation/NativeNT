@@ -148,11 +148,13 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   installs it with desktop and Start shortcuts, and logs to `ProgramData/NativeNT/programs.log`. LibreOffice is the Office
   alternative that needs no 32-bit add-on or activation and opens Word, Excel and PowerPoint files.
 - **Desktop wallpaper choice:** 15 choices: the flowing graphite contour wallpaper with the NativeNT heart-prompt mark and
-  wordmark (default), 13 more dark monochrome designs, or Windows 11's bright Microsoft wallpaper. The original `img0.jpg` is
-  kept before the monochrome image takes its place, and setup writes the choice to `ProgramData/NativeNT/setup.ini` for the
-  shell and first-start script to apply; the designs live in `ProgramData/NativeNT/wallpaper-<id>.jpg`. On roots upgraded
-  from 0.5.8 or earlier, where `img0.jpg` was already replaced, another Microsoft wallpaper left in `Windows\Web\Wallpaper`
-  is kept instead; if none is there, the Windows choice falls back to monochrome.
+  wordmark (default), 13 more dark monochrome designs, or Windows 11's bright Microsoft wallpaper. Setup shows them as a grid
+  of picture thumbnails under a large live preview: tapping a tile previews that wallpaper at once, and the picked tile gets
+  an accent frame and bold name. The original `img0.jpg` is kept before the monochrome image takes its place, and setup
+  writes the choice to `ProgramData/NativeNT/setup.ini` for the shell and first-start script to apply; the designs live in
+  `ProgramData/NativeNT/wallpaper-<id>.jpg`. On roots upgraded from 0.5.8 or earlier, where `img0.jpg` was already replaced,
+  another Microsoft wallpaper left in `Windows\Web\Wallpaper` is kept instead; if none is there, the Windows choice falls
+  back to monochrome.
 - **Shared folder:** `C:\Users\user\Shared` on Windows is Android's **Shared** root in the file manager — the same folder from both sides.
   There is a *Shared* shortcut in the Start menu.
 - .NET, PowerShell, Windows Installer packages, desktop software and games — see [Programs that work](docs/programs.md).
@@ -255,11 +257,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.11` (versionCode `66`) |
+| **Version** | `0.5.12` (versionCode `67`) |
 | **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 8.0 MB. |
 | **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1`/`firstboot-programs.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and theme sync, screen modes, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and their preview picker, theme sync, screen modes, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source

@@ -188,6 +188,7 @@ def main():
     base.convert("RGB").save(OUT, "JPEG", quality=92, optimize=True, progressive=True)
     print(f"[brand] {OUT} {OUT.stat().st_size} bytes")
     make_wallpapers()
+    windows_preview()
 
 
 # ---- 13 more monochrome wallpapers for the 15 choices in setup (16:9, 1920x1080) ----
@@ -399,6 +400,67 @@ def make_wallpapers(only=None):
         path = OUT.parent / f"wallpaper-{wid}.jpg"
         draw().save(path, "JPEG", quality=86, optimize=True, progressive=True)
         print(f"[wallpaper] {path.name} {path.stat().st_size} bytes")
+
+
+# ---- A small blue bloom preview for the "Windows 11 default" tile (the real picture comes from the ISO) ----
+
+WPW, WPH = 960, 540
+
+
+def windows_preview():
+    yy, xx = np.mgrid[0:WPH, 0:WPW].astype(np.float32)
+    x = (xx / WPW - 0.5) * (WPW / WPH)
+    y = yy / WPH - 0.5
+    r = np.hypot(x, y)
+
+    # Deep cobalt background, brighter behind the flower and dark in the corners.
+    glow = np.exp(-(r / 0.55) ** 2)
+    base = np.zeros((WPH, WPW, 3), dtype=np.float32)
+    base[..., 0] = 0.012 + 0.030 * glow
+    base[..., 1] = 0.055 + 0.190 * glow
+    base[..., 2] = 0.150 + 0.470 * glow
+
+    light = np.zeros((WPH, WPW, 3), dtype=np.float32)
+    petals = 7
+    for k in range(petals):
+        ang = k * 2 * np.pi / petals + 0.40
+        ca, sa = np.cos(ang), np.sin(ang)
+        along = x * ca + y * sa
+        across = -x * sa + y * ca
+        s = along / 0.60
+        sc = np.clip(s, 0.0, 1.0)
+        bend = (0.14 if k % 2 == 0 else 0.10) * (sc ** 1.7) * (1.0 if k % 2 == 0 else -1.0)
+        width = 0.135 * (np.sin(np.pi * sc ** 0.88) ** 0.62) + 1e-4
+        w = (across - bend) / width
+        soft = np.clip((1.0 - w * w) * 9.0, 0.0, 1.0) * np.clip(s * 28.0, 0.0, 1.0) * np.clip((1.0 - s) * 18.0, 0.0, 1.0)
+        shade = 0.34 + 0.62 * np.exp(-((w + 0.32) / 0.58) ** 2)
+        sheen = 0.85 * np.exp(-((w + 0.44) / 0.16) ** 2)
+        fold = 0.42 * np.exp(-((w - 0.60) / 0.28) ** 2)
+        strength = np.clip(shade + sheen - fold, 0.0, 1.45) * soft * ((s > 0.0) & (s < 1.0))
+        c0 = np.array([0.76, 0.95, 1.00], dtype=np.float32)
+        c1 = np.array([0.10, 0.44, 0.98], dtype=np.float32)
+        c2 = np.array([0.03, 0.16, 0.62], dtype=np.float32)
+        m1 = smoothstep(s * 1.35)[..., None]
+        m2 = smoothstep((s - 0.42) / 0.58)[..., None]
+        col = c0 * (1.0 - m1) + c1 * m1
+        col = col * (1.0 - m2) + c2 * m2
+        contrib = col * strength[..., None] * (0.80 if k % 2 == 0 else 0.66)
+        light = light + contrib * (1.0 - light * 0.35)
+
+    core = np.exp(-(r / 0.070) ** 2)
+    light += core[..., None] * np.array([0.70, 0.92, 1.00], dtype=np.float32) * 0.85
+    halo = np.exp(-(r / 0.24) ** 2)
+    light += halo[..., None] * np.array([0.10, 0.32, 0.82], dtype=np.float32) * 0.50
+
+    img = 1.0 - (1.0 - base) * (1.0 - np.clip(light, 0.0, 1.0))
+    vig = np.clip(1.06 - 0.50 * r ** 2, 0.45, 1.0)
+    img = img * vig[..., None]
+    rng = np.random.default_rng(5151)
+    img += rng.uniform(-0.005, 0.005, img.shape).astype(np.float32)
+    rgb = (np.clip(img, 0.0, 1.0) * 255.0).astype(np.uint8)
+    path = OUT.parent / "wallpaper-windows-preview.jpg"
+    Image.fromarray(rgb, "RGB").save(path, "JPEG", quality=88, optimize=True, progressive=True)
+    print(f"[wallpaper] {path.name} {path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

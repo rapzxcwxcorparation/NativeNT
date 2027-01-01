@@ -173,9 +173,12 @@ choices:
   scan CPU at 20 %, stops Store auto-updates, tunes TCP latency and clears temp caches. `firstboot.done` marks the root as
   trimmed, so later starts are left alone. Installing Windows again clears the marker and runs the trim once more for the
   fresh root.
-- **Wallpaper:** 15 choices. NativeNT monochrome is the default; 13 more dark monochrome designs follow (Ribbons, Tidal,
-  Ridges, Contour, Dunes, Halo, Lattice, Strata, Pulse, Mist, Shards, Orbits and Grain), and Windows 11 default is last. The
-  chosen design is applied at once by the shell and again by `firstboot.ps1`; the monochrome files live in
+- **Wallpaper:** 15 choices, shown as picture tiles with a large preview of the picked one above them. NativeNT monochrome is
+  the default; 13 more dark monochrome designs follow (Ribbons, Tidal, Ridges, Contour, Dunes, Halo, Lattice, Strata, Pulse,
+  Mist, Shards, Orbits and Grain), and Windows 11 default is last. Tap any tile to preview it; the picked tile has a dark or
+  light accent frame and bold name, and the Windows 11 tile shows the saved Microsoft picture when a Windows root already
+  exists (otherwise a drawn blue-bloom stand-in). The chosen design is applied at once by the shell and again by
+  `firstboot.ps1`; the monochrome files live in
   `ProgramData/NativeNT/wallpaper-<id>.jpg`. The original `img0.jpg` is saved to `ProgramData/NativeNT/wallpaper-windows.jpg`
   before the monochrome image replaces it. On a root upgraded from 0.5.8 or earlier, where `img0.jpg` was already replaced,
   NativeNT keeps another Microsoft wallpaper left in `Windows\Web\Wallpaper`; if the image has none, the Windows choice

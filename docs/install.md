@@ -28,9 +28,9 @@ The app contains no Windows files. It gets them from Microsoft.
 3. Choose **Windows 11** (Microsoft's official image, 19 languages) or **Tiny11** (English-only, smaller), then accept Microsoft's terms.
    The app checks the phone first, as above. The choice page also has **Optimize Windows brutally**, on by default.
 4. On **Make it yours**, pick the one-time first-start trim options, one of the 15 wallpapers (NativeNT monochrome, 13
-   more monochrome designs, or Windows 11 default) and the theme (follow phone, dark or light). With Tiny11, tick the
-   programs to install on first start: LibreOffice, Chrome, 7-Zip, VLC, Notepad++ and Everything. The theme can be changed
-   later in Display.
+   more monochrome designs, or Windows 11 default) from the picture tiles — the large preview above them changes as you tap —
+   and the theme (follow phone, dark or light). With Tiny11, tick the programs to install on first start: LibreOffice,
+   Chrome, 7-Zip, VLC, Notepad++ and Everything. The theme can be changed later in Display.
 5. Tap *Download and install*. The app downloads Windows from Microsoft's server (or from the archive for Tiny11), checks its size and
    hash and installs it. Setup keeps running in the background while you use other apps, and a download that was interrupted goes on
    where it stopped. When it finishes, the Windows desktop opens straight away.

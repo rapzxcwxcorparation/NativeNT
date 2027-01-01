@@ -10,6 +10,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -29,9 +32,12 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.Checkable;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
@@ -42,8 +48,11 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -129,6 +138,7 @@ final class Setup {
         done = null;
         back = null;
         main.removeCallbacks(watch);
+        cancelWallLoads();
         scroll = null;
         col = null;
         net = null;
@@ -149,6 +159,7 @@ final class Setup {
         activity = null;
         visible = false;
         done = back = null;
+        cancelWallLoads();
     }
 
     void onResume() {
@@ -206,11 +217,21 @@ final class Setup {
     // ---- The pages ----
 
     private LinearLayout col;
+    private ExecutorService wallLoader;  // one page's wallpaper thumbnails and previews
+    private volatile int wallToken;      // bumped whenever a load belongs to a page that is gone
+
+    private void cancelWallLoads() {
+        wallToken++;
+        ExecutorService loader = wallLoader;
+        wallLoader = null;
+        if (loader != null) loader.shutdownNow();
+    }
 
     private void show(Page p) {
         if (p != Page.GET) problem = null;
         page = p;
         needsShow = false;
+        cancelWallLoads();
         if (activity == null) return;
         scroll.setBackgroundColor(color(R.color.back));
         col = new LinearLayout(activity);
@@ -382,26 +403,107 @@ final class Setup {
 
         LinearLayout wallCard = card();
         wallCard.addView(section(R.string.setup_wallpaper_title));
-        RadioGroup walls = new RadioGroup(activity);
+
+        final ImageView wallPreview = new WideImageView(activity);
+        wallPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        wallPreview.setClipToOutline(true);
+        GradientDrawable previewBg = new GradientDrawable();
+        previewBg.setColor(color(R.color.button));
+        previewBg.setCornerRadius(dp(10));
+        wallPreview.setBackground(previewBg);
+        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1, -2);
+        previewLp.topMargin = dp(4);
+        previewLp.bottomMargin = dp(10);
+        wallCard.addView(wallPreview, previewLp);
+
         int[] wallLabels = {R.string.setup_wallpaper_nativent, R.string.setup_wallpaper_w02,
                 R.string.setup_wallpaper_w03, R.string.setup_wallpaper_w04, R.string.setup_wallpaper_w05,
                 R.string.setup_wallpaper_w06, R.string.setup_wallpaper_w07, R.string.setup_wallpaper_w08,
                 R.string.setup_wallpaper_w09, R.string.setup_wallpaper_w10, R.string.setup_wallpaper_w11,
                 R.string.setup_wallpaper_w12, R.string.setup_wallpaper_w13, R.string.setup_wallpaper_w14,
                 R.string.setup_wallpaper_windows};
-        for (int i = 0; i < wallLabels.length; i++) walls.addView(radio(wallLabels[i], i + 1));
-        wallCard.addView(walls);
-        TextView wallAbout = text("", 13, R.color.faint);
-        wallAbout.setPadding(0, dp(2), 0, 0);
-        wallCard.addView(wallAbout);
-        Runnable wallNote = () -> wallAbout.setText(string(walls.getCheckedRadioButtonId() == wallLabels.length
-                ? R.string.setup_wallpaper_windows_about : R.string.setup_wallpaper_mono_about));
-        walls.setOnCheckedChangeListener((g, id) -> wallNote.run());
+        final String[] wallIds = FirstBoot.WALLPAPERS;
+        final String[] wallNames = new String[wallLabels.length];
+        for (int i = 0; i < wallLabels.length; i++) wallNames[i] = string(wallLabels[i]);
         String savedWall = FirstBoot.wallpaper(app);
-        int wallPick = 0;
-        for (int i = 0; i < FirstBoot.WALLPAPERS.length; i++) if (FirstBoot.WALLPAPERS[i].equals(savedWall)) wallPick = i;
-        walls.check(wallPick + 1);
-        wallNote.run();
+        final int[] wallChoice = {0};
+        for (int i = 0; i < wallIds.length; i++) if (wallIds[i].equals(savedWall)) wallChoice[0] = i;
+
+        final int cols = activity.getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 4 : 3;
+        final WallTile[] tiles = new WallTile[wallIds.length];
+        LinearLayout row = null;
+        for (int i = 0; i < wallIds.length; i++) {
+            if (i % cols == 0) {
+                row = new LinearLayout(activity);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
+                if (i > 0) rowLp.topMargin = dp(4);
+                wallCard.addView(row, rowLp);
+            }
+            WallTile tile = new WallTile(wallLabels[i], wallNames[i]);
+            LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(0, -2, 1f);
+            if (i % cols > 0) tileLp.setMarginStart(dp(4));
+            row.addView(tile, tileLp);
+            tiles[i] = tile;
+        }
+        for (int i = wallIds.length % cols; i != 0 && i < cols; i++) {
+            LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(0, 1, 1f);
+            gap.setMarginStart(dp(4));
+            row.addView(new View(activity), gap);
+        }
+
+        final TextView wallAbout = text("", 13, R.color.faint);
+        wallAbout.setPadding(0, dp(8), 0, 0);
+        wallCard.addView(wallAbout);
+
+        final ExecutorService loader = Executors.newSingleThreadExecutor();
+        wallLoader = loader;
+        final int token = wallToken;
+        final int[] previewToken = {0};
+        final Runnable[] showPick = new Runnable[1];
+        showPick[0] = () -> {
+            int sel = wallChoice[0];
+            for (int i = 0; i < tiles.length; i++) tiles[i].setChecked(i == sel);
+            wallAbout.setText(string(sel == tiles.length - 1 ? R.string.setup_wallpaper_windows_about
+                    : R.string.setup_wallpaper_mono_about));
+            wallPreview.setContentDescription(wallNames[sel]);
+            previewToken[0]++;
+            final int want = sel, pv = previewToken[0];
+            Drawable thumb = tiles[sel].image.getDrawable();
+            if (thumb != null) wallPreview.setImageDrawable(thumb);
+            loader.execute(() -> {
+                if (loader.isShutdown() || token != wallToken) return;
+                Bitmap full = decodeWallpaper(wallIds[want], 800);
+                if (full == null) return;
+                main.post(() -> {
+                    if (loader.isShutdown() || token != wallToken || pv != previewToken[0] || activity == null) return;
+                    wallPreview.setImageBitmap(full);
+                });
+            });
+        };
+        for (int i = 0; i < tiles.length; i++) {
+            final int at = i;
+            final WallTile tile = tiles[i];
+            tile.setOnClickListener(v -> {
+                if (wallChoice[0] == at) return;
+                wallChoice[0] = at;
+                showPick[0].run();
+            });
+        }
+        showPick[0].run();  // the big preview of the saved choice goes first
+        for (int i = 0; i < tiles.length; i++) {
+            final int at = i;
+            final WallTile tile = tiles[i];
+            loader.execute(() -> {
+                if (loader.isShutdown() || token != wallToken) return;
+                Bitmap thumb = decodeWallpaper(wallIds[at], 360);
+                if (thumb == null) return;
+                main.post(() -> {
+                    if (loader.isShutdown() || token != wallToken) return;
+                    tile.image.setImageBitmap(thumb);
+                });
+            });
+        }
 
         LinearLayout look = card();
         look.addView(section(R.string.setup_theme_title));
@@ -442,9 +544,7 @@ final class Setup {
         final CheckBox[] chosenPrograms = picked;
 
         row(col, mainButton(R.string.next, v -> {
-            int wallId = walls.getCheckedRadioButtonId();
-            String chosenWall = wallId >= 1 && wallId <= FirstBoot.WALLPAPERS.length
-                    ? FirstBoot.WALLPAPERS[wallId - 1] : FirstBoot.NATIVENT;
+            String chosenWall = wallIds[wallChoice[0]];
             FirstBoot.save(app, master.isChecked(), subs[0].isChecked(), subs[1].isChecked(), subs[2].isChecked(), chosenWall);
             if (chosenPrograms != null) {
                 StringBuilder list = new StringBuilder();
@@ -488,6 +588,124 @@ final class Setup {
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setMinHeight(dp(44));
         return b;
+    }
+
+    /** A 16:9 picture that takes the whole width its parent gives it. */
+    private static final class WideImageView extends ImageView {
+        WideImageView(Context c) {
+            super(c);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int width = MeasureSpec.getSize(widthSpec);
+            if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) width = getSuggestedMinimumWidth();
+            int height = Math.max(1, Math.round(width * 9f / 16f));
+            super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+        }
+    }
+
+    private static final int[] CHECKED_STATE = {android.R.attr.state_checked};
+
+    /** One wallpaper choice: its picture, its name, and a frame that marks the one picked. */
+    private final class WallTile extends LinearLayout implements Checkable {
+        final ImageView image;
+        final TextView label;
+        final GradientDrawable frame;
+        boolean checked;
+
+        WallTile(int labelId, String name) {
+            super(activity);
+            setOrientation(VERTICAL);
+            setClickable(true);
+            setFocusable(true);
+            setContentDescription(name);
+            setPadding(dp(4), dp(4), dp(4), dp(5));
+            frame = new GradientDrawable();
+            frame.setColor(color(R.color.back));
+            frame.setCornerRadius(dp(10));
+            setBackground(frame);
+            image = new WideImageView(activity);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setClipToOutline(true);
+            GradientDrawable placeholder = new GradientDrawable();
+            placeholder.setColor(color(R.color.button));
+            placeholder.setCornerRadius(dp(6));
+            image.setBackground(placeholder);
+            addView(image, new LinearLayout.LayoutParams(-1, -2));
+            label = text(name, 12, R.color.ink);
+            label.setGravity(Gravity.CENTER_HORIZONTAL);
+            label.setMinLines(2);
+            label.setPadding(0, dp(4), 0, 0);
+            addView(label, new LinearLayout.LayoutParams(-1, -2));
+            setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName("android.widget.RadioButton");
+                    info.setCheckable(true);
+                    info.setChecked(checked);
+                }
+            });
+            setChecked(false);
+        }
+
+        @Override
+        public void setChecked(boolean on) {
+            checked = on;
+            frame.setStroke(dp(on ? 2 : 1), color(on ? R.color.accent : R.color.bar_line));
+            label.setTextColor(color(on ? R.color.ink : R.color.faint));
+            label.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            image.setAlpha(on ? 1f : 0.82f);
+            refreshDrawableState();
+        }
+
+        @Override
+        public boolean isChecked() {
+            return checked;
+        }
+
+        @Override
+        public void toggle() {
+            setChecked(!checked);
+        }
+
+        @Override
+        protected int[] onCreateDrawableState(int extraSpace) {
+            int[] state = super.onCreateDrawableState(extraSpace + 1);
+            if (checked) mergeDrawableStates(state, CHECKED_STATE);
+            return state;
+        }
+    }
+
+    /** The picture of a wallpaper choice, sampled near maxWidth pixels wide; null if it cannot be read. */
+    private Bitmap decodeWallpaper(String id, int maxWidth) {
+        String asset = FirstBoot.NATIVENT.equals(id) ? "nativent-wallpaper.jpg"
+                : FirstBoot.WINDOWS.equals(id) ? "wallpaper-windows-preview.jpg" : "wallpaper-" + id + ".jpg";
+        // On a root that already has Windows, preview the real saved stock picture instead of the drawn stand-in.
+        File stock = FirstBoot.WINDOWS.equals(id)
+                ? new File(kernel.root(), "ProgramData/NativeNT/wallpaper-windows.jpg") : null;
+        File file = stock != null && stock.isFile() ? stock : null;
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        if (file != null) BitmapFactory.decodeFile(file.getPath(), bounds);
+        else decodeAsset(asset, bounds);
+        int width = bounds.outWidth;
+        if (width <= 0) return null;
+        int sample = 1;
+        while (maxWidth > 0 && width / (sample * 2) >= maxWidth) sample *= 2;
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        return file != null ? BitmapFactory.decodeFile(file.getPath(), opts) : decodeAsset(asset, opts);
+    }
+
+    private Bitmap decodeAsset(String name, BitmapFactory.Options opts) {
+        try (InputStream in = app.getAssets().open(name)) {
+            return BitmapFactory.decodeStream(in, null, opts);
+        } catch (IOException | OutOfMemoryError e) {
+            return null;
+        }
     }
 
     private void get() {
