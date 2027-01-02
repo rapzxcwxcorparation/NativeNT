@@ -93,6 +93,8 @@ the virtual mouse. They are hidden while the menu or the keyboard is there. Choo
 | tap twice away from a pointer that rests | opens what is under the finger |
 | three fingers move | panning the view, when zoomed in |
 
+A small floating bar at the bottom of the desktop, like RustDesk's lower toolbar, shows both input modes side by side: **Touch** and **Mouse**, with the active one lit, plus the keyboard and the menu. Tap a mode to switch without opening the side menu. The bar keeps clear of the keyboards, the key bar, the side menu and an external display, lifts above the mouse dock when they would overlap, and fades with the pointer controls until the screen is touched.
+
 A dock with large, easy-to-hit buttons holds the left and right buttons, the wheel and a key that shows or hides Android's
 keyboard. The round grip with the arrow folds the dock to one small button; a tap on that brings it back. Drag the grip to
 move the dock. *Mouse dock* in **Controls → Mouse and touchpad** hides the dock altogether and shows it again; *Pointer size* and
@@ -366,14 +368,13 @@ programs that were not made for Android. Its source is public, and every release
 - Leave Play Protect turned on: it protects you from other apps. Where it lets you, *More details* → *Install anyway* is for this app alone.
 - If it blocks NativeNT, please [tell us](https://github.com/rapzxcwxcorparation/NativeNT/issues/new/choose) with a screenshot. We have such blocks looked at by Google.
 
-What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, the camera when a Windows program opens the phone camera, and all files only if you choose *Phone storage*.
-Since 0.2.7 it cannot install other apps, not even its own updates.
+What the app asks Android for: the network, notifications while Windows runs, the microphone when a program records, the camera when a Windows program opens the phone camera, all files only if you choose *Phone storage*, and permission to install its own updates. It cannot install other apps.
 
 ## New versions
 
 Once a day the app asks GitHub whether there is a new NativeNT. GitHub sees that request like a visit to its website; nothing about you or
 the phone is added to it. **Maintenance → Check for a new version** turns it off. Which version you have is in **Maintenance → About NativeNT**.
-*Update* opens the new version's download in your browser. Open the file when it is there, and Android installs it over the old one. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and NativeNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
+*Update* downloads the new APK inside the app with a progress dialog, verifies its SHA-256 when GitHub's release lists it, checks that it is a newer NativeNT build, and opens Android's installer over the app; no browser is needed. Android asks once to allow installs from NativeNT, and the update continues by itself when you come back from that settings page. The installer still asks for confirmation and accepts only a build signed with the same key. Windows, your programs and files stay: installed programs in Program Files, ProgramData and your user data are kept, and NativeNT's own Windows files plus the desktop's *Install Office.bat* and *Speed Up Windows.bat* are put back if they are missing. Installing Windows again keeps programs too.
 
 ## Security
 

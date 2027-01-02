@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.17
+
+**RustDesk-style mode bar and in-app updates**
+
+- **Touch and Mouse modes on a floating lower bar:** a compact translucent pill at the bottom of the desktop switches between **Touch** and **Mouse** input like RustDesk's lower toolbar, with the active mode lit and the keyboard and menu buttons beside it. No need to open the side menu to change mode.
+- **Stays out of the way:** the bar steps aside for Android's keyboard and the key bar, the built-in Windows keyboard, the side menu and an external-display touchpad, and lifts above the mouse dock when they would overlap. Like the mouse dock and the keyboard button it fades with the pointer controls and wakes on a touch. Its buttons follow the master keyboard and mouse switches, theme colours and the app language.
+- **Updates download and install from inside the app:** *Update* no longer opens the browser. The APK downloads with a progress dialog (cancel and retry included), its SHA-256 is checked when GitHub's release lists it, and the file is confirmed to be a newer NativeNT APK before Android's installer opens over the app. Android's one-time permission to install from NativeNT is requested with a shortcut to its settings page, and the update continues by itself on return. The installer still confirms and accepts only the same signing key.
+- Version `0.5.17` (versionCode `71`).
+
 ## 0.5.16
 
 **Key bar above Android's keyboard, tightened**

@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.forhernt.app"
-    android:versionCode="70"
-    android:versionName="0.5.16">
+    android:versionCode="71"
+    android:versionName="0.5.17">
 
     <!-- It needs Android 10 (29); Older has what differs before 12. On older ones it can be installed to say so: OldAndroid. -->
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- For installing NativeNT's own update from inside the app; other apps cannot be installed. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- For the download of Windows: whether it costs money, and going on with the screen off. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />

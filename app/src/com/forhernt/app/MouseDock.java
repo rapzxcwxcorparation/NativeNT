@@ -47,6 +47,7 @@ final class MouseDock extends View {
     private float wheelStartY, wheelCurY, wheelLastY;
     private long wheelLastEventAt, wheelLastMoveAt, wheelLastTickAt;
     private float wheelVelEma, wheelOffset;
+    private Runnable placed = () -> { };
 
     MouseDock(Context ctx, PanelView panel, Runnable keysAction) {
         super(ctx);
@@ -79,12 +80,18 @@ final class MouseDock extends View {
         setMeasuredDimension(resolveSize(Math.round(dp(folded ? 48 : 288)), widthSpec), resolveSize(Math.round(dp(folded ? 48 : 66)), heightSpec));
     }
 
+    /** Told each time the dock is put somewhere else, so the mode bar can keep clear of it. */
+    void onPlaced(Runnable r) {
+        placed = r == null ? () -> { } : r;
+    }
+
     /** Where the user has put it, also after the phone was turned. */
     void place() {
         View in = (View) getParent();
         if (in == null) return;
         setTranslationX(placeX * Math.max(0, in.getWidth() - getWidth()) - getLeft());
         setTranslationY(placeY * Math.max(0, in.getHeight() - getHeight()) - getTop());
+        placed.run();
     }
 
     private void moveBy(float dx, float dy) {

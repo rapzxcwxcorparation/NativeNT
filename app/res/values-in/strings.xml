@@ -184,6 +184,7 @@
     <string name="display_apply">Terapkan</string>
     <string name="display_restart_about">Skala tampilan yang baru akan berlaku setelah Windows dimulai ulang.</string>
     <string name="bar_mouse">Mouse</string>
+    <string name="mode_touch">Sentuh</string>
     <string name="bar_capture">Mouse dan touchpad khusus untuk Windows</string>
     <string name="capture_on">Gestur tiga dan empat jari di touchpad serta tepi layar sekarang digunakan untuk Windows. Ketuk layar atau tombol menu di taskbar untuk mendapatkan kembali pointer.</string>
     <string name="capture_off">Mouse kembali digunakan bersama Android.</string>
@@ -272,6 +273,17 @@
     <string name="update_is_off">NativeNT tidak mencari versi baru secara otomatis.</string>
     <string name="update_turn_off">Nonaktifkan</string>
     <string name="update_turn_on">Aktifkan</string>
+    <string name="update_download_title">NativeNT %1$s</string>
+    <string name="update_downloading">Mengunduh pembaruan…</string>
+    <string name="update_download_failed">Pembaruan tidak dapat diunduh</string>
+    <string name="update_installing">Membuka penginstal Android…</string>
+    <string name="update_installed">NativeNT telah diperbarui.</string>
+    <string name="update_allow_title">Izinkan Android memasang pembaruan</string>
+    <string name="update_allow_about">Android memerlukan izin Anda untuk memasang pembaruan NativeNT. Aktifkan \"Izinkan dari sumber ini\", lalu kembali: pembaruan berlanjut dengan sendirinya.</string>
+    <string name="update_allow_open">Buka pengaturan</string>
+    <string name="update_bad_file">File yang diunduh bukan APK NativeNT versi lebih baru. Coba lagi.</string>
+    <string name="update_failed_title">Pembaruan tidak terpasang</string>
+    <string name="update_failed">Android tidak memasang pembaruan:\n\n%1$s</string>
     <string name="bar_programs">Dapatkan program</string>
     <string name="bar_features">Fitur Windows</string>
     <string name="program_browser">Menjelajahi web</string>

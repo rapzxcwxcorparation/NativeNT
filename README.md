@@ -139,6 +139,7 @@ Vulkan driver supports what the Direct3D layer needs, and on the processor other
   `C:\ProgramData\NativeNT\camera.log` records registration and frame-server requests.
 - **Updates keep your Windows:** installed programs in Program Files, Program Files (x86), ProgramData and user data survive app
   updates and reinstalling Windows, and NativeNT's own files plus the desktop's Office and speed-up `.bat` files are restored if missing.
+  *Update* downloads the APK inside the app, verifies its SHA-256, and hands it to Android's installer without opening a browser.
 - **One-tap Office for college:** **Get programs** lists Microsoft Office LTSC 2021 (Word, Excel, PowerPoint) on the stock
   image and LibreOffice 26.8.4 on both stock and Tiny11 under *For college*. Office checks for 32-bit program support, offers
   to add it, and starts the Office installer inside Windows; LibreOffice installs its native ARM64 MSI with no add-on and no
@@ -260,11 +261,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.16` (versionCode `70`) |
+| **Version** | `0.5.17` (versionCode `71`) |
 | **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 8.0 MB. |
 | **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1`/`firstboot-programs.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and their preview picker, theme sync, screen modes, the key bar above Android's keyboard, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and their preview picker, theme sync, screen modes, the key bar above Android's keyboard, the RustDesk-style mode bar, in-app update downloads and the Android installer hand-off, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source

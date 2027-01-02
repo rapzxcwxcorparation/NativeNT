@@ -86,6 +86,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private String theme;
     private TextView handle;
     private KeyRow keys;
+    private ModeBar modeBar;
     private SoftKeys soft;
     private LinearLayout externalBar;
     private final java.util.List<TextView> externalChips = new java.util.ArrayList<>();
@@ -150,6 +151,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         colorBar();
         keys.color();
         mouseDock.color();
+        if (modeBar != null) modeBar.color();
         screenKeys.color();
         colorKeyboardButton();
         bar.setVisibility(View.GONE);
@@ -1069,6 +1071,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
         MouseDock dock = new MouseDock(this, panel, this::mouseDockKeyboard);
         mouseDock = dock;
+        dock.onPlaced(this::placeModeBar);
         frame.addView(dock, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP));
         frame.addOnLayoutChangeListener((v, l, t, right, b, ol, ot, oldRight, ob) -> {
             if (right - l == oldRight - ol && b - t == ob - ot) return;
@@ -1079,6 +1082,11 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         });
         dock.setVisibility(View.GONE);
         screenKeys = new ScreenKeys(frame, panel);
+        modeBar = new ModeBar(this, panel, this::toggleMouseMode, this::toggleKeyboardEntry, () -> showBar(true));
+        FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        mp.bottomMargin = dp(10);
+        frame.addView(modeBar, mp);
+        modeBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeModeBar());
 
         panel.onKeyboard(height -> {
             if (!keyboardControls()) {
@@ -1162,6 +1170,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private void matchButtons() {
         mouseDock.setAlpha(resting ? 0 : nearPointer(mouseDock) ? SEE_THROUGH : 1);
         if (!keyboardButton.isPressed()) keyboardButton.setAlpha(resting ? 0 : nearPointer(keyboardButton) ? SEE_THROUGH : KEYBOARD_BUTTON);
+        if (modeBar != null) modeBar.setAlpha(resting ? 0 : 1);
     }
 
     private boolean nearPointer(View v) {
@@ -1179,7 +1188,8 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         int what = e.getActionMasked();
         if (what == MotionEvent.ACTION_DOWN) {
             waking = resting && (mouseDock.isShown() && within(mouseDock, e.getX(), e.getY(), 0)
-                    || keyboardButton.isShown() && within(keyboardButton, e.getX(), e.getY(), 0));
+                    || keyboardButton.isShown() && within(keyboardButton, e.getX(), e.getY(), 0)
+                    || modeBar != null && modeBar.isShown() && within(modeBar, e.getX(), e.getY(), 0));
             resting = false;
             panel.hidePointer(false);
             panel.removeCallbacks(rest);
@@ -1821,6 +1831,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         matchScreenKeys();
         boolean mouse = mouseControls();
         mouseDock.setVisibility(mouse && !externalKeysShown() && panel.mouseMode() && wantsDock() && !keyboardShown && !softShown() && !keyBarShown() && bar.getVisibility() != View.VISIBLE ? View.VISIBLE : View.GONE);
+        matchModeBar();
         if (dockButton == null) return;
         dockButton.setVisibility(mouse && panel.mouseMode() ? View.VISIBLE : View.GONE);
         if (pointerButton != null) {
@@ -1828,6 +1839,37 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             pointerButton.setText(getString(R.string.pointer_size, pointerSize()));
         }
         dockButton.setText(wantsDock() ? "\u2713 " + getString(R.string.mouse_dock) : getString(R.string.mouse_dock));
+    }
+
+    /** The floating bar of input modes, like RustDesk's lower toolbar: Touch, Mouse, keyboard and menu. */
+    private void matchModeBar() {
+        if (modeBar == null || panel == null) return;
+        boolean keyboard = keyboardControls(), mouse = mouseControls();
+        modeBar.setControls(keyboard, mouse);
+        boolean show = (keyboard || mouse) && !externalKeysShown() && !panel.isExternalTouchpad() && !isExternalOutputActive()
+                && !keyboardShown && !softShown() && !keyBarShown() && bar.getVisibility() != View.VISIBLE
+                && panel.getHeight() >= dp(200);
+        int want = show ? View.VISIBLE : View.GONE;
+        if (modeBar.getVisibility() != want) modeBar.setVisibility(want);
+        modeBar.refresh();
+        if (show) {
+            modeBar.post(this::placeModeBar);
+            matchButtons();
+        } else {
+            modeBar.setTranslationY(0);
+        }
+    }
+
+    /** Keeps the mode bar above the mouse dock when they would lie on each other. */
+    private void placeModeBar() {
+        if (modeBar == null || modeBar.getParent() == null) return;
+        modeBar.setTranslationY(0);
+        if (modeBar.getVisibility() != View.VISIBLE || modeBar.getWidth() == 0 || mouseDock == null
+                || mouseDock.getVisibility() != View.VISIBLE || mouseDock.getWidth() == 0) return;
+        float gap = dp(6);
+        float ml = modeBar.getX(), mr = ml + modeBar.getWidth(), mt = modeBar.getY(), mb = mt + modeBar.getHeight();
+        float dl = mouseDock.getX(), dr = dl + mouseDock.getWidth(), dt = mouseDock.getY(), db = dt + mouseDock.getHeight();
+        if (ml < dr && mr > dl && db > mt - gap && dt < mb + gap) modeBar.setTranslationY(-(db + gap - mt));
     }
 
     private TextView dockButton, screenKeysButton;

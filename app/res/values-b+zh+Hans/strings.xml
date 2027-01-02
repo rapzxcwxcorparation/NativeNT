@@ -198,6 +198,7 @@
     <string name="display_apply">应用</string>
     <string name="display_restart_about">新的显示缩放将在重新启动 Windows 后生效。</string>
     <string name="bar_mouse">鼠标</string>
+    <string name="mode_touch">触摸</string>
     <string name="bar_capture">鼠标和触控板只给 Windows 用</string>
     <string name="capture_on">现在触控板的三指、四指手势和屏幕边缘都归 Windows。点一下屏幕，或点任务栏上的菜单按钮，就能拿回指针。</string>
     <string name="capture_off">鼠标重新和 Android 共用。</string>
@@ -297,6 +298,17 @@
     <string name="update_is_off">NativeNT 不会自动检查新版本。</string>
     <string name="update_turn_off">关闭自动检查</string>
     <string name="update_turn_on">开启自动检查</string>
+    <string name="update_download_title">NativeNT %1$s</string>
+    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_download_failed">无法下载更新</string>
+    <string name="update_installing">正在打开 Android 安装程序…</string>
+    <string name="update_installed">NativeNT 已更新。</string>
+    <string name="update_allow_title">允许 Android 安装更新</string>
+    <string name="update_allow_about">Android 需要您的允许才能安装 NativeNT 更新。请打开“允许来自此来源的应用”，然后返回：更新会自动继续。</string>
+    <string name="update_allow_open">打开设置</string>
+    <string name="update_bad_file">下载的文件不是较新的 NativeNT APK。请重试。</string>
+    <string name="update_failed_title">更新未安装</string>
+    <string name="update_failed">Android 未安装更新：\n\n%1$s</string>
     <string name="old_title">NativeNT 需要 Android 10 或更高版本</string>
     <string name="old_about">这台设备是 Android %1$s。升级到 Android 10 或更高版本后，就可以使用 NativeNT。</string>
     <string name="bar_programs">获取程序</string>

@@ -220,6 +220,7 @@ public final class MainActivity extends PanelActivity {
         }
         if (setup != null) setup.onResume();
         if (permissions != null) permissions.onResume();
+        Updates.resumed(this);
         if (seen) Updates.look(this);
         Star.back(this, this::matchStar);
         if (!askedForStorage) return;
@@ -253,6 +254,7 @@ public final class MainActivity extends PanelActivity {
             }
             usbReceiverRegistered = false;
         }
+        Updates.stop(this);
         session.detach(this);
     }
 
