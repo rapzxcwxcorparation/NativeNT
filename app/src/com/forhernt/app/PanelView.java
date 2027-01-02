@@ -269,14 +269,25 @@ final class PanelView extends View {
         int same = 0;
         while (same < typed.length() && same < s.length() && typed.charAt(same) == s.charAt(same)) same++;
         if (same > 0 && Character.isHighSurrogate(typed.charAt(same - 1))) same--;
-        for (int i = typed.codePointCount(same, typed.length()); i > 0; i--) link.press(8);
+        for (int i = typed.codePointCount(same, typed.length()); i > 0; i--) pressUnmodified(8);
         if (same < s.length()) type(s.substring(same));
         typed = s;
     }
 
     private void type(String s) {
+        // With a modifier held down by the key bar, what the keyboard types keeps it, as a keyboard shortcut or a chord.
+        if (sticky != 0 && !s.isEmpty()) {
+            for (int i = 0; i < s.length(); ) {
+                int cp = s.codePointAt(i);
+                i += Character.charCount(cp);
+                if (cp == '\n') link.press(13);
+                else if (cp <= 0xFFFF && typeKey((char) cp, true)) continue;
+                else link.text(new String(Character.toChars(cp)));
+            }
+            return;
+        }
         // Return arrives as "\n" from some keyboards; Windows edits want a key press.
-        if (latched != 0 && s.length() == 1 && typeKey(s.charAt(0))) return;
+        if (latched != 0 && s.length() == 1 && typeKey(s.charAt(0), false)) return;
         String[] lines = s.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             if (!lines[i].isEmpty()) link.text(lines[i]);
@@ -916,12 +927,14 @@ final class PanelView extends View {
     private void sendChord(int mod1, int mod2, int vk) {
         if (link == null) return;
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-        if (mod1 != 0) link.key(mod1, true);
-        if (mod2 != 0) link.key(mod2, true);
+        // A modifier the key bar holds is already down: do not press or let it go again.
+        boolean down1 = mod1 != 0 && !stickyHeld(mod1), down2 = mod2 != 0 && !stickyHeld(mod2);
+        if (down1) link.key(mod1, true);
+        if (down2) link.key(mod2, true);
         link.key(vk, true);
         link.key(vk, false);
-        if (mod2 != 0) link.key(mod2, false);
-        if (mod1 != 0) link.key(mod1, false);
+        if (down2) link.key(mod2, false);
+        if (down1) link.key(mod1, false);
     }
 
     private static float averageAll(MotionEvent e, boolean horizontal) {
@@ -990,11 +1003,12 @@ final class PanelView extends View {
         if (by <= 0) return;
         padPinch += (float) (Math.log(by) / Math.log(1.1));
         int steps = (int) padPinch;
-        if (steps == 0) return;
+        if (steps == 0 || link == null) return;
         padPinch -= steps;
-        link.key(0x11, true);
+        boolean held = stickyHeld(0x11);
+        if (!held) link.key(0x11, true);
         link.wheel(steps * 120);
-        link.key(0x11, false);
+        if (!held) link.key(0x11, false);
     }
 
     /** A mouse: its buttons are the desktop's, and it is followed while none is down too. */
@@ -1957,8 +1971,8 @@ final class PanelView extends View {
             public boolean deleteSurroundingText(int before, int after) {
                 // The preedit is drawn locally. Surrounding text belongs to Windows.
                 if (before < 0 || after < 0 || link == null) return false;
-                for (int i = 0; i < before; i++) link.press(8);
-                for (int i = 0; i < after; i++) link.press(46);
+                for (int i = 0; i < before; i++) pressSticky(8);
+                for (int i = 0; i < after; i++) pressSticky(46);
                 return true;
             }
 
@@ -2012,14 +2026,34 @@ final class PanelView extends View {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (link == null) return super.onKeyDown(keyCode, event);
+        int stickyVk = stickyModifier(keyCode);
+        if (stickyVk != 0 && stickyHeld(stickyVk)) return true;  // the bar already holds it down in Windows
         if (handleKeyDown(link, held, keyCode, event)) return true;
         return super.onKeyDown(keyCode, event);
     }
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
-        if (link != null && handleKeyUp(link, held, keyCode)) return true;
+        if (link != null) {
+            int stickyVk = stickyModifier(keyCode);
+            if (stickyVk != 0 && stickyHeld(stickyVk)) {
+                held.remove(keyCode);
+                return true;
+            }
+            if (handleKeyUp(link, held, keyCode)) return true;
+        }
         return super.onKeyUp(keyCode, event);
+    }
+
+    /** The Windows key of Android's modifier keys, 0 for the rest. */
+    private static int stickyModifier(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_CTRL_LEFT: case KeyEvent.KEYCODE_CTRL_RIGHT: return 0x11;
+            case KeyEvent.KEYCODE_ALT_LEFT: case KeyEvent.KEYCODE_ALT_RIGHT: return 0x12;
+            case KeyEvent.KEYCODE_SHIFT_LEFT: case KeyEvent.KEYCODE_SHIFT_RIGHT: return 0x10;
+            case KeyEvent.KEYCODE_META_LEFT: case KeyEvent.KEYCODE_META_RIGHT: return 0x5B;
+            default: return 0;
+        }
     }
 
     static boolean handleKeyDown(Link link, Map<Integer, Integer> held, int keyCode, KeyEvent event) {
@@ -2054,7 +2088,9 @@ final class PanelView extends View {
     // ---- Keys that the soft keyboard has not (KeyRow) ----
 
     static final int SHIFT = 1, CTRL = 2, ALT = 4, WIN = 8;
-    private int latched;  // held for the next key
+    private static final int[][] MODIFIERS = {{CTRL, 0x11}, {ALT, 0x12}, {SHIFT, 0x10}, {WIN, 0x5B}};
+    private int latched;  // held for the next key (the built-in keyboard)
+    private int sticky;   // held down until tapped again (the bar above Android's keyboard)
     private final java.util.List<Runnable> latchedSeen = new java.util.ArrayList<>();
 
     /** Called when a modifier is latched or let go: the key rows and the keyboard show it. */
@@ -2070,6 +2106,16 @@ final class PanelView extends View {
         return latched;
     }
 
+    int sticky() {
+        return sticky;
+    }
+
+    /** Whether the key bar holds this Windows modifier key down. */
+    private boolean stickyHeld(int modVk) {
+        return (modVk == 0x11 && (sticky & CTRL) != 0) || (modVk == 0x12 && (sticky & ALT) != 0)
+                || (modVk == 0x10 && (sticky & SHIFT) != 0) || ((modVk == 0x5B || modVk == 0x5C) && (sticky & WIN) != 0);
+    }
+
     void softText(String text) {
         if (link != null) link.text(text);
     }
@@ -2079,10 +2125,27 @@ final class PanelView extends View {
         latchedChanged();
     }
 
-    /** Lets go of every modifier the key row latched. */
-    void clearLatch() {
-        if (latched == 0) return;
-        latched = 0;
+    /** Toggles a modifier of the key bar, held down in Windows until tapped again like RustDesk's. */
+    void toggleSticky(int which) {
+        int before = sticky;
+        sticky ^= which;
+        if (link != null) {
+            for (int[] m : MODIFIERS) {
+                boolean was = (before & m[0]) != 0, now = (sticky & m[0]) != 0;
+                if (was != now) link.key(m[1], now);
+            }
+        }
+        latchedChanged();
+    }
+
+    /** Lets go of every modifier of the key bar. */
+    void clearSticky() {
+        if (sticky == 0) return;
+        int before = sticky;
+        sticky = 0;
+        if (link != null) {
+            for (int[] m : MODIFIERS) if ((before & m[0]) != 0) link.key(m[1], false);
+        }
         latchedChanged();
     }
 
@@ -2094,36 +2157,58 @@ final class PanelView extends View {
     /** Presses a key with what is held for it. */
     void press(int vk) {
         if (link == null) return;
-        int[][] all = {{CTRL, 0x11}, {ALT, 0x12}, {SHIFT, 0x10}, {WIN, 0x5B}};
-        for (int[] m : all) if ((latched & m[0]) != 0) link.key(m[1], true);
+        for (int[] m : MODIFIERS) if ((latched & m[0]) != 0) link.key(m[1], true);
         link.press(vk);
-        for (int[] m : all) if ((latched & m[0]) != 0) link.key(m[1], false);
+        for (int[] m : MODIFIERS) if ((latched & m[0]) != 0) link.key(m[1], false);
         if (latched != 0) {
             latched = 0;
             latchedChanged();
         }
+    }
+
+    /** Presses a key while the key bar's held modifiers stay down in Windows. */
+    void pressSticky(int vk) {
+        if (link != null) link.press(vk);
+    }
+
+    /** A key of Windows' own, such as Backspace for an input method's preedit, without the bar's held modifiers. */
+    private void pressUnmodified(int vk) {
+        if (link == null) return;
+        for (int[] m : MODIFIERS) if ((sticky & m[0]) != 0) link.key(m[1], false);
+        link.press(vk);
+        for (int[] m : MODIFIERS) if ((sticky & m[0]) != 0) link.key(m[1], true);
     }
 
     /** Presses a key with a modifier and whatever the row latched for it, once. */
     void combo(int modVk, int vk) {
         if (link == null) return;
-        int[][] all = {{CTRL, 0x11}, {ALT, 0x12}, {SHIFT, 0x10}, {WIN, 0x5B}};
-        boolean[] down = new boolean[all.length];
-        for (int i = 0; i < all.length; i++)
-            if ((latched & all[i][0]) != 0 || all[i][1] == modVk) {
+        boolean[] down = new boolean[MODIFIERS.length];
+        for (int i = 0; i < MODIFIERS.length; i++)
+            if ((latched & MODIFIERS[i][0]) != 0 || MODIFIERS[i][1] == modVk) {
                 down[i] = true;
-                link.key(all[i][1], true);
+                link.key(MODIFIERS[i][1], true);
             }
         link.press(vk);
-        for (int i = 0; i < all.length; i++) if (down[i]) link.key(all[i][1], false);
+        for (int i = 0; i < MODIFIERS.length; i++) if (down[i]) link.key(MODIFIERS[i][1], false);
         if (latched != 0) {
             latched = 0;
             latchedChanged();
         }
     }
 
+    /** Like combo, but a modifier the bar already holds down is not pressed twice. */
+    void comboSticky(int modVk, int vk) {
+        if (link == null) return;
+        if (stickyHeld(modVk)) link.press(vk);
+        else {
+            link.key(modVk, true);
+            link.press(vk);
+            link.key(modVk, false);
+        }
+    }
+
     /** Types a character as the key that has it, so that it can go with Ctrl and the like. */
-    private boolean typeKey(char c) {
+    private boolean typeKey(char c, boolean heldByBar) {
         int vk = 0;
         if (Character.toUpperCase(c) >= 'A' && Character.toUpperCase(c) <= 'Z') vk = Character.toUpperCase(c);
         else if (c >= '0' && c <= '9') vk = c;
@@ -2131,7 +2216,8 @@ final class PanelView extends View {
         else if (c == '\n') vk = 0x0D;
         else if (PLAIN.indexOf(c) >= 0) vk = MARK_KEYS[PLAIN.indexOf(c)];
         if (vk == 0) return false;
-        press(vk);
+        if (heldByBar) link.press(vk);
+        else press(vk);
         return true;
     }
 
@@ -2139,6 +2225,7 @@ final class PanelView extends View {
     void releaseKeys() {
         for (int vk : held.values()) link.key(vk, false);
         held.clear();
+        clearSticky();
         releaseVirtualMouse();
     }
 

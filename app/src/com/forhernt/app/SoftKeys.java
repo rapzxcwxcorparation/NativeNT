@@ -347,6 +347,7 @@ final class SoftKeys extends View {
             collapsed = false;
             controls.setKeyboardCollapsed(false);
         }
+        panel.clearSticky();  // held modifiers of the Android key bar do not belong to this keyboard
         applyColors();
         panel.showKeyboard(false);
         setVisibility(VISIBLE);

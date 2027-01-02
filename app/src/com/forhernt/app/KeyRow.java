@@ -1,11 +1,17 @@
 package com.forhernt.app;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -15,49 +21,51 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The keys of a PC that Android's keyboard has not, in a bar above it like RustDesk's. Ctrl, Alt, Shift and Win wait
- * for the next key; Fn swaps the extra keys for F1 to F12; ... shows or hides them; the pin keeps the bar while the
- * keyboard is down. The keys wrap onto more lines as the screen needs.
+ * The keys of a PC that Android's keyboard has not, in a compact translucent bar above it like RustDesk's.
+ * Ctrl, Alt, Shift and Win stay held until tapped again; Fn swaps the extra keys for F1 to F12; ... opens and
+ * closes the extra keys; the pin keeps the bar while the keyboard is down. Keys wrap as the screen needs.
  */
 final class KeyRow extends LinearLayout {
     private static final int COPY = -103, PASTE = -104, SAVE = -105;
     private static final int CTRL = -PanelView.CTRL, ALT = -PanelView.ALT, SHIFT = -PanelView.SHIFT, WIN = -PanelView.WIN;
-    private static final String[] EXTRA_NAMES = {"Esc", "Tab", "Home", "End", "Ins", "Del", "PgUp", "PgDn", "PrtScr",
-        "ScrLk", "Pause", "Menu", "Enter", "\u2190", "\u2191", "\u2193", "\u2192", "^C", "^V", "^S"};
-    private static final int[] EXTRA_KEYS = {0x1B, 0x09, 0x24, 0x23, 0x2D, 0x2E, 0x21, 0x22, 0x2C, 0x91, 0x13, 0x5D,
-        0x0D, 0x25, 0x26, 0x28, 0x27, COPY, PASTE, SAVE};
+    private static final String[] MORE_TOP_NAMES = {"Esc", "Tab", "Home", "End", "Ins", "Del", "PgUp", "PgDn",
+        "PrtScr", "ScrLk", "Pause", "Menu", "Enter"};
+    private static final int[] MORE_TOP_KEYS = {0x1B, 0x09, 0x24, 0x23, 0x2D, 0x2E, 0x21, 0x22, 0x2C, 0x91, 0x13, 0x5D, 0x0D};
+    private static final String[] MORE_BOTTOM_NAMES = {"\u2190", "\u2191", "\u2193", "\u2192", "Ctrl+C", "Ctrl+V", "Ctrl+S"};
+    private static final int[] MORE_BOTTOM_KEYS = {0x25, 0x26, 0x28, 0x27, COPY, PASTE, SAVE};
 
     private final PanelView panel;
-    private final FlowLayout flow;
-    private final List<TextView> latchedButtons = new ArrayList<>();
-    private final List<Integer> latchedMasks = new ArrayList<>();
-    private final List<TextView> fnButtons = new ArrayList<>();
-    private final List<TextView> extraButtons = new ArrayList<>();
-    private final TextView fnButton, moreButton, pinButton;
-    private final Runnable onHeight;
-    private int ink;
-    private boolean ime, pinned, fn, more = true;
+    private final FlowLayout topRow, fnRow, moreTop, moreBottom;
+    private final List<TextView> modifierButtons = new ArrayList<>();
+    private final List<Integer> modifierMasks = new ArrayList<>();
+    private final TextView fnButton, pinButton, moreButton;
+    private int ink, look;
+    private boolean ime, soft, menu, pinned, fn, more;
+    private Runnable shownChanged = () -> { };
 
-    KeyRow(Context ctx, PanelView panel, Runnable onHeight) {
+    KeyRow(Context ctx, PanelView panel) {
         super(ctx);
         this.panel = panel;
-        this.onHeight = onHeight;
+        setFocusable(false);
+        setFocusableInTouchMode(false);
         setOrientation(VERTICAL);
-        flow = new FlowLayout(ctx, dp(ctx, 4), dp(ctx, 4));
-        flow.setPadding(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 6));
-        addView(flow, new LayoutParams(-1, -2));
+        setPadding(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 6));
+        topRow = row(ctx);
+        fnRow = row(ctx);
+        moreTop = row(ctx);
+        moreBottom = row(ctx);
 
-        flow.addView(textButton(ctx, "Ctrl", CTRL, false));
-        flow.addView(textButton(ctx, "Alt", ALT, false));
-        flow.addView(textButton(ctx, "Shift", SHIFT, false));
-        flow.addView(textButton(ctx, "Win", WIN, true));
+        modifier(ctx, topRow, "Ctrl", CTRL, false);
+        modifier(ctx, topRow, "Alt", ALT, false);
+        modifier(ctx, topRow, "Shift", SHIFT, false);
+        modifier(ctx, topRow, "Win", WIN, true);
 
         fnButton = modeButton(ctx, "Fn", R.string.key_bar_fn, v -> {
             fn = !fn;
             if (fn) more = false;
             refreshRows();
         });
-        flow.addView(fnButton);
+        topRow.addView(fnButton);
         pinButton = new TextView(ctx) {
             @Override protected void onDraw(Canvas canvas) {
                 drawPin(this, canvas);
@@ -70,30 +78,28 @@ final class KeyRow extends LinearLayout {
             pinned = !pinned;
             refreshVisibility();
         });
-        flow.addView(pinButton);
+        topRow.addView(pinButton);
         moreButton = modeButton(ctx, "...", R.string.key_bar_more, v -> {
             more = !more;
             if (more) fn = false;
             refreshRows();
         });
-        flow.addView(moreButton);
+        topRow.addView(moreButton);
 
-        for (int i = 1; i <= 12; i++) {
-            TextView key = textButton(ctx, "F" + i, 0x6F + i, false);
-            key.setVisibility(GONE);
-            fnButtons.add(key);
-            flow.addView(key);
-        }
-        for (int i = 0; i < EXTRA_KEYS.length; i++) {
-            TextView key = textButton(ctx, EXTRA_NAMES[i], EXTRA_KEYS[i], false);
-            extraButtons.add(key);
-            flow.addView(key);
-        }
+        for (int i = 1; i <= 12; i++) fnRow.addView(textButton(ctx, "F" + i, 0x6F + i, false));
+        for (int i = 0; i < MORE_TOP_KEYS.length; i++) moreTop.addView(textButton(ctx, MORE_TOP_NAMES[i], MORE_TOP_KEYS[i], false));
+        for (int i = 0; i < MORE_BOTTOM_KEYS.length; i++) moreBottom.addView(textButton(ctx, MORE_BOTTOM_NAMES[i], MORE_BOTTOM_KEYS[i], false));
 
-        panel.onLatched(this::showLatched);
+        panel.onLatched(this::stateChanged);
         color();
         refreshRows();
         refreshVisibility();
+    }
+
+    private FlowLayout row(Context ctx) {
+        FlowLayout f = new FlowLayout(ctx, dp(ctx, 4), dp(ctx, 3));
+        addView(f, new LayoutParams(-1, -2));
+        return f;
     }
 
     private static int dp(Context ctx, int v) {
@@ -101,15 +107,31 @@ final class KeyRow extends LinearLayout {
     }
 
     private static void style(TextView t, Context ctx) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
-        t.setMinWidth(dp(ctx, 44));
-        t.setMinHeight(dp(ctx, 44));
-        t.setPadding(dp(ctx, 10), 0, dp(ctx, 10), 0);
+        t.setIncludeFontPadding(false);
+        t.setMinWidth(dp(ctx, 34));
+        t.setMinHeight(dp(ctx, 32));
+        t.setPadding(dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8));
         t.setFocusable(false);
         t.setFocusableInTouchMode(false);
         t.setClickable(true);
+    }
+
+    private void modifier(Context ctx, FlowLayout row, String label, int key, boolean drawWin) {
+        TextView t = drawWin ? new TextView(ctx) {
+            @Override protected void onDraw(Canvas canvas) {
+                drawWinKey(this, canvas);
+            }
+        } : new TextView(ctx);
+        t.setText(label);
+        style(t, ctx);
+        int mask = -key;
+        t.setOnClickListener(v -> panel.toggleSticky(mask));
+        modifierButtons.add(t);
+        modifierMasks.add(mask);
+        row.addView(t);
     }
 
     private TextView textButton(Context ctx, String label, int key, boolean drawWin) {
@@ -121,19 +143,11 @@ final class KeyRow extends LinearLayout {
         t.setText(label);
         style(t, ctx);
         t.setOnClickListener(v -> {
-            if (key == WIN && (panel.latched() & PanelView.WIN) != 0) {
-                panel.latch(PanelView.WIN);
-                panel.press(0x5B);
-            } else if (key == COPY) panel.combo(0x11, 0x43);
-            else if (key == PASTE) panel.combo(0x11, 0x56);
-            else if (key == SAVE) panel.combo(0x11, 0x53);
-            else if (key < 0) panel.latch(-key);
-            else panel.press(key);
+            if (key == COPY) panel.comboSticky(0x11, 0x43);
+            else if (key == PASTE) panel.comboSticky(0x11, 0x56);
+            else if (key == SAVE) panel.comboSticky(0x11, 0x53);
+            else panel.pressSticky(key);
         });
-        if (key < 0) {
-            latchedButtons.add(t);
-            latchedMasks.add(-key);
-        }
         return t;
     }
 
@@ -146,43 +160,67 @@ final class KeyRow extends LinearLayout {
         return t;
     }
 
-    /** Shows the extra keys, F1 to F12, or neither, and paints what is on. */
+    /** Shows the extra keys on their own rows, F1 to F12, or neither, and paints what is on. */
     private void refreshRows() {
-        for (TextView t : fnButtons) t.setVisibility(fn ? VISIBLE : GONE);
-        for (TextView t : extraButtons) t.setVisibility(more ? VISIBLE : GONE);
-        flow.requestLayout();
+        fnRow.setVisibility(fn ? VISIBLE : GONE);
+        moreTop.setVisibility(more ? VISIBLE : GONE);
+        moreBottom.setVisibility(more ? VISIBLE : GONE);
         showLatched();
-        if (onHeight != null) onHeight.run();
     }
 
-    /** The Android keyboard went up or down: the bar follows it unless pinned. */
+    /** Whether the bar is on screen and so covers the bottom of the desktop. */
+    boolean shown() {
+        return getVisibility() == VISIBLE;
+    }
+
+    /** Called when the bar comes or goes, so that the buttons of the desktop can make room for it. */
+    void onShownChanged(Runnable r) {
+        shownChanged = r;
+    }
+
+    /** The Android keyboard went up or down: the bar follows it, a held modifier or the pin, unless the built-in keyboard is there. */
     void setKeyboard(int height, int clearBottom) {
         ime = height > 0;
         setTranslationY(-(ime ? height + clearBottom : clearBottom));
         refreshVisibility();
     }
 
-    /** Hides the bar and lets go of the pin: keyboard controls are off or reset. */
+    /** The built-in keyboard is open: it has its own keys, so this bar steps aside. */
+    void setSoft(boolean on) {
+        soft = on;
+        refreshVisibility();
+    }
+
+    /** The side menu is open: it lies over the bottom of the desktop, so the bar steps aside while it is there. */
+    void setMenu(boolean on) {
+        menu = on;
+        refreshVisibility();
+    }
+
+    /** Hides the bar and lets go of the pin and held modifiers: keyboard controls are off or reset. */
     void off() {
         ime = false;
         pinned = false;
+        panel.clearSticky();
+        refreshVisibility();
+    }
+
+    private void stateChanged() {
         refreshVisibility();
     }
 
     private void refreshVisibility() {
-        boolean on = ime || pinned;
-        setVisibility(on ? VISIBLE : GONE);
-        if (!on) panel.clearLatch();
+        boolean on = (ime || pinned || panel.sticky() != 0) && !soft && !menu;
+        int want = on ? VISIBLE : GONE;
+        boolean changed = getVisibility() != want;
+        if (changed) setVisibility(want);
         showLatched();
+        if (changed) shownChanged.run();
     }
 
-    /** The room above Android's keyboard that the bar takes, so the desktop fits over it. */
-    int neededHeight() {
-        if (getVisibility() != VISIBLE) return 0;
-        int w = panel.getWidth();
-        if (w <= 0) return dp(getContext(), 48);
-        flow.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        return flow.getMeasuredHeight();
+    /** A touch on the bar, even between its keys, is not a touch on the desktop. */
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        return true;
     }
 
     static void drawWinKey(TextView key, Canvas canvas) {
@@ -227,36 +265,44 @@ final class KeyRow extends LinearLayout {
     /** In the colours of now. */
     void color() {
         Context ctx = getContext();
-        setBackgroundColor(ctx.getColor(R.color.keys));
+        int keys = ctx.getColor(R.color.keys) & 0x00FFFFFF;
+        setBackgroundColor(keys | 0xE6000000);  // translucent, so the desktop shows a little behind the bar
         ink = ctx.getColor(R.color.ink);
-        for (int i = 0; i < flow.getChildCount(); i++) {
-            View v = flow.getChildAt(i);
-            if (!(v instanceof TextView)) continue;
-            ((TextView) v).setTextColor(ink);
-            v.setBackgroundColor(0);
-        }
+        look++;
+        fnButton.setContentDescription(ctx.getString(R.string.key_bar_fn));
+        pinButton.setContentDescription(ctx.getString(R.string.key_bar_pin));
+        moreButton.setContentDescription(ctx.getString(R.string.key_bar_more));
         showLatched();
     }
 
     private void showLatched() {
-        Context ctx = getContext();
-        for (int i = 0; i < latchedButtons.size(); i++) {
-            boolean on = (panel.latched() & latchedMasks.get(i)) != 0;
-            latchedButtons.get(i).setBackgroundColor(on ? ctx.getColor(R.color.accent) : 0);
-            latchedButtons.get(i).setTextColor(on ? ctx.getColor(R.color.on_accent) : ink);
+        for (int i = 0; i < modifierButtons.size(); i++) {
+            paint(modifierButtons.get(i), (panel.sticky() & modifierMasks.get(i)) != 0);
         }
-        paintMode(fnButton, fn);
-        paintMode(moreButton, more);
-        paintMode(pinButton, pinned);
+        paint(fnButton, fn);
+        paint(moreButton, more);
+        paint(pinButton, pinned);
     }
 
-    private void paintMode(TextView t, boolean on) {
+    private void paint(TextView t, boolean on) {
+        Object seen = t.getTag();
+        if (t.isSelected() == on && seen instanceof Integer && (Integer) seen == look) return;
+        t.setSelected(on);
+        t.setTextColor(on ? getContext().getColor(R.color.on_accent) : ink);
+        t.setBackground(keyBackground(on));
+        t.setTag(look);
+    }
+
+    /** A translucent ripple for feedback, and the accent while the key is held or the mode is on. */
+    private Drawable keyBackground(boolean on) {
         Context ctx = getContext();
-        t.setBackgroundColor(on ? ctx.getColor(R.color.accent) : 0);
-        t.setTextColor(on ? ctx.getColor(R.color.on_accent) : ink);
+        int base = on ? ctx.getColor(R.color.accent) : Color.TRANSPARENT;
+        int rgb = on ? ctx.getColor(R.color.on_accent) : ink;
+        int ripple = (rgb & 0x00FFFFFF) | 0x40000000;
+        return new RippleDrawable(ColorStateList.valueOf(ripple), new ColorDrawable(base), new ColorDrawable(Color.WHITE));
     }
 
-    /** Buttons in order, wrapping onto another line when the screen is too narrow. */
+    /** Buttons in order, wrapping onto another line when the row is too narrow. */
     static final class FlowLayout extends ViewGroup {
         private final int hSpace, vSpace;
 
@@ -264,6 +310,10 @@ final class KeyRow extends LinearLayout {
             super(ctx);
             this.hSpace = hSpace;
             this.vSpace = vSpace;
+        }
+
+        @Override protected ViewGroup.LayoutParams generateDefaultLayoutParams() {
+            return new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
         @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

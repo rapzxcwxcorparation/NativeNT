@@ -900,7 +900,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (desktopKeyboardShortcut != null) desktopKeyboardShortcut.setVisibility(keyboardControls() ? View.VISIBLE : View.GONE);
         boolean left = cut.right > 0 && cut.left == 0;
         boolean right = cut.left > 0 && cut.right == 0;
-        if (clear.left < dp(36) || !(left || right) || keyboardShown || isExternalOutputActive()
+        if (clear.left < dp(36) || !(left || right) || keyboardShown || keyBarShown() || isExternalOutputActive()
                 || bar.getVisibility() == View.VISIBLE || taskbarButton() == 0 || panel.getHeight() < dp(200)) {
             shortcuts.setVisibility(View.GONE);
             return;
@@ -1060,9 +1060,10 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
         soft = new SoftKeys(this, panel);
         frame.addView(soft, new FrameLayout.LayoutParams(-2, -2));
-        keys = new KeyRow(this, panel, this::keysResized);
+        keys = new KeyRow(this, panel);
         FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         frame.addView(keys, kp);
+        keys.onShownChanged(this::keyBarChanged);
 
         addKeyboardButton(frame);
 
@@ -1083,8 +1084,8 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             if (!keyboardControls()) {
                 if (height > 0) panel.showKeyboard(false);
                 soft.close();
-                keys.off();
                 keyboardShown = false;
+                keys.off();
                 placeShortcuts(sideCamera);
                 if (panel.isExternalTouchpad()) matchExternalKeys();
                 else {
@@ -1094,15 +1095,15 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 return 0;
             }
             if (height > 0 && !soft.hasFocus()) soft.close();
-            keys.setKeyboard(height, clear.bottom);  // upright, the panel ends above Android's own bar
             keyboardShown = height > 0;
+            keys.setKeyboard(height, clear.bottom);  // upright, the panel ends above Android's own bar
             placeShortcuts(sideCamera);
             if (panel.isExternalTouchpad()) matchExternalKeys();
             else {
                 matchKeyboardButton();
                 refreshMouseDock();
             }
-            return height > 0 ? keys.neededHeight() : 0;
+            return 0;  // the compact bar lies over the desktop above Android's keyboard, as in RustDesk
         });
         panel.onMouseMode(this::refreshMouseDock);
         panel.onPointerSeen((x, y) -> {
@@ -1138,14 +1139,6 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         Older.hideBars(getWindow());
         panel.requestFocus();
         matchAwake();
-    }
-
-    /** The key bar grew or shrank: the desktop is told how much room it takes above Android's keyboard. */
-    private void keysResized() {
-        if (panel == null) return;
-        panel.post(() -> {
-            if (panel != null) panel.requestApplyInsets();
-        });
     }
 
     // ---- The buttons on the desktop: hidden, as the pointer, until the screen is touched, and see-through while the pointer is near ----
@@ -1319,6 +1312,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     }
 
     void softChanged() {
+        if (keys != null) keys.setSoft(softShown());
         if (panel.isExternalTouchpad() && externalKeys != null) {
             matchExternalKeys();
             return;
@@ -1350,7 +1344,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (panel == null) return;
         boolean on = keyboardControls();
         panel.keyboardOnlyAsked(!on || wantsKeyboardButton() || softShown());
-        if (keyboardButton != null) keyboardButton.setVisibility(on && !externalKeysShown() && wantsKeyboardButton() && !keyboardShown && !softShown() ? View.VISIBLE : View.GONE);
+        if (keyboardButton != null) keyboardButton.setVisibility(on && !externalKeysShown() && wantsKeyboardButton() && !keyboardShown && !softShown() && !keyBarShown() ? View.VISIBLE : View.GONE);
     }
 
     private boolean prefersBuiltIn() {
@@ -1575,7 +1569,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private void matchExternalKeys() {
         if (panel == null || externalKeys == null) return;
         boolean keysOk = keyboardControls();
-        boolean show = panel.isExternalTouchpad() && keysOk && wantsExternalKeys && !keyboardShown && !softShown();
+        boolean show = panel.isExternalTouchpad() && keysOk && wantsExternalKeys && !keyboardShown && !softShown() && !keyBarShown();
         if (!show) externalKeys.release();
         externalKeys.setVisibility(show ? View.VISIBLE : View.GONE);
         externalKeys.showSoft(show && useSoft);
@@ -1613,6 +1607,19 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         return 0;
     }
 
+    /** The key bar came or went: the floating controls make room for it, as they do for Android's keyboard. */
+    private void keyBarChanged() {
+        if (panel == null) return;
+        placeShortcuts(sideCamera);
+        if (panel.isExternalTouchpad() && externalKeys != null) matchExternalKeys();
+        matchKeyboardButton();
+        refreshMouseDock();
+    }
+
+    private boolean keyBarShown() {
+        return keys != null && keys.shown();
+    }
+
     /** Hardly to be seen, once the user knows it: the taskbar has a button for the bar too. */
     private void quietHandle() {
         handle.setAlpha(Controls.of(this).knowsBar() ? .4f : 1);
@@ -1624,6 +1631,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     protected void showBar(boolean on) {
         if (on && soft != null) soft.close();
         if (on && externalKeys != null) externalKeys.release();
+        if (keys != null) keys.setMenu(on);
         if (on) showHome();
         if (!on) clearMenuShown();
         padHat = 0;
@@ -1812,7 +1820,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         if (mouseDock == null || panel == null) return;
         matchScreenKeys();
         boolean mouse = mouseControls();
-        mouseDock.setVisibility(mouse && !externalKeysShown() && panel.mouseMode() && wantsDock() && !keyboardShown && !softShown() && bar.getVisibility() != View.VISIBLE ? View.VISIBLE : View.GONE);
+        mouseDock.setVisibility(mouse && !externalKeysShown() && panel.mouseMode() && wantsDock() && !keyboardShown && !softShown() && !keyBarShown() && bar.getVisibility() != View.VISIBLE ? View.VISIBLE : View.GONE);
         if (dockButton == null) return;
         dockButton.setVisibility(mouse && panel.mouseMode() ? View.VISIBLE : View.GONE);
         if (pointerButton != null) {
@@ -1826,7 +1834,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
 
     private void matchScreenKeys() {
         if (screenKeys == null) return;  // the bar is made first
-        screenKeys.match(keyboardControls() && !externalKeysShown() && !keyboardShown && !softShown() && bar.getVisibility() != View.VISIBLE);
+        screenKeys.match(keyboardControls() && !externalKeysShown() && !keyboardShown && !softShown() && !keyBarShown() && bar.getVisibility() != View.VISIBLE);
         if (screenKeysButton != null) screenKeysButton.setText(screenKeys.wanted() ? "\u2713 " + getString(R.string.screen_keys) : getString(R.string.screen_keys));
     }
 

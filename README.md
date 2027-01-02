@@ -260,11 +260,11 @@ read "PocketNT" there as the upstream project.
 
 | | |
 | --- | --- |
-| **Version** | `0.5.15` (versionCode `69`) |
+| **Version** | `0.5.16` (versionCode `70`) |
 | **Build** | Kernel (with Rust fast paths), shell, drivers, camera daemon, `pntsetup` and the Android APK build cleanly from source. Debug-signed APK: 8.0 MB. |
 | **Verified** | Translation/tree check, API-level check, Rust unit tests and host parity tests, mocked `speedup.ps1`/`firstboot.ps1`/`firstboot-programs.ps1` runs, APK alignment and v2/v3 signature. |
 | **Desktop** | Linux (ARM64/x64) and macOS (Apple silicon) sources, packaging, CI Linux archive jobs and documentation carry the NativeNT names. Desktop binaries were not compiled or run in this Windows-only environment. |
-| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and their preview picker, theme sync, screen modes, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
+| **Pending** | No physical ARM64 phone was attached during the build, so on-device runtime, the permission checklist (allow, deny, revoke, Allow all, settings return), first-start trim on a real root, setup options, the 15 wallpapers and their preview picker, theme sync, screen modes, the key bar above Android's keyboard, the separate keyboard pane, orientation and transitions, low-RAM behavior, lock-screen behavior, gamepad menu navigation, Tiny11 installation and first-start program/LibreOffice install, the virtual camera (including front/back switching, flashlight and FrameServer on the custom kernel), Office LTSC 2021 and LibreOffice installation, and the shared folder still need real-device testing. Linux desktop needs a Linux/Docker build host and macOS needs an Apple-silicon Mac. |
 | **Upstream base** | PocketNT commit `6c0e6db`. Upstream feature claims are not re-verified for this fork. |
 
 ## Build from source

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.16
+
+**Key bar above Android's keyboard, tightened**
+
+- **Modifiers stay held like RustDesk:** Ctrl, Alt, Shift and Win stay down in Windows until tapped again, so they chord with Android's keyboard (type `C` after Ctrl to copy), the extra keys and the desktop. They are let go when the bar goes away, the window loses focus, the built-in keyboard opens or controls reset. Preedit edits, gestures and pinch-zoom no longer release or double-press them, and physical keyboards do not take a held modifier away.
+- **Compact by default, over the desktop:** the bar opens as one row (Ctrl, Alt, Shift, Win, Fn, pin and `...`); `...` opens the extra keys and Fn opens F1 to F12. The desktop is no longer shrunk by the bar: it floats over the bottom of the desktop above Android's keyboard as RustDesk's does, and steps aside for the built-in Windows keyboard and the side menu.
+- **No overlap with the other floating controls:** while the bar is pinned without Android's keyboard, or a held modifier keeps it there after the keyboard closes, the keyboard button, mouse dock, ScreenKeys, shortcuts and external-display keys step aside; they return when the bar goes.
+- **State and feel:** held modifiers and active modes are marked selected for TalkBack, descriptions follow language and colour changes, keys ripple when pressed, and touches on the bar's gaps no longer click the desktop behind it.
+- Version `0.5.16` (versionCode `70`).
+
 ## 0.5.15
 
 **Extra keys above Android's keyboard, like RustDesk**

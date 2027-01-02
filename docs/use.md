@@ -59,7 +59,7 @@ the stop chip (■), fold, hide or close the keyboard, or leave the app. Android
 decides the language; Windows needs no microphone for this, and depending on the phone the speech service may need a
 connection.
 
-While **Android's keyboard** is up, a key bar sits above it like RustDesk's: Ctrl, Alt, Shift, Win, *Fn*, a pin and *…*. *Fn* swaps the extra keys for F1 to F12, *…* shows or hides the extra keys (Esc, Tab, Home, End, Ins, Del, PgUp, PgDn, PrtScr, ScrLk, Pause, Menu, Enter, arrows, Ctrl+C, Ctrl+V and Ctrl+S), and the pin keeps the bar on screen after Android's keyboard goes down so the keys still reach Windows. The keys wrap onto more lines as needed and the desktop fits above the bar while it is there.
+While **Android's keyboard** is up, a compact key bar floats over the bottom of the desktop above it like RustDesk's: Ctrl, Alt, Shift, Win, *Fn*, a pin and *…*. Ctrl, Alt, Shift and Win stay held in Windows until tapped again, so they work as a chord with Android's keyboard or the extra keys; *Fn* swaps the extra keys for F1 to F12, *…* opens or closes the extra keys (Esc, Tab, Home, End, Ins, Del, PgUp, PgDn, PrtScr, ScrLk, Pause, Menu, Enter, arrows, Ctrl+C, Ctrl+V and Ctrl+S), and the pin keeps the bar on screen after Android's keyboard goes down so the keys still reach Windows. The keys wrap onto more lines as needed; the desktop is not shrunk by the bar, and the bar steps aside for the built-in Windows keyboard.
 
 *Built-in Windows keyboard for typing* in **Controls → Keyboard** turns the automatic switch to the built-in keyboard on or off; off brings back
 Android's keyboard when you tap a text field. *Keyboard on its own screen* on the same page chooses the separated two-pane layout
